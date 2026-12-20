@@ -1,0 +1,145 @@
+<?php
+declare(strict_types=1);
+
+namespace Financista;
+
+/**
+ * Baja la última versión del juego desde GitHub y la copia sobre la instalación,
+ * sin tocar config.php ni la base de datos.
+ */
+final class Updater
+{
+    /** Archivos que nunca se pisan al actualizar. */
+    private const KEEP = ['config.php', '.commit'];
+
+    public function __construct(private string $root, private string $repo, private string $token = '')
+    {
+    }
+
+    /** Último commit de la rama principal: ['sha','message','date']. */
+    public function latest(): array
+    {
+        $json = $this->get("https://api.github.com/repos/{$this->repo}/commits/main", 'application/vnd.github+json');
+        $d = json_decode($json, true);
+        if (!isset($d['sha'])) {
+            throw new \RuntimeException('GitHub no devolvió la versión: ' . ($d['message'] ?? 'respuesta inesperada'));
+        }
+        return [
+            'sha' => $d['sha'],
+            'message' => strtok((string)$d['commit']['message'], "\n"),
+            'date' => $d['commit']['committer']['date'] ?? '',
+        ];
+    }
+
+    public function installed(): ?string
+    {
+        $f = $this->root . '/.commit';
+        return is_file($f) ? trim((string)file_get_contents($f)) : null;
+    }
+
+    /** Baja e instala. Devuelve la cantidad de archivos copiados. */
+    public function update(): int
+    {
+        $latest = $this->latest();
+        $zip = $this->root . '/.update.zip';
+        file_put_contents($zip, $this->get("https://api.github.com/repos/{$this->repo}/zipball/{$latest['sha']}", 'application/vnd.github+json'));
+        try {
+            $n = self::installZip($zip, $this->root);
+        } finally {
+            @unlink($zip);
+        }
+        file_put_contents($this->root . '/.commit', $latest['sha']);
+        return $n;
+    }
+
+    /** Copia el contenido de un zip (con o sin carpeta raíz) sobre $root. */
+    public static function installZip(string $zipPath, string $root): int
+    {
+        $za = new \ZipArchive();
+        if ($za->open($zipPath) !== true) {
+            throw new \RuntimeException('El archivo descargado no es un zip válido.');
+        }
+        // Detectar la carpeta raíz común (GitHub agrega "usuario-repo-sha/").
+        $prefix = null;
+        for ($i = 0; $i < $za->numFiles; $i++) {
+            $name = $za->getNameIndex($i);
+            $first = explode('/', $name)[0] . '/';
+            $prefix = $prefix === null ? $first : ($prefix === $first ? $prefix : '');
+        }
+        $hasSrc = $za->locateName('src/Engine.php') !== false;
+        if ($hasSrc) {
+            $prefix = '';
+        }
+        $count = 0;
+        for ($i = 0; $i < $za->numFiles; $i++) {
+            $name = $za->getNameIndex($i);
+            $rel = $prefix ? substr($name, strlen($prefix)) : $name;
+            if ($rel === '' || $rel === false || str_ends_with($rel, '/')) {
+                continue;
+            }
+            if (str_contains($rel, '..') || str_starts_with($rel, '/') || str_starts_with($rel, '.git')) {
+                continue;
+            }
+            if (in_array($rel, self::KEEP, true) || str_ends_with($rel, '.sqlite')) {
+                continue;
+            }
+            $dest = $root . '/' . $rel;
+            if (!is_dir(dirname($dest)) && !mkdir(dirname($dest), 0755, true)) {
+                throw new \RuntimeException("No se pudo crear la carpeta de $rel.");
+            }
+            $data = $za->getFromIndex($i);
+            if ($data === false || file_put_contents($dest, $data) === false) {
+                throw new \RuntimeException("No se pudo escribir $rel.");
+            }
+            $count++;
+        }
+        $za->close();
+        if (function_exists('opcache_reset')) {
+            @opcache_reset();
+        }
+        return $count;
+    }
+
+    private function get(string $url, string $accept): string
+    {
+        $headers = ['User-Agent: el-financista-updater', "Accept: $accept"];
+        if ($this->token !== '') {
+            $headers[] = 'Authorization: Bearer ' . $this->token;
+        }
+        if (function_exists('curl_init')) {
+            $ch = curl_init($url);
+            curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_FOLLOWLOCATION => true,
+                CURLOPT_HTTPHEADER => $headers,
+                CURLOPT_TIMEOUT => 120,
+            ]);
+            $body = curl_exec($ch);
+            $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $err = curl_error($ch);
+            curl_close($ch);
+            if ($body === false) {
+                throw new \RuntimeException("No se pudo conectar con GitHub: $err");
+            }
+        } else {
+            $ctx = stream_context_create(['http' => ['header' => implode("\r\n", $headers), 'ignore_errors' => true, 'timeout' => 120]]);
+            $body = @file_get_contents($url, false, $ctx);
+            $code = 0;
+            foreach ($http_response_header ?? [] as $h) {
+                if (preg_match('#^HTTP/\S+ (\d+)#', $h, $m)) {
+                    $code = (int)$m[1];
+                }
+            }
+            if ($body === false) {
+                throw new \RuntimeException('No se pudo conectar con GitHub.');
+            }
+        }
+        if ($code === 404) {
+            throw new \RuntimeException('GitHub no encuentra el repositorio. Si es privado, revisá el token.');
+        }
+        if ($code >= 400) {
+            throw new \RuntimeException("GitHub respondió con error $code.");
+        }
+        return (string)$body;
+    }
+}

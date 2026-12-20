@@ -1,0 +1,3 @@
+Poné acá las imágenes generadas con los nombres del documento de prompts
+(por ejemplo lote-37-18-de-julio.jpg, casa-centro.png, fortuna-incendio.jpg).
+Si una imagen no está, la app muestra el color del barrio en su lugar.

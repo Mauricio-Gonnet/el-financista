@@ -1,0 +1,1178 @@
+{
+ "version": "1.0",
+ "moneda": "N$",
+ "salida_cobro": 400,
+ "grupos_empresas": {
+  "transporte": [
+   "naviera",
+   "cutcsa",
+   "pluna"
+  ],
+  "carne_y_pescados": [
+   "frigorifico",
+   "ilpe"
+  ],
+  "sin_monopolio": [
+   "seguros_estado",
+   "ancap"
+  ]
+ },
+ "empresas": [
+  {
+   "id": "seguros_estado",
+   "casillero": 12,
+   "nombre": "Bco. de Seguros del Estado",
+   "precio_compra": 10000,
+   "grupo": null,
+   "dividendo": {
+    "base": 2000,
+    "parcial": null,
+    "total": null
+   },
+   "prestamo": {
+    "tipo": "cuenta_corriente",
+    "monto": 8000,
+    "garantia": false,
+    "pago_al_banquero_por_dividendo": {
+     "base": 1000,
+     "parcial": null,
+     "total": null
+    }
+   },
+   "verificado": "foto_frente_reverso_no_vista"
+  },
+  {
+   "id": "ancap",
+   "casillero": 15,
+   "nombre": "ANCAP",
+   "precio_compra": 10000,
+   "grupo": null,
+   "dividendo": {
+    "base": 2000,
+    "parcial": null,
+    "total": null
+   },
+   "prestamo": {
+    "tipo": "cuenta_corriente",
+    "monto": 8000,
+    "garantia": false,
+    "pago_al_banquero_por_dividendo": {
+     "base": 1000,
+     "parcial": null,
+     "total": null
+    }
+   },
+   "verificado": "foto_frente_reverso_no_vista"
+  },
+  {
+   "id": "frigorifico",
+   "casillero": 17,
+   "nombre": "Frigorífico Nacional",
+   "precio_compra": 10000,
+   "grupo": "carne_y_pescados",
+   "dividendo": {
+    "base": 2000,
+    "parcial": null,
+    "total": 2500
+   },
+   "prestamo": {
+    "tipo": "prenda_industrial",
+    "monto": 8000,
+    "garantia": true,
+    "pago_al_banquero_por_dividendo": {
+     "base": 1000,
+     "parcial": null,
+     "total": 1250
+    }
+   },
+   "verificado": "reverso_informado_por_el_usuario"
+  },
+  {
+   "id": "naviera",
+   "casillero": 29,
+   "nombre": "Cía. Naviera",
+   "precio_compra": 5000,
+   "grupo": "transporte",
+   "dividendo": {
+    "base": 1000,
+    "parcial": 1300,
+    "total": 1600
+   },
+   "prestamo": {
+    "tipo": "prenda_industrial",
+    "monto": 3000,
+    "garantia": true,
+    "pago_al_banquero_por_dividendo": {
+     "base": 500,
+     "parcial": 600,
+     "total": 800
+    }
+   },
+   "verificado": "foto_frente_y_reverso"
+  },
+  {
+   "id": "ilpe",
+   "casillero": 34,
+   "nombre": "ILPE",
+   "precio_compra": 6000,
+   "grupo": "carne_y_pescados",
+   "dividendo": {
+    "base": 1200,
+    "parcial": null,
+    "total": 1500
+   },
+   "prestamo": {
+    "tipo": "prenda_industrial",
+    "monto": 3600,
+    "garantia": true,
+    "pago_al_banquero_por_dividendo": {
+     "base": 600,
+     "parcial": null,
+     "total": 750
+    }
+   },
+   "verificado": "solo_documento"
+  },
+  {
+   "id": "cutcsa",
+   "casillero": 36,
+   "nombre": "CUTCSA",
+   "precio_compra": 10000,
+   "grupo": "transporte",
+   "dividendo": {
+    "base": 2000,
+    "parcial": 2500,
+    "total": 3100
+   },
+   "prestamo": {
+    "tipo": "prenda_industrial",
+    "monto": 6000,
+    "garantia": true,
+    "pago_al_banquero_por_dividendo": {
+     "base": 1000,
+     "parcial": 1250,
+     "total": 1550
+    }
+   },
+   "verificado": "solo_documento"
+  },
+  {
+   "id": "pluna",
+   "casillero": 39,
+   "nombre": "PLUNA",
+   "precio_compra": 8000,
+   "grupo": "transporte",
+   "dividendo": {
+    "base": 1600,
+    "parcial": 2000,
+    "total": 2500
+   },
+   "prestamo": {
+    "tipo": "prenda_industrial",
+    "monto": 4800,
+    "garantia": true,
+    "pago_al_banquero_por_dividendo": {
+     "base": 800,
+     "parcial": 1000,
+     "total": 1250
+    }
+   },
+   "verificado": "solo_documento",
+   "nota": "El frente dice 4.000 y el reverso 4.800. 4.800 = 3 x dividendo base, igual que las demás prendas; probable error de imprenta en el frente."
+  }
+ ],
+ "tablero": [
+  {
+   "n": 0,
+   "tipo": "salida",
+   "nombre": "Salida"
+  },
+  {
+   "n": 1,
+   "tipo": "lote",
+   "barrio": "Aguada",
+   "nombre": "Agraciada",
+   "precio": 2800,
+   "renta": {
+    "base": 50,
+    "casa1": 180,
+    "casa2": 490,
+    "casa3": 1000,
+    "casa4": 1300,
+    "palacio": 1600
+   },
+   "costo_casa": 220,
+   "hipoteca": 180,
+   "costo_palacio": {
+    "importe": 220,
+    "requiere_casas": 4,
+    "devuelve_casas": true,
+    "directo_equivale_a_casas": 5
+   },
+   "verificado": "documento_usuario_frente_y_reverso"
+  },
+  {
+   "n": 2,
+   "tipo": "lote",
+   "barrio": "Aguada",
+   "nombre": "Av. Fernández Crespo",
+   "precio": 2500,
+   "renta": {
+    "base": 56,
+    "casa1": 195,
+    "casa2": 520,
+    "casa3": 1200,
+    "casa4": 1500,
+    "palacio": 1750
+   },
+   "costo_casa": 250,
+   "hipoteca": 195,
+   "costo_palacio": {
+    "importe": 250,
+    "requiere_casas": 4,
+    "devuelve_casas": true,
+    "directo_equivale_a_casas": 5
+   },
+   "verificado": "documento_usuario_frente_y_reverso"
+  },
+  {
+   "n": 3,
+   "tipo": "futuro"
+  },
+  {
+   "n": 4,
+   "tipo": "lote",
+   "barrio": "Pocitos",
+   "nombre": "Av. Brasil",
+   "precio": 3700,
+   "renta": {
+    "base": 74,
+    "casa1": 220,
+    "casa2": 660,
+    "casa3": 1600,
+    "casa4": 1950,
+    "palacio": 2300
+   },
+   "costo_casa": 300,
+   "hipoteca": 220,
+   "costo_palacio": {
+    "importe": 300,
+    "requiere_casas": 4,
+    "devuelve_casas": true,
+    "directo_equivale_a_casas": 5
+   },
+   "verificado": "documento_usuario_frente_y_reverso"
+  },
+  {
+   "n": 5,
+   "tipo": "fortuna"
+  },
+  {
+   "n": 6,
+   "tipo": "lote",
+   "barrio": "Pocitos",
+   "nombre": "Bulevar España",
+   "precio": 3200,
+   "renta": {
+    "base": 70,
+    "casa1": 210,
+    "casa2": 630,
+    "casa3": 1200,
+    "casa4": 1700,
+    "palacio": 1950
+   },
+   "costo_casa": 260,
+   "hipoteca": 210,
+   "costo_palacio": {
+    "importe": 260,
+    "requiere_casas": 4,
+    "devuelve_casas": true,
+    "directo_equivale_a_casas": 5
+   },
+   "verificado": "documento_usuario_frente_y_reverso"
+  },
+  {
+   "n": 7,
+   "tipo": "lote",
+   "barrio": "Pocitos",
+   "nombre": "José Ellauri",
+   "precio": 3400,
+   "renta": {
+    "base": 68,
+    "casa1": 215,
+    "casa2": 640,
+    "casa3": 1400,
+    "casa4": 1800,
+    "palacio": 2100
+   },
+   "costo_casa": 280,
+   "hipoteca": 215,
+   "costo_palacio": {
+    "importe": 280,
+    "requiere_casas": 4,
+    "devuelve_casas": true,
+    "directo_equivale_a_casas": 5
+   },
+   "verificado": "documento_usuario_frente_y_reverso"
+  },
+  {
+   "n": 8,
+   "tipo": "oficina_reclutadora",
+   "nombre": "Oficina Reclutadora"
+  },
+  {
+   "n": 9,
+   "tipo": "futuro"
+  },
+  {
+   "n": 10,
+   "tipo": "lote",
+   "barrio": "Malvín",
+   "nombre": "Michigan",
+   "precio": 2800,
+   "renta": {
+    "base": 56,
+    "casa1": 195,
+    "casa2": 520,
+    "casa3": 1200,
+    "casa4": 1500,
+    "palacio": 1750
+   },
+   "costo_casa": 250,
+   "hipoteca": 195,
+   "costo_palacio": {
+    "importe": 250,
+    "requiere_casas": 4,
+    "devuelve_casas": true,
+    "directo_equivale_a_casas": 5
+   },
+   "verificado": "documento_usuario_frente_y_reverso",
+   "correccion_propuesta": {
+    "campo": "hipoteca",
+    "impreso_reverso": 56,
+    "usado": 195,
+    "motivo": "El reverso repite la renta base; el frente y la relación con la renta de 1 casa indican 195"
+   }
+  },
+  {
+   "n": 11,
+   "tipo": "lote",
+   "barrio": "Malvín",
+   "nombre": "Verdi",
+   "precio": 2700,
+   "renta": {
+    "base": 54,
+    "casa1": 180,
+    "casa2": 500,
+    "casa3": 1000,
+    "casa4": 1250,
+    "palacio": 1500
+   },
+   "costo_casa": 230,
+   "hipoteca": 180,
+   "costo_palacio": {
+    "importe": 230,
+    "requiere_casas": 4,
+    "devuelve_casas": true,
+    "directo_equivale_a_casas": 5
+   },
+   "verificado": "documento_usuario_frente_y_reverso",
+   "correccion_propuesta": {
+    "campo": "hipoteca",
+    "impreso_reverso": 54,
+    "usado": 180,
+    "motivo": "El reverso repite la renta base; el frente y la relación con la renta de 1 casa indican 180"
+   }
+  },
+  {
+   "n": 12,
+   "tipo": "empresa",
+   "ref": "seguros_estado"
+  },
+  {
+   "n": 13,
+   "tipo": "lote",
+   "barrio": "Malvín",
+   "nombre": "Orinoco",
+   "precio": 2600,
+   "renta": {
+    "base": 52,
+    "casa1": 150,
+    "casa2": 460,
+    "casa3": 850,
+    "casa4": 1000,
+    "palacio": 1300
+   },
+   "costo_casa": 200,
+   "hipoteca": 150,
+   "costo_palacio": {
+    "importe": 200,
+    "requiere_casas": 4,
+    "devuelve_casas": true,
+    "directo_equivale_a_casas": 5
+   },
+   "verificado": "documento_usuario_frente_y_reverso",
+   "correccion_propuesta": {
+    "campo": "hipoteca",
+    "impreso_reverso": 52,
+    "usado": 150,
+    "motivo": "El reverso repite la renta base; el frente y la relación con la renta de 1 casa indican 150"
+   }
+  },
+  {
+   "n": 14,
+   "tipo": "fortuna"
+  },
+  {
+   "n": 15,
+   "tipo": "empresa",
+   "ref": "ancap"
+  },
+  {
+   "n": 16,
+   "tipo": "lote",
+   "barrio": "Cerro",
+   "nombre": "Av. C. M. Ramírez",
+   "precio": 500,
+   "renta": {
+    "base": 25,
+    "casa1": 100,
+    "casa2": 260,
+    "casa3": 510,
+    "casa4": 800,
+    "palacio": 1000
+   },
+   "costo_casa": 150,
+   "hipoteca": 100,
+   "costo_palacio": {
+    "importe": 150,
+    "requiere_casas": 4,
+    "devuelve_casas": true,
+    "directo_equivale_a_casas": 5
+   },
+   "verificado": "documento_usuario_frente_y_reverso"
+  },
+  {
+   "n": 17,
+   "tipo": "empresa",
+   "ref": "frigorifico"
+  },
+  {
+   "n": 18,
+   "tipo": "lote",
+   "barrio": "Cerro",
+   "nombre": "Suiza",
+   "precio": 400,
+   "renta": {
+    "base": 20,
+    "casa1": 90,
+    "casa2": 215,
+    "casa3": 400,
+    "casa4": 615,
+    "palacio": 900
+   },
+   "costo_casa": 150,
+   "hipoteca": 90,
+   "costo_palacio": {
+    "importe": 150,
+    "requiere_casas": 4,
+    "devuelve_casas": true,
+    "directo_equivale_a_casas": 5
+   },
+   "verificado": "documento_usuario_frente_y_reverso"
+  },
+  {
+   "n": 19,
+   "tipo": "lote",
+   "barrio": "Cerro",
+   "nombre": "Grecia",
+   "precio": 400,
+   "renta": {
+    "base": 20,
+    "casa1": 90,
+    "casa2": 215,
+    "casa3": 400,
+    "casa4": 650,
+    "palacio": 900
+   },
+   "costo_casa": 150,
+   "hipoteca": 90,
+   "costo_palacio": {
+    "importe": 150,
+    "requiere_casas": 4,
+    "devuelve_casas": true,
+    "directo_equivale_a_casas": 5
+   },
+   "verificado": "documento_usuario_frente_y_reverso",
+   "correccion_propuesta": {
+    "campo": "hipoteca",
+    "impreso_reverso": 20,
+    "usado": 90,
+    "motivo": "El frente dice 90; 20 es la renta base. 90 coincide con la renta de 1 casa, como en todos los lotes"
+   }
+  },
+  {
+   "n": 20,
+   "tipo": "banco_acciones",
+   "nombre": "Banco Industrial Americano",
+   "precio": 20000,
+   "acciones": 4,
+   "valor_accion": 5000,
+   "dividendo_acciones": {
+    "una_a_tres": 1000,
+    "las_cuatro": 1500,
+    "total_si_las_cuatro": 6000
+   },
+   "verificado": "documento_usuario"
+  },
+  {
+   "n": 21,
+   "tipo": "lote",
+   "barrio": "Buceo",
+   "nombre": "Presidente Oribe",
+   "precio": 900,
+   "renta": {
+    "base": 40,
+    "casa1": 130,
+    "casa2": 300,
+    "casa3": 720,
+    "casa4": 800,
+    "palacio": 1100
+   },
+   "costo_casa": 175,
+   "hipoteca": 130,
+   "costo_palacio": {
+    "importe": 175,
+    "requiere_casas": 4,
+    "devuelve_casas": true,
+    "directo_equivale_a_casas": 5
+   },
+   "verificado": "documento_usuario_frente_y_reverso"
+  },
+  {
+   "n": 22,
+   "tipo": "lote",
+   "barrio": "Buceo",
+   "nombre": "Anzani",
+   "precio": 900,
+   "renta": {
+    "base": 40,
+    "casa1": 130,
+    "casa2": 300,
+    "casa3": 720,
+    "casa4": 800,
+    "palacio": 1100
+   },
+   "costo_casa": 175,
+   "hipoteca": 130,
+   "costo_palacio": {
+    "importe": 175,
+    "requiere_casas": 4,
+    "devuelve_casas": true,
+    "directo_equivale_a_casas": 5
+   },
+   "verificado": "documento_usuario_frente_y_reverso",
+   "correccion_propuesta": {
+    "campo": "hipoteca",
+    "impreso_reverso": 140,
+    "usado": 130,
+    "motivo": "Frente y renta de 1 casa coinciden; el reverso parece invertido entre Anzani y Rivera"
+   }
+  },
+  {
+   "n": 23,
+   "tipo": "lote",
+   "barrio": "Buceo",
+   "nombre": "Rivera",
+   "precio": 1000,
+   "renta": {
+    "base": 50,
+    "casa1": 140,
+    "casa2": 330,
+    "casa3": 775,
+    "casa4": 900,
+    "palacio": 1200
+   },
+   "costo_casa": 165,
+   "hipoteca": 140,
+   "costo_palacio": {
+    "importe": 165,
+    "requiere_casas": 4,
+    "devuelve_casas": true,
+    "directo_equivale_a_casas": 5
+   },
+   "verificado": "documento_usuario_frente_y_reverso",
+   "correccion_propuesta": {
+    "campo": "hipoteca",
+    "impreso_reverso": 130,
+    "usado": 140,
+    "motivo": "Frente y renta de 1 casa coinciden; el reverso parece invertido entre Anzani y Rivera"
+   }
+  },
+  {
+   "n": 24,
+   "tipo": "futuro"
+  },
+  {
+   "n": 25,
+   "tipo": "lote",
+   "barrio": "Maroñas",
+   "nombre": "José Ma. Guerra",
+   "precio": 750,
+   "renta": {
+    "base": 30,
+    "casa1": 105,
+    "casa2": 250,
+    "casa3": 600,
+    "casa4": 700,
+    "palacio": 850
+   },
+   "costo_casa": 140,
+   "hipoteca": 105,
+   "costo_palacio": {
+    "importe": 140,
+    "requiere_casas": 4,
+    "devuelve_casas": true,
+    "directo_equivale_a_casas": 5
+   },
+   "verificado": "documento_usuario_frente_y_reverso"
+  },
+  {
+   "n": 26,
+   "tipo": "lote",
+   "barrio": "Maroñas",
+   "nombre": "Juan F. Santos",
+   "precio": 700,
+   "renta": {
+    "base": 25,
+    "casa1": 95,
+    "casa2": 200,
+    "casa3": 580,
+    "casa4": 700,
+    "palacio": 850
+   },
+   "costo_casa": 135,
+   "hipoteca": 95,
+   "costo_palacio": {
+    "importe": 135,
+    "requiere_casas": 4,
+    "devuelve_casas": true,
+    "directo_equivale_a_casas": 5
+   },
+   "verificado": "documento_usuario_frente_y_reverso"
+  },
+  {
+   "n": 27,
+   "tipo": "lote",
+   "barrio": "Maroñas",
+   "nombre": "Besares",
+   "precio": 800,
+   "renta": {
+    "base": 35,
+    "casa1": 120,
+    "casa2": 280,
+    "casa3": 670,
+    "casa4": 750,
+    "palacio": 950
+   },
+   "costo_casa": 155,
+   "hipoteca": 120,
+   "costo_palacio": {
+    "importe": 155,
+    "requiere_casas": 4,
+    "devuelve_casas": true,
+    "directo_equivale_a_casas": 5
+   },
+   "verificado": "documento_usuario_frente_y_reverso"
+  },
+  {
+   "n": 28,
+   "tipo": "impuesto",
+   "nombre": "Impuesto a las ganancias elevadas",
+   "regla": "10% del precio de compra de los lotes y empresas del jugador, incluidas las hipotecadas; casas y palacios no suman",
+   "porcentaje": 10
+  },
+  {
+   "n": 29,
+   "tipo": "empresa",
+   "ref": "naviera"
+  },
+  {
+   "n": 30,
+   "tipo": "lote",
+   "barrio": "Punta del Este",
+   "nombre": "Arcobaleno",
+   "precio": 2800,
+   "renta": {
+    "base": 150,
+    "casa1": 400,
+    "casa2": 800,
+    "casa3": 1200,
+    "casa4": 1600,
+    "palacio": 4000
+   },
+   "costo_casa": 700,
+   "hipoteca": 400,
+   "costo_palacio": {
+    "importe": 700,
+    "requiere_casas": 4,
+    "devuelve_casas": true,
+    "directo_equivale_a_casas": 5
+   },
+   "verificado": "documento_usuario_frente_y_reverso"
+  },
+  {
+   "n": 31,
+   "tipo": "lote",
+   "barrio": "Punta del Este",
+   "nombre": "Las Delicias",
+   "precio": 3200,
+   "renta": {
+    "base": 250,
+    "casa1": 450,
+    "casa2": 1350,
+    "casa3": 3000,
+    "casa4": 3700,
+    "palacio": 4500
+   },
+   "costo_casa": 900,
+   "hipoteca": 450,
+   "costo_palacio": {
+    "importe": 900,
+    "requiere_casas": 4,
+    "devuelve_casas": true,
+    "directo_equivale_a_casas": 5
+   },
+   "verificado": "documento_usuario_frente_y_reverso"
+  },
+  {
+   "n": 32,
+   "tipo": "fortuna"
+  },
+  {
+   "n": 33,
+   "tipo": "lote",
+   "barrio": "Punta del Este",
+   "nombre": "Cantegril",
+   "precio": 2800,
+   "renta": {
+    "base": 150,
+    "casa1": 400,
+    "casa2": 800,
+    "casa3": 1200,
+    "casa4": 1600,
+    "palacio": 4000
+   },
+   "costo_casa": 700,
+   "hipoteca": 480,
+   "costo_palacio": {
+    "importe": 700,
+    "requiere_casas": 4,
+    "devuelve_casas": true,
+    "directo_equivale_a_casas": 5
+   },
+   "verificado": "documento_usuario_frente_y_reverso"
+  },
+  {
+   "n": 34,
+   "tipo": "empresa",
+   "ref": "ilpe"
+  },
+  {
+   "n": 35,
+   "tipo": "lote",
+   "barrio": "Centro",
+   "nombre": "Andes",
+   "precio": 4500,
+   "renta": {
+    "base": 300,
+    "casa1": 500,
+    "casa2": 1500,
+    "casa3": 4500,
+    "casa4": 9000,
+    "palacio": 18000
+   },
+   "costo_casa": 1500,
+   "hipoteca": 500,
+   "costo_palacio": {
+    "importe": 1500,
+    "requiere_casas": 4,
+    "devuelve_casas": true,
+    "directo_equivale_a_casas": 5
+   },
+   "verificado": "documento_usuario_frente_y_reverso",
+   "correccion_propuesta": {
+    "campo": "renta.casa3",
+    "impreso": 1450,
+    "usado": 4500,
+    "motivo": "1.450 es menor que la renta con 2 casas (1.500); 4.500 sigue el patrón de 18 de Julio (3 x renta con 2 casas) y la escalera 1.500 -> 4.500 -> 9.000 -> 18.000"
+   }
+  },
+  {
+   "n": 36,
+   "tipo": "empresa",
+   "ref": "cutcsa"
+  },
+  {
+   "n": 37,
+   "tipo": "lote",
+   "barrio": "Centro",
+   "nombre": "18 de Julio",
+   "precio": 5000,
+   "renta": {
+    "base": 350,
+    "casa1": 580,
+    "casa2": 1700,
+    "casa3": 5100,
+    "casa4": 10500,
+    "palacio": 21100
+   },
+   "costo_casa": 1900,
+   "hipoteca": 580,
+   "costo_palacio": {
+    "importe": 1900,
+    "requiere_casas": 4,
+    "devuelve_casas": true,
+    "directo_equivale_a_casas": 5
+   },
+   "verificado": "documento_usuario_frente_y_reverso"
+  },
+  {
+   "n": 38,
+   "tipo": "lote",
+   "barrio": "Centro",
+   "nombre": "Sarandí",
+   "precio": 4500,
+   "renta": {
+    "base": 300,
+    "casa1": 500,
+    "casa2": 1500,
+    "casa3": 4500,
+    "casa4": 9000,
+    "palacio": 18000
+   },
+   "costo_casa": 1500,
+   "hipoteca": 500,
+   "costo_palacio": {
+    "importe": 1500,
+    "requiere_casas": 4,
+    "devuelve_casas": true,
+    "directo_equivale_a_casas": 5
+   },
+   "verificado": "documento_usuario_frente_y_reverso",
+   "correccion_propuesta": {
+    "campo": "renta.casa3",
+    "impreso": 1450,
+    "usado": 4500,
+    "motivo": "1.450 es menor que la renta con 2 casas (1.500); 4.500 sigue el patrón de 18 de Julio (3 x renta con 2 casas) y la escalera 1.500 -> 4.500 -> 9.000 -> 18.000"
+   }
+  },
+  {
+   "n": 39,
+   "tipo": "empresa",
+   "ref": "pluna"
+  }
+ ],
+ "barrios": {
+  "Pocitos": {
+   "color": "celeste",
+   "lotes": [
+    4,
+    6,
+    7
+   ],
+   "regla": "Quien tiene los 3 lotes duplica la renta (texto impreso en cada escritura)"
+  },
+  "Maroñas": {
+   "color": "naranja",
+   "lotes": [
+    25,
+    26,
+    27
+   ],
+   "regla": "Quien tiene los 3 lotes duplica la renta"
+  },
+  "Centro": {
+   "color": "blanco_marco_negro",
+   "lotes": [
+    35,
+    37,
+    38
+   ],
+   "regla": "Quien tiene los 3 lotes duplica la renta"
+  },
+  "Cerro": {
+   "color": "verde",
+   "lotes": [
+    16,
+    18,
+    19
+   ],
+   "regla": "Quien tiene los 3 lotes duplica la renta"
+  },
+  "Malvín": {
+   "color": "rojo_naranja",
+   "lotes": [
+    10,
+    11,
+    13
+   ],
+   "regla": "Quien tiene los 3 lotes duplica la renta"
+  },
+  "Aguada": {
+   "color": "amarillo",
+   "lotes": [
+    1,
+    2
+   ],
+   "regla": "Quien tiene los 2 lotes duplica la renta"
+  },
+  "Punta del Este": {
+   "color": "rosado",
+   "lotes": [
+    30,
+    31,
+    33
+   ],
+   "regla": "Quien tiene los 3 lotes duplica la renta"
+  },
+  "Buceo": {
+   "color": "marron",
+   "lotes": [
+    21,
+    22,
+    23
+   ],
+   "regla": "Quien tiene los 3 lotes duplica la renta"
+  }
+ },
+ "reglas_edificacion": {
+  "fuente": "informado por el usuario",
+  "se_edifica_solo_al_caer_en_el_propio_lote": true,
+  "no_exige_tener_el_barrio_completo": true,
+  "primera_caida_lote_libre": [
+   "no comprar: el lote queda libre en el banco, sin remate, al precio del tablero",
+   "comprar solo el lote",
+   "comprar el lote y hasta 3 casas",
+   "comprar el lote y palacio directo (costo = 5 casas)"
+  ],
+  "caidas_siguientes_en_lote_propio": [
+   "no hacer nada",
+   "agregar casas hasta llegar a 4",
+   "con 4 casas pasar a palacio pagando 1 casa y devolviendo las 4",
+   "palacio directo desde menos de 4 casas pagando el equivalente a 5 casas en total"
+  ],
+  "costo_total_palacio_en_casas": 5,
+  "palacios_maximos_total": 8
+ },
+ "regla_sin_remate": {
+  "fuente": "informado por el usuario (cambia el reglamento original, que permitía remate)",
+  "descripcion": "Si nadie compra un lote o empresa, el banco no lo remata. Queda libre y se ofrece al precio estipulado a quien caiga en él después (otro jugador o el mismo)."
+ },
+ "reglas_uniformes": {
+  "hipoteca_lote": "renta con 1 casa; el lote hipotecado no cobra renta y no puede edificarse",
+  "levantar_hipoteca": "POR_DEFINIR (propuesta: devolver el monto + 10%)",
+  "palacio": "cuesta lo mismo que 1 casa y exige devolver las 4 casas; directo equivale a 5 casas",
+  "duplicacion_renta": "con todos los lotes del barrio (2 en Aguada, 3 en los demás) la renta se duplica",
+  "empresas_dividendo": "20% del precio de compra (base); aumenta por monopolio parcial/total según la tarjeta",
+  "empresas_prenda": "60% del precio (Naviera, ILPE, CUTCSA, PLUNA) u 80% (Seguros, ANCAP, Frigorífico); el banquero retiene la mitad del dividendo mientras dure",
+  "compra": "al caer en un lote o empresa libre se ofrece al precio del tablero; sin remate"
+ },
+ "polizas": [
+  {
+   "id": "incendio",
+   "nombre": "Póliza contra incendios",
+   "costo": 10000,
+   "cantidad": 4,
+   "cubre": "Tarjeta de Fortuna \"Incendio sin seguro\"",
+   "estado_inicial": "en poder del banquero"
+  },
+  {
+   "id": "accidentes",
+   "nombre": "Póliza de accidentes de trabajo y enfermedades profesionales",
+   "costo": 8000,
+   "cantidad": 4,
+   "cubre": "Tarjeta de Futuro \"Seguro de accidentes de trabajo\"",
+   "estado_inicial": "en poder del banquero"
+  }
+ ],
+ "economia_inicial": {
+  "valor_total_propiedades": 131850,
+  "criterio": "dinero total en circulación ≈ 60% del valor total de las propiedades para 4 jugadores (80.000), creciendo con la raíz cuadrada de N",
+  "formula": "por_jugador = redondeo a 1.000 de 80.000 * sqrt(N/4) / N",
+  "por_jugador": {
+   "2": 28000,
+   "3": 23000,
+   "4": 20000,
+   "5": 18000,
+   "6": 16000,
+   "7": 15000,
+   "8": 14000
+  },
+  "banco": {
+   "modo_por_defecto": "ilimitado (libro contable)",
+   "alternativa": "banco limitado con reserva configurable",
+   "nota": "El reglamento original entrega todo el efectivo a los jugadores; el banco solo tiene escrituras, pólizas, acciones, casas y palacios"
+  },
+  "simulacion": "indicativa, sin tarjetas de Fortuna/Futuro, pólizas ni préstamos",
+  "total_en_circulacion": {
+   "2": 56000,
+   "3": 69000,
+   "4": 80000,
+   "5": 90000,
+   "6": 96000,
+   "7": 105000,
+   "8": 112000
+  }
+ },
+ "empresas_industriales": [
+  "frigorifico",
+  "ilpe",
+  "ancap"
+ ],
+ "reglas_casa": {
+  "sin_remate": true,
+  "levantar_hipoteca_recargo_pct": 10,
+  "cancelar_prenda_recargo_pct": 10,
+  "casas_por_visita_max": 4,
+  "palacio_en_misma_visita": true,
+  "recompra_edificios_pct": 50,
+  "stock_por_jugador": {
+   "casas": 12,
+   "palacios": 3
+  },
+  "palacio_uno_por_barrio": true,
+  "duplicacion_barrio_solo_sin_edificar": true,
+  "oficina_reclutadora_rondas": 2,
+  "oficina_sin_cobros": true,
+  "prestamo_fortuna_resta_al_final": true,
+  "acciones_dividendo": "Al caer en el 20, el jugador paga a cada accionista N$ 1.000 por acción (N$ 1.500 por acción si una sola persona tiene las 4)."
+ },
+ "tarjetas": {
+  "fortuna": [
+   {
+    "id": "exencion",
+    "titulo": "Exención de Oficina Reclutadora",
+    "texto": "Esta tarjeta exime de la inactividad en que debe permanecer el jugador que cae en el cuadro \"Oficina Reclutadora\". Pueden quedar en propiedad del jugador o ser vendidas, previo pago al banco de N$ 10.000.",
+    "efecto": {
+     "tipo": "exencion_oficina",
+     "costo_guardar": 10000
+    }
+   },
+   {
+    "id": "prestamo",
+    "titulo": "Préstamo bancario optativo",
+    "texto": "Recibe un préstamo del banco de N$ 25.000, pagando un interés de N$ 2.500 en el momento de recibir el dinero. Este préstamo deberá ser devuelto al banco al terminar el juego. Es optativo.",
+    "efecto": {
+     "tipo": "prestamo_opcional",
+     "monto": 25000,
+     "interes": 2500
+    }
+   },
+   {
+    "id": "pavimentos",
+    "titulo": "Pavimentos no pagados",
+    "texto": "Abone la suma de N$ 1.000 por concepto de pavimentos no pagados.",
+    "efecto": {
+     "tipo": "pagar",
+     "monto": 1000
+    }
+   },
+   {
+    "id": "duplicacion",
+    "titulo": "Duplicación de rentas o dividendos",
+    "texto": "Duplícanse los importes de las rentas o dividendos que le corresponda percibir durante el tiempo en que tiren los dados los tres jugadores que le siguen por orden.",
+    "efecto": {
+     "tipo": "duplicar_cobros",
+     "tiradas": 3
+    }
+   },
+   {
+    "id": "patente",
+    "titulo": "Patente de empresa industrial",
+    "texto": "Pague el importe de la patente correspondiente a la Dirección General de Impuestos Directos. Son N$ 4.000. Este importe no se abona si no se es propietario de alguna empresa industrial.",
+    "efecto": {
+     "tipo": "patente",
+     "monto": 4000
+    }
+   },
+   {
+    "id": "deuda_construccion",
+    "titulo": "Deuda de construcción",
+    "texto": "Abone al banco el importe de su deuda con la Caja de Compensaciones de la Industria de la Construcción que asciende a la suma de N$ 500.",
+    "efecto": {
+     "tipo": "pagar",
+     "monto": 500
+    }
+   },
+   {
+    "id": "incendio",
+    "titulo": "Incendio sin seguro",
+    "texto": "No estando aseguradas contra incendio sus construcciones, un siniestro lo obliga a abonar al banco N$ 500 por cada casa y N$ 2.000 por cada palacio que posea. Queda eximido si no tiene edificaciones o si tiene la póliza contra incendios.",
+    "efecto": {
+     "tipo": "incendio",
+     "por_casa": 500,
+     "por_palacio": 2000
+    }
+   }
+  ],
+  "futuro": [
+   {
+    "id": "herencia_depositada",
+    "titulo": "Herencia depositada",
+    "texto": "Recibe del banco por concepto de una herencia, depositada en él, para usted, la suma de N$ 10.000.",
+    "efecto": {
+     "tipo": "cobrar",
+     "monto": 10000
+    }
+   },
+   {
+    "id": "accidentes",
+    "titulo": "Seguro de accidentes de trabajo",
+    "texto": "No estando asegurado el personal obrero que trabaje para sus empresas, construcciones o negocios en general, debe abonar al banquero la suma de N$ 4.000. Queda eximido del pago si no posee propiedades o si tiene en su poder la póliza contra accidentes de trabajo.",
+    "efecto": {
+     "tipo": "accidentes",
+     "monto": 4000
+    }
+   },
+   {
+    "id": "herencia_efectivo",
+    "titulo": "Herencia en efectivo",
+    "texto": "Percibe del banco la suma de N$ 1.000, por concepto de una herencia.",
+    "efecto": {
+     "tipo": "cobrar",
+     "monto": 1000
+    }
+   },
+   {
+    "id": "tiro_adicional",
+    "titulo": "Tiro adicional",
+    "texto": "Tiene opción a tirar nuevamente los dados.",
+    "efecto": {
+     "tipo": "tiro_adicional"
+    }
+   },
+   {
+    "id": "cobro_jugadores",
+    "titulo": "Cobro a jugadores",
+    "texto": "Cobre de cada jugador la suma de N$ 100.",
+    "efecto": {
+     "tipo": "cobrar_de_cada_jugador",
+     "monto": 100
+    }
+   },
+   {
+    "id": "aportes",
+    "titulo": "Aportes jubilatorios atrasados",
+    "texto": "Abone el importe de los aportes jubilatorios atrasados que asciende en la fecha a N$ 6.000.",
+    "efecto": {
+     "tipo": "pagar",
+     "monto": 6000
+    }
+   }
+  ],
+  "mazo": {
+   "cartas_por_mazo": 10
+  }
+ }
+}

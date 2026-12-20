@@ -1,0 +1,425 @@
+// Pantalla del jugador (teléfono).
+'use strict';
+
+const $app = document.getElementById('app');
+const $money = document.getElementById('mymoney');
+const params = new URLSearchParams(location.search);
+let gd = null;
+let res = null;       // última respuesta de estado
+let session = null;   // { code, token, player }
+let tab = 'props';
+let poller = null;
+let lastToastSeq = 0;
+
+function loadSession(code) {
+  try { return JSON.parse(localStorage.getItem('fin:' + code)); } catch { return null; }
+}
+function saveSession(s) {
+  localStorage.setItem('fin:' + s.code, JSON.stringify(s));
+  localStorage.setItem('fin:last', s.code);
+}
+
+function toast(msg, err) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (err ? ' err' : '');
+  t.hidden = false;
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => { t.hidden = true; }, err ? 4500 : 3000);
+}
+
+async function act(action, args = {}, btn) {
+  if (btn) btn.disabled = true;
+  try {
+    await api({ a: 'act' }, { g: session.code, t: session.token, action, args });
+    poller.refresh();
+  } catch (e) {
+    toast(e.message, true);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+// ---------------------------------------------------------------- inicio
+
+function renderHome(prefill) {
+  $money.textContent = '';
+  const last = localStorage.getItem('fin:last');
+  $app.innerHTML = `
+    <section class="panel">
+      <h2>Unirse a una partida</h2>
+      <form id="join">
+        <label>Código de la partida<input name="code" maxlength="5" autocapitalize="characters" value="${esc(prefill || '')}" required></label>
+        <label>Tu nombre<input name="name" maxlength="20" required></label>
+        <button class="primary">Entrar</button>
+      </form>
+    </section>
+    <section class="panel">
+      <h2>Crear una partida nueva</h2>
+      <p class="muted">Quien la crea es el anfitrión: empieza la partida y puede corregir errores.</p>
+      <form id="create">
+        <label>Tu nombre<input name="name" maxlength="20" required></label>
+        <button>Crear partida</button>
+      </form>
+    </section>
+    ${last && loadSession(last) ? `<p class="center"><a href="?g=${esc(last)}">Volver a la partida ${esc(last)}</a></p>` : ''}`;
+  document.getElementById('join').onsubmit = async (ev) => {
+    ev.preventDefault();
+    const f = new FormData(ev.target);
+    const btn = ev.target.querySelector('button');
+    btn.disabled = true;
+    try {
+      const code = String(f.get('code')).toUpperCase().trim();
+      const r = await api({ a: 'join' }, { g: code, name: f.get('name') });
+      session = { code: r.code, token: r.token, player: r.player };
+      saveSession(session);
+      history.replaceState(null, '', '?g=' + r.code);
+      enterGame();
+    } catch (e) { toast(e.message, true); btn.disabled = false; }
+  };
+  document.getElementById('create').onsubmit = async (ev) => {
+    ev.preventDefault();
+    const f = new FormData(ev.target);
+    const btn = ev.target.querySelector('button');
+    btn.disabled = true;
+    try {
+      const r = await api({ a: 'create' }, { name: f.get('name') });
+      session = { code: r.code, token: r.token, player: r.player };
+      saveSession(session);
+      history.replaceState(null, '', '?g=' + r.code);
+      enterGame();
+    } catch (e) { toast(e.message, true); btn.disabled = false; }
+  };
+}
+
+function enterGame() {
+  if (poller) poller.stop();
+  poller = startPolling(() => ({ g: session.code, t: session.token }), (r) => { res = r; render(); }, (e) => toast(e.message, true));
+  requestWakeLock();
+}
+
+async function requestWakeLock() {
+  try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch { /* opcional */ }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && session) requestWakeLock(); });
+
+// ---------------------------------------------------------------- render
+
+function me() { return res.game.players.find(p => p.id === res.me); }
+function playerById(id) { return res.game.players.find(p => p.id === id); }
+
+let deferred = false;
+function render() {
+  const el = document.activeElement;
+  if (el && $app.contains(el) && el.closest('form') && ['INPUT', 'SELECT'].includes(el.tagName)) {
+    deferred = true; // no borrar lo que el jugador está escribiendo
+    return;
+  }
+  deferred = false;
+  // Guardar dónde quedó cada carrusel, para no volver al principio en cada actualización.
+  const scrolls = {};
+  $app.querySelectorAll('.carousel').forEach(el => { scrolls[el.dataset.key] = el.scrollLeft; });
+  const pageY = window.scrollY;
+  renderInner();
+  $app.querySelectorAll('.carousel').forEach(el => { if (scrolls[el.dataset.key]) el.scrollLeft = scrolls[el.dataset.key]; });
+  window.scrollTo(0, pageY);
+}
+
+function renderInner() {
+  const g = res.game;
+  const p = me();
+  if (!p) {
+    $app.innerHTML = `<section class="panel"><p>No estás en esta partida.</p><a href="./">Volver al inicio</a></section>`;
+    return;
+  }
+  $money.innerHTML = `<span class="dot" style="background:${p.color}"></span>${esc(p.name)} · <b>${money(p.money)}</b>`;
+  $money.classList.toggle('neg', p.money < 0);
+  notifyNew();
+
+  if (g.status === 'lobby') return renderLobby(g, p);
+  if (g.status === 'finished') return renderFinished();
+
+  const current = g.players[g.turn];
+  const myTurn = current.id === p.id;
+  const lastCell = g.lastCell !== null && g.lastCell !== undefined ? g.lastCell : null;
+  const owner = lastCell !== null && g.props[lastCell] ? playerById(g.props[lastCell].owner) : null;
+
+  $app.innerHTML = `
+    <section class="turn ${myTurn ? 'mine' : ''}" style="--pc:${current.color}">
+      <div>${myTurn ? '<b>Es tu turno</b>' : `Turno de <b>${esc(current.name)}</b>`}</div>
+      <div>${diceHtml(g.dice)}</div>
+    </section>
+    ${myTurn ? `<section class="panel action">${actionPanel(g, p)}</section>` : (p.jail > 0 ? `<section class="panel"><p>Estás en la Oficina Reclutadora: te quedan ${p.jail} ronda(s) y no cobrás nada.</p>${p.cards.includes('exencion') ? '<button data-act="use_exemption">Usar mi exención</button>' : ''}</section>` : '')}
+    ${lastCell !== null ? cellCard(gd, lastCell, g.props[lastCell], { owner }) : ''}
+    ${g.lastCard && myTurn ? cardHtml(g.lastCard) : ''}
+    <nav class="tabs">
+      ${tabBtn('board', 'Tablero')}${tabBtn('props', 'Mis propiedades')}${tabBtn('bank', 'Banco')}${tabBtn('hist', 'Movimientos')}${tabBtn('players', 'Jugadores')}${p.host ? tabBtn('host', 'Anfitrión') : ''}
+    </nav>
+    <section class="panel">${tabContent(g, p)}</section>`;
+  bind();
+}
+
+function tabBtn(id, label) { return `<button class="tab ${tab === id ? 'on' : ''}" data-tab="${id}">${label}</button>`; }
+
+function cardHtml(id) {
+  const c = gd.cards[id];
+  return `<div class="game-card ${c.mazo}">
+    ${img(gd.cardImage(id))}
+    <div class="game-card-body"><div class="deck">${c.mazo === 'fortuna' ? 'Fortuna' : 'Futuro'}</div><b>${esc(c.titulo)}</b><p>${esc(c.texto)}</p></div>
+  </div>`;
+}
+
+function actionPanel(g, p) {
+  const pend = g.pending;
+  if (g.phase === 'roll') {
+    if (p.jail > 0) {
+      return `<p>Estás en la Oficina Reclutadora. Te quedan ${p.jail} ronda(s) sin tirar.</p>
+        ${p.cards.includes('exencion') ? '<button class="primary" data-act="use_exemption">Usar mi exención</button>' : ''}
+        <button data-act="roll">Pasar el turno</button>`;
+    }
+    if (p.money < 0) return `<p class="neg">Tenés saldo negativo. Hipotecá en "Mis propiedades" o declarate en quiebra.</p>`;
+    return `<button class="primary big" data-act="roll">🎲 Tirar los dados</button>`;
+  }
+  if (g.phase === 'decide' && pend) {
+    if (pend.type === 'buy') return buyPanel(pend.cell, p);
+    if (pend.type === 'buy_shares') {
+      const left = 4 - Object.values(g.shares).reduce((a, b) => a + b, 0);
+      const val = gd.cells[20].valor_accion;
+      let b = '';
+      for (let q = 1; q <= left; q++) b += `<button data-act="buy" data-args='{"qty":${q}}' ${p.money < q * val ? 'disabled' : ''}>Comprar ${q} (${money(q * val)})</button>`;
+      return `<p>Quedan ${left} acciones del Banco Industrial Americano.</p><div class="choices">${b}</div><button class="ghost" data-act="decline">No comprar</button>`;
+    }
+    if (pend.type === 'build') return buildPanel(pend.cell, g, p);
+    if (pend.type === 'card') {
+      const c = gd.cards[pend.card];
+      const label = c.efecto.tipo === 'exencion_oficina' ? `Quedármela por ${money(c.efecto.costo_guardar)}` : `Aceptar el préstamo (recibo ${money(c.efecto.monto - c.efecto.interes)})`;
+      return `<p><b>${esc(c.titulo)}</b></p><button class="primary" data-act="card_choice" data-args='{"accept":true}'>${label}</button><button class="ghost" data-act="card_choice" data-args='{"accept":false}'>No, gracias</button>`;
+    }
+    if (pend.type === 'extra_roll') return `<p>Tenés un tiro adicional.</p><button class="primary" data-act="card_choice" data-args='{"accept":true}'>🎲 Tirar de nuevo</button><button class="ghost" data-act="card_choice" data-args='{"accept":false}'>Seguir sin tirar</button>`;
+    if (pend.type === 'exemption') return `<p>Tenés la exención de la Oficina Reclutadora.</p><button class="primary" data-act="use_exemption">Usarla ahora</button><button class="ghost" data-act="decline">Guardarla</button>`;
+  }
+  return `<button class="primary big" data-act="end_turn">Terminar turno</button>`;
+}
+
+function buyPanel(n, p) {
+  const c = gd.cells[n];
+  if (c.tipo !== 'lote') {
+    const price = gd.price(n);
+    return `<p>${esc(gd.name(n))} está libre.</p><button class="primary" data-act="buy" ${p.money < price ? 'disabled' : ''}>Comprar por ${money(price)}</button><button class="ghost" data-act="decline">No comprar</button>`;
+  }
+  const opts = [[0, false, 'Solo el lote'], [1, false, 'Con 1 casa'], [2, false, 'Con 2 casas'], [3, false, 'Con 3 casas'], [0, true, 'Con palacio']];
+  const b = opts.map(([h, pal, label]) => {
+    const cost = c.precio + (pal ? 5 : h) * c.costo_casa;
+    return `<button data-act="buy" data-args='${JSON.stringify({ houses: h, palace: pal })}' ${p.money < cost ? 'disabled' : ''}>${label}<small>${money(cost)}</small></button>`;
+  }).join('');
+  return `<p>${esc(c.nombre)} está libre. ¿Comprás?</p><div class="choices">${b}</div><button class="ghost" data-act="decline">No comprar</button>`;
+}
+
+function buildPanel(n, g, p) {
+  const c = gd.cells[n];
+  const prop = g.props[n];
+  let b = '';
+  for (let k = 1; k <= 4 - prop.houses; k++) {
+    b += `<button data-act="build" data-args='{"houses":${k}}' ${p.money < k * c.costo_casa ? 'disabled' : ''}>+${k} ${k === 1 ? 'casa' : 'casas'}<small>${money(k * c.costo_casa)}</small></button>`;
+  }
+  const pc = (5 - prop.houses) * c.costo_casa;
+  b += `<button data-act="build" data-args='{"palace":true}' ${p.money < pc ? 'disabled' : ''}>Palacio<small>${money(pc)}</small></button>`;
+  return `<p>Estás en tu lote ${esc(c.nombre)} (${prop.houses} ${prop.houses === 1 ? 'casa' : 'casas'}). ¿Construís?</p><div class="choices">${b}</div><button class="ghost" data-act="skip_build">No construir</button>`;
+}
+
+function tabContent(g, p) {
+  if (tab === 'board') {
+    return `<div class="board-wrap">${boardHtml(gd, g, '<div class="b-title">El Financista</div>')}</div><p class="muted">Deslizá hacia el costado para ver todo el tablero.</p>`;
+  }
+  if (tab === 'props') {
+    const mine = Object.entries(g.props).filter(([, pr]) => pr.owner === p.id).map(([n]) => Number(n)).sort((x, y) => x - y);
+    const shares = g.shares[p.id] || 0;
+    if (!mine.length && !shares) return '<p class="muted">Todavía no tenés propiedades.</p>';
+    // Agrupar por barrio (en el orden del tablero) y las empresas aparte.
+    const groups = [];
+    const byKey = {};
+    mine.forEach(n => {
+      const c = gd.cells[n];
+      const key = c.tipo === 'lote' ? c.barrio : 'Empresas';
+      if (!byKey[key]) { byKey[key] = []; groups.push(key); }
+      byKey[key].push(n);
+    });
+    if (shares) { groups.push('Banco Industrial'); byKey['Banco Industrial'] = []; }
+    const info = key => {
+      if (key === 'Empresas') return { color: '#455a64', sub: `${byKey[key].length}` };
+      if (key === 'Banco Industrial') return { color: '#00695c', sub: `${shares} acc.` };
+      const total = gd.d.barrios[key].lotes.length;
+      return { color: BARRIO_COLORS[gd.d.barrios[key].color], sub: `${byKey[key].length}/${total}${byKey[key].length === total ? ' ✓' : ''}` };
+    };
+    const chips = groups.map((key, k) => `<button class="gchip" data-goto="${k}" style="--c:${info(key).color}">${esc(key)} <small>${info(key).sub}</small></button>`).join('');
+    const pages = groups.map(key => {
+      const body = key === 'Banco Industrial'
+        ? `<p>Tenés <b>${shares}</b> ${shares === 1 ? 'acción' : 'acciones'} del Banco Industrial Americano. Cobrás dividendos cuando otro jugador cae en el casillero 20.</p>`
+        : byKey[key].map(n => propCard(g, n)).join('');
+      const full = key !== 'Empresas' && key !== 'Banco Industrial' && byKey[key].length === gd.d.barrios[key].lotes.length;
+      return `<div class="page"><h3 class="group-head" style="--c:${info(key).color}">${esc(key)}${full ? ' <small class="muted">· barrio completo, renta doble sin edificar</small>' : ''}</h3>${body}</div>`;
+    }).join('');
+    return `<div class="gchips">${chips}</div><div class="carousel" data-key="props">${pages}</div>
+      ${groups.length > 1 ? '<p class="muted center">Deslizá hacia el costado para pasar de barrio.</p>' : ''}`;
+  }
+  if (tab === 'bank') {
+    const pols = gd.d.polizas.map(pol => {
+      const left = g.policiesLeft[pol.id];
+      const has = p.policies[pol.id];
+      return `<div class="row"><div><b>${esc(pol.nombre)}</b><br><small class="muted">${esc(pol.cubre)} · quedan ${left}</small></div>
+        ${has ? '<span class="ok">La tenés</span>' : `<button data-act="buy_policy" data-args='{"type":"${pol.id}"}' ${left <= 0 || p.money < pol.costo ? 'disabled' : ''}>Comprar ${money(pol.costo)}</button>`}</div>`;
+    }).join('');
+    const others = g.players.filter(x => x.id !== p.id && !x.bankrupt).map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('');
+    return `<h3>Pólizas</h3>${pols}
+      ${p.loan ? `<p>Debés al banco ${money(p.loan)} del préstamo de Fortuna (se descuenta al final).</p>` : ''}
+      ${p.cards.length ? `<p>Tus tarjetas: ${p.cards.map(id => esc(gd.cards[id].titulo)).join(', ')}</p>` : ''}
+      <h3>Pagar</h3>
+      <form id="transfer">
+        <label>A quién<select name="to"><option value="bank">Al banco</option>${others}</select></label>
+        <label>Monto<input name="amount" type="number" min="1" inputmode="numeric" required></label>
+        <label>Concepto<input name="concept" maxlength="60" placeholder="Ej.: venta de un lote"></label>
+        <button>Pagar</button>
+      </form>`;
+  }
+  if (tab === 'hist') {
+    return (res.history || []).map(h => `<div class="ev">${esc(h.text)}</div>`).join('') || '<p class="muted">Sin movimientos todavía.</p>';
+  }
+  if (tab === 'players') {
+    return g.players.map(pl => {
+      const props = Object.values(g.props).filter(pr => pr.owner === pl.id).length;
+      const right = pl.id === p.id ? `${money(pl.money)}<br><small class="muted">Tu patrimonio ${money(res.worth)}</small>` : `<small class="muted">${props} ${props === 1 ? 'propiedad' : 'propiedades'}</small>`;
+      return `<div class="row"><div><span class="dot" style="background:${pl.color}"></span><b>${esc(pl.name)}</b>${pl.host ? ' (anfitrión)' : ''}<br><small class="muted">${pl.bankrupt ? 'En quiebra' : `Casillero ${pl.pos}: ${esc(gd.name(pl.pos))}${pl.jail ? ' · en la Oficina' : ''}`}</small></div><div class="right">${right}</div></div>`;
+    }).join('') + '<p class="muted">El dinero de cada jugador es secreto hasta el final.</p>';
+  }
+  if (tab === 'host') {
+    const opts = g.players.filter(x => !x.bankrupt).map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('');
+    return `<p>Abrí la vista de la tele en la compu: <a href="tv.html?g=${g.code}" target="_blank">tv.html?g=${g.code}</a></p>
+      <button data-undo data-confirm="¿Deshacer la última jugada?">Deshacer la última jugada</button>
+      <h3>Ajuste manual</h3>
+      <form id="adjust">
+        <label>Jugador<select name="player">${opts}</select></label>
+        <label>Monto (negativo para descontar)<input name="amount" type="number" inputmode="numeric" required></label>
+        <label>Motivo<input name="reason" maxlength="80" required></label>
+        <button>Aplicar ajuste</button>
+      </form>
+      <h3>Quiebra</h3>
+      <form id="bankrupt"><label>Jugador<select name="player">${opts}</select></label><button class="danger">Declarar en quiebra</button></form>
+      <h3>Terminar</h3>
+      <button class="danger" data-act="finish" data-confirm="¿Terminar la partida y mostrar el ganador?">Terminar la partida</button>`;
+  }
+  return '';
+}
+
+function propCard(g, n) {
+  const pr = g.props[n];
+  const c = gd.cells[n];
+  const isCo = c.tipo === 'empresa';
+  const locked = isCo ? pr.pledged : pr.mortgaged;
+  let btn;
+  if (isCo) {
+    const co = gd.companies[c.ref];
+    btn = locked ? `<button data-act="unmortgage" data-args='{"cell":${n}}'>Cancelar préstamo (${money(Math.round(co.prestamo.monto * 1.1))})</button>`
+      : `<button data-act="mortgage" data-args='{"cell":${n}}' data-confirm="¿Tomar un préstamo sobre ${esc(co.nombre)}?">Préstamo de ${money(co.prestamo.monto)}</button>`;
+  } else {
+    btn = locked ? `<button data-act="unmortgage" data-args='{"cell":${n}}'>Levantar hipoteca (${money(Math.round(c.hipoteca * 1.1))})</button>`
+      : `<button data-act="mortgage" data-args='{"cell":${n}}' data-confirm="¿Hipotecar ${esc(c.nombre)}? Si tiene casas, el banco las recompra a la mitad.">Hipotecar (${money(c.hipoteca)})</button>`;
+  }
+  const label = locked ? 'No cobra' : `${isCo ? 'Dividendo' : 'Renta'}: <b>${money(res.rents[n])}</b>`;
+  return `<div class="slide">${cellCard(gd, n, pr)}<div class="prop-row"><span>${label}</span>${btn}</div></div>`;
+}
+
+function renderLobby(g, p) {
+  const url = joinUrl(g.code);
+  $app.innerHTML = `
+    <section class="panel center">
+      <h2>Partida ${esc(g.code)}</h2>
+      <div class="qr">${qrSvg(url)}</div>
+      <p class="muted">Los demás escanean este código o entran con el código <b>${esc(g.code)}</b>.</p>
+    </section>
+    <section class="panel">
+      <h3>Jugadores (${g.players.length})</h3>
+      ${g.players.map(x => `<div class="row"><div><span class="dot" style="background:${x.color}"></span>${esc(x.name)}${x.host ? ' (anfitrión)' : ''}</div></div>`).join('')}
+      ${p.host ? `<button class="primary big" data-act="start" ${g.players.length < 2 ? 'disabled' : ''}>Empezar la partida</button>
+        <p class="muted">En la compu de la tele abrí <a href="tv.html?g=${g.code}" target="_blank">tv.html?g=${g.code}</a>.</p>` : '<p class="muted">Esperando a que el anfitrión empiece…</p>'}
+    </section>`;
+  bind();
+}
+
+function renderFinished() {
+  $app.innerHTML = `<section class="panel"><h2>Fin de la partida</h2>
+    ${res.ranking.map((r, k) => `<div class="row"><div>${k + 1}. <span class="dot" style="background:${r.color}"></span><b>${esc(r.name)}</b></div><div>${money(r.worth)}</div></div>`).join('')}
+    <p><a href="./">Nueva partida</a></p></section>`;
+}
+
+function notifyNew() {
+  const evs = res.events || [];
+  const fresh = evs.filter(e => e.seq > lastToastSeq);
+  if (lastToastSeq && fresh.length) {
+    const mine = fresh.filter(e => e.data && (e.data.to === res.me || e.data.from === res.me) && e.type === 'rent');
+    if (mine.length) toast(mine[mine.length - 1].text);
+    const paid = fresh.some(e => MONEY_EVENTS.includes(e.type) && e.data && [e.data.player, e.data.from, e.data.to].includes(res.me));
+    if (paid) cashRegister();
+    const g = res.game;
+    if (g.status === 'playing' && g.players[g.turn].id === res.me && fresh.some(e => e.type === 'turn') && navigator.vibrate) navigator.vibrate(200);
+  }
+  if (evs.length) lastToastSeq = evs[evs.length - 1].seq;
+}
+
+function bind() {
+  const car = $app.querySelector('.carousel');
+  if (car) {
+    const mark = () => {
+      const k = Math.round(car.scrollLeft / car.clientWidth);
+      $app.querySelectorAll('.gchip').forEach((c, i) => c.classList.toggle('on', i === k));
+    };
+    car.addEventListener('scroll', () => { clearTimeout(car.t); car.t = setTimeout(mark, 80); });
+    setTimeout(mark, 0);
+    $app.querySelectorAll('[data-goto]').forEach(b => { b.onclick = () => car.scrollTo({ left: Number(b.dataset.goto) * car.clientWidth, behavior: 'smooth' }); });
+  }
+  $app.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => { tab = b.dataset.tab; render(); }; });
+  $app.querySelectorAll('[data-act]').forEach(b => {
+    b.onclick = () => {
+      if (b.dataset.confirm && !confirm(b.dataset.confirm)) return;
+      act(b.dataset.act, b.dataset.args ? JSON.parse(b.dataset.args) : {}, b);
+    };
+  });
+  const undo = $app.querySelector('[data-undo]');
+  if (undo) undo.onclick = async () => {
+    if (!confirm(undo.dataset.confirm)) return;
+    undo.disabled = true;
+    try { await api({ a: 'undo' }, { g: session.code, t: session.token }); poller.refresh(); } catch (e) { toast(e.message, true); }
+    undo.disabled = false;
+  };
+  const forms = { transfer: f => ({ to: f.get('to'), amount: Number(f.get('amount')), concept: f.get('concept') }), adjust: f => ({ player: f.get('player'), amount: Number(f.get('amount')), reason: f.get('reason') }), bankrupt: f => ({ player: f.get('player') }) };
+  Object.entries(forms).forEach(([id, build]) => {
+    const form = document.getElementById(id);
+    if (!form) return;
+    form.onsubmit = (ev) => {
+      ev.preventDefault();
+      if (id === 'bankrupt' && !confirm('¿Declarar la quiebra? No se puede deshacer fácilmente.')) return;
+      act(id, build(new FormData(form)), form.querySelector('button'));
+    };
+  });
+}
+
+$app.addEventListener('focusout', () => setTimeout(() => {
+  if (deferred && !($app.contains(document.activeElement) && document.activeElement.closest('form'))) render();
+}, 50));
+
+// ---------------------------------------------------------------- arranque
+
+(async function main() {
+  try {
+    gd = new GameData(await api({ a: 'data' }));
+  } catch (e) {
+    $app.innerHTML = `<section class="panel"><p class="neg">${esc(e.message)}</p></section>`;
+    return;
+  }
+  const code = (params.get('g') || '').toUpperCase();
+  if (code && loadSession(code)) {
+    session = loadSession(code);
+    enterGame();
+  } else {
+    renderHome((params.get('join') || code || '').toUpperCase());
+  }
+})();

@@ -1,0 +1,30 @@
+# El Financista: instalación en cPanel
+
+El servidor baja el juego directamente de GitHub, así que no hace falta descargar ningún zip en la compu.
+
+## Antes de empezar
+
+- El subdominio `financista.materialesdefisica.com` con raíz del documento en `financista/public`.
+- La base de datos `material_financista` con su usuario y contraseña (ya existe; no se borra).
+- HTTPS activo (cPanel > SSL/TLS Status > Run AutoSSL).
+
+## Instalar (una sola vez)
+
+1. En el Administrador de archivos, dentro de `financista.materialesdefisica.com`, creá la carpeta `financista` y, adentro, la carpeta `public`.
+2. Dentro de `financista/public`, creá un archivo nuevo llamado `instalar.php`.
+3. Editalo, pegá el contenido de `instalar.php` de este repositorio y guardá.
+4. Abrí `https://financista.materialesdefisica.com/instalar.php`, completá el formulario (base de datos y un usuario y contraseña de administración que elegís en ese momento) y tocá **Instalar**.
+5. El instalador baja el juego, crea `config.php` y se borra solo.
+
+## Actualizar
+
+Entrá a `https://financista.materialesdefisica.com/admin.php` con tu usuario y contraseña de administración y tocá **Actualizar ahora**. No toca `config.php`, la base ni las partidas.
+
+## Imágenes
+
+Las fotos de los lotes van en `public/img/` con nombres `lote-NN-vacio.jpg`, `lote-NN-1casa.jpg`, `lote-NN-2casas.jpg`, `lote-NN-3casas.jpg`, `lote-NN-4casas.jpg` y `lote-NN-palacio.jpg` (NN con dos cifras). Si se suben al repositorio, el botón Actualizar las instala.
+
+## Para desarrolladores
+
+- Pruebas del motor: `php tests/EngineTest.php`.
+- Servidor local: `php -S 127.0.0.1:8099 -t public` con un `config.php` que use `'db_dsn' => 'sqlite:' . __DIR__ . '/dev.sqlite'`.
