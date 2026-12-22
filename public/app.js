@@ -250,7 +250,6 @@ function buildPanel(n, g, p) {
 function tabContent(g, p) {
   if (tab === 'board') {
     return `<div class="board-wrap">${boardHtml(gd, g, '<div class="b-title">El Financista</div>')}</div>
-      <p class="muted">Deslizá hacia el costado para ver todo el tablero.</p>
       <button class="board-style" data-board-style>${boardStyleLabel()}</button>`;
   }
   if (tab === 'props') {

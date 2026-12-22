@@ -134,7 +134,7 @@ function cellCard(gd, n, prop, opts = {}) {
   return `
     <div class="cell-card ${opts.big ? 'big' : ''}" style="--c:${color}">
       <div class="cell-img">
-        ${c.tipo === 'lote' ? lotSceneSvg(color, n) : ''}${img(gd.image(n), 'bg')}
+        ${c.tipo === 'lote' ? lotSceneSvg(color, n) : `<div class="cell-ph"><span>${CELL_ICONS[c.tipo] || ''}</span>${esc(gd.name(n))}</div>`}${img(gd.image(n), 'bg')}
         ${buildings}${c.tipo === 'lote' ? img(gd.lotStateImage(n, prop), 'bg state') : ''}${badge}
       </div>
       <div class="cell-info">
@@ -290,7 +290,8 @@ function boardHtml(gd, g, center = '') {
       <span class="b-toks">${toks}</span>
     </div>`;
   }
-  const logo = classic ? `<div class="b-deco"><div class="b-spot fortuna"><span>🍀</span>FORTUNA</div><div class="b-logo">EL FINANCISTA</div><div class="b-spot futuro"><span>⏳</span>FUTURO</div></div>` : '';
+  const deck = (k, icon, label) => `<div class="b-deck ${k}"><div class="b-cardback"><span>${icon}</span><b>${label}</b></div></div>`;
+  const logo = `<div class="b-deco">${deck('fortuna', '🍀', 'FORTUNA')}${classic ? '<div class="b-logo">EL FINANCISTA</div>' : ''}${deck('futuro', '⏳', 'FUTURO')}</div>`;
   return `<div class="board ${classic ? 'classic' : ''}">${cells}<div class="b-center">${logo}${center}</div></div>`;
 }
 
