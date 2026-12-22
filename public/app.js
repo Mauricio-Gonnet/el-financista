@@ -92,9 +92,27 @@ function renderHome(prefill) {
   };
 }
 
+/** Sale de la partida (porque terminó o porque la borraron) y vuelve al inicio. */
+function leaveGame(msg) {
+  if (poller) poller.stop();
+  poller = null;
+  if (session) {
+    localStorage.removeItem('fin:' + session.code);
+    if (localStorage.getItem('fin:last') === session.code) localStorage.removeItem('fin:last');
+  }
+  session = null;
+  res = null;
+  history.replaceState(null, '', './');
+  renderHome();
+  if (msg) toast(msg);
+}
+
 function enterGame() {
   if (poller) poller.stop();
-  poller = startPolling(() => ({ g: session.code, t: session.token }), (r) => { res = r; render(); }, (e) => toast(e.message, true));
+  poller = startPolling(() => ({ g: session.code, t: session.token }), (r) => { res = r; render(); }, (e) => {
+    if (e.status === 404) leaveGame('Esa partida ya no existe (la borró el anfitrión).');
+    else toast(e.message, true);
+  });
   requestWakeLock();
 }
 
@@ -135,6 +153,8 @@ function renderInner() {
   $money.innerHTML = `<span class="dot" style="background:${p.color}"></span>${esc(p.name)} · <b>${money(p.money)}</b>`;
   $money.classList.toggle('neg', p.money < 0);
   notifyNew();
+  const lastRoll = (res.events || []).filter(e => e.type === 'roll').pop();
+  animateDice(res.events, !!(lastRoll && lastRoll.data && lastRoll.data.player === res.me));
 
   if (g.status === 'lobby') return renderLobby(g, p);
   if (g.status === 'finished') return renderFinished();
@@ -178,7 +198,7 @@ function actionPanel(g, p) {
         <button data-act="roll">Pasar el turno</button>`;
     }
     if (p.money < 0) return `<p class="neg">Tenés saldo negativo. Hipotecá en "Mis propiedades" o declarate en quiebra.</p>`;
-    return `<button class="primary big" data-act="roll">🎲 Tirar los dados</button>`;
+    return `<button class="primary big" data-act="roll">🎲 Tirar el dado</button>`;
   }
   if (g.phase === 'decide' && pend) {
     if (pend.type === 'buy') return buyPanel(pend.cell, p);
@@ -229,7 +249,9 @@ function buildPanel(n, g, p) {
 
 function tabContent(g, p) {
   if (tab === 'board') {
-    return `<div class="board-wrap">${boardHtml(gd, g, '<div class="b-title">El Financista</div>')}</div><p class="muted">Deslizá hacia el costado para ver todo el tablero.</p>`;
+    return `<div class="board-wrap">${boardHtml(gd, g, '<div class="b-title">El Financista</div>')}</div>
+      <p class="muted">Deslizá hacia el costado para ver todo el tablero.</p>
+      <button class="board-style" data-board-style>${boardStyleLabel()}</button>`;
   }
   if (tab === 'props') {
     const mine = Object.entries(g.props).filter(([, pr]) => pr.owner === p.id).map(([n]) => Number(n)).sort((x, y) => x - y);
@@ -305,7 +327,10 @@ function tabContent(g, p) {
       <h3>Quiebra</h3>
       <form id="bankrupt"><label>Jugador<select name="player">${opts}</select></label><button class="danger">Declarar en quiebra</button></form>
       <h3>Terminar</h3>
-      <button class="danger" data-act="finish" data-confirm="¿Terminar la partida y mostrar el ganador?">Terminar la partida</button>`;
+      <button class="danger" data-act="finish" data-confirm="¿Terminar la partida y mostrar el ganador?">Terminar la partida</button>
+      <h3>Empezar de nuevo</h3>
+      <p class="muted">Borra esta partida para todos (teléfonos y tele) sin mostrar ganador.</p>
+      <button class="danger" data-delete>Borrar la partida</button>`;
   }
   return '';
 }
@@ -340,7 +365,8 @@ function renderLobby(g, p) {
       <h3>Jugadores (${g.players.length})</h3>
       ${g.players.map(x => `<div class="row"><div><span class="dot" style="background:${x.color}"></span>${esc(x.name)}${x.host ? ' (anfitrión)' : ''}</div></div>`).join('')}
       ${p.host ? `<button class="primary big" data-act="start" ${g.players.length < 2 ? 'disabled' : ''}>Empezar la partida</button>
-        <p class="muted">En la compu de la tele abrí <a href="tv.html?g=${g.code}" target="_blank">tv.html?g=${g.code}</a>.</p>` : '<p class="muted">Esperando a que el anfitrión empiece…</p>'}
+        <p class="muted">En la compu de la tele abrí <a href="tv.html?g=${g.code}" target="_blank">tv.html?g=${g.code}</a>.</p>
+        <button class="danger" data-delete>Borrar la partida</button>` : '<p class="muted">Esperando a que el anfitrión empiece…</p>'}
     </section>`;
   bind();
 }
@@ -348,7 +374,8 @@ function renderLobby(g, p) {
 function renderFinished() {
   $app.innerHTML = `<section class="panel"><h2>Fin de la partida</h2>
     ${res.ranking.map((r, k) => `<div class="row"><div>${k + 1}. <span class="dot" style="background:${r.color}"></span><b>${esc(r.name)}</b></div><div>${money(r.worth)}</div></div>`).join('')}
-    <p><a href="./">Nueva partida</a></p></section>`;
+    <p><a href="./" data-leave>Nueva partida</a></p>${me() && me().host ? '<button class="danger" data-delete>Borrar la partida</button>' : ''}</section>`;
+  bind();
 }
 
 function notifyNew() {
@@ -383,6 +410,16 @@ function bind() {
       act(b.dataset.act, b.dataset.args ? JSON.parse(b.dataset.args) : {}, b);
     };
   });
+  const bs = $app.querySelector('[data-board-style]');
+  if (bs) bs.onclick = () => { toggleBoardStyle(); render(); };
+  const del = $app.querySelector('[data-delete]');
+  if (del) del.onclick = async () => {
+    if (!confirm('¿Borrar la partida ' + session.code + ' para todos? No se puede recuperar.')) return;
+    del.disabled = true;
+    try { await api({ a: 'delete' }, { g: session.code, t: session.token }); leaveGame('Partida borrada.'); } catch (e) { toast(e.message, true); del.disabled = false; }
+  };
+  const leave = $app.querySelector('[data-leave]');
+  if (leave) leave.onclick = (ev) => { ev.preventDefault(); leaveGame(); };
   const undo = $app.querySelector('[data-undo]');
   if (undo) undo.onclick = async () => {
     if (!confirm(undo.dataset.confirm)) return;

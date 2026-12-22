@@ -21,7 +21,11 @@ async function api(params, body) {
   const url = API + '?' + new URLSearchParams(params).toString();
   const res = await fetch(url, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
   const json = await res.json().catch(() => ({ error: 'Respuesta inválida del servidor.' }));
-  if (!res.ok || json.error) throw new Error(json.error || 'Error ' + res.status);
+  if (!res.ok || json.error) {
+    const err = new Error(json.error || 'Error ' + res.status);
+    err.status = res.status;
+    throw err;
+  }
   return json;
 }
 
@@ -143,10 +147,58 @@ function cellCard(gd, n, prop, opts = {}) {
     </div>`;
 }
 
+// ---------------------------------------------------------------- dado
+
+const PIPS = { 1: [5], 2: [3, 7], 3: [3, 5, 7], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
+function pipsHtml(v) {
+  return (PIPS[v] || []).map(k => `<i style="grid-area:${Math.ceil(k / 3)}/${(k - 1) % 3 + 1}"></i>`).join('');
+}
+function dieHtml(v, cls = '', shown = v) {
+  return `<span class="die ${cls}" data-v="${v}">${pipsHtml(shown)}</span>`;
+}
+function randomFace() { return 1 + Math.floor(Math.random() * 6); }
+
+let diceRollingUntil = 0;
 function diceHtml(dice) {
   if (!dice) return '';
-  const faces = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
-  return `<span class="dice">${faces[dice[0]]}${faces[dice[1]]}</span>`;
+  const rolling = Date.now() < diceRollingUntil;
+  return `<span class="dice">${dice.map(v => rolling ? dieHtml(v, 'rolling', randomFace()) : dieHtml(v)).join('')}</span>`;
+}
+
+/**
+ * Anima el dado cuando aparece una tirada nueva en los eventos.
+ * big: muestra además un dado grande en el centro de la pantalla.
+ * La primera llamada solo registra la última tirada (no anima al abrir la pantalla).
+ */
+let lastRollSeq = null;
+function animateDice(events, big) {
+  const rolls = (events || []).filter(e => e.type === 'roll');
+  const last = rolls[rolls.length - 1];
+  const seq = last ? last.seq : 0;
+  if (lastRollSeq === null || seq <= lastRollSeq) { lastRollSeq = Math.max(lastRollSeq || 0, seq); return; }
+  lastRollSeq = seq;
+  const final = last.data && last.data.dice ? last.data.dice : [];
+  const duration = 1200;
+  diceRollingUntil = Date.now() + duration;
+  let overlay = null;
+  if (big && final.length) {
+    document.querySelectorAll('.dice-overlay').forEach(o => o.remove());
+    overlay = document.createElement('div');
+    overlay.className = 'dice-overlay';
+    overlay.innerHTML = final.map(v => dieHtml(v, 'big rolling', randomFace())).join('');
+    document.body.appendChild(overlay);
+  }
+  const tick = setInterval(() => {
+    const done = Date.now() >= diceRollingUntil;
+    document.querySelectorAll('.die.rolling').forEach((d) => {
+      d.innerHTML = pipsHtml(done ? Number(d.dataset.v) : randomFace());
+      if (done) { d.classList.remove('rolling'); d.classList.add('landed'); }
+    });
+    if (done) {
+      clearInterval(tick);
+      if (overlay) setTimeout(() => overlay.remove(), 1600);
+    }
+  }, 80);
 }
 
 /** Sondea el estado cada segundo y llama a onState cuando cambia. */
@@ -205,7 +257,13 @@ function boardPos(n) {
  * Tablero digital: casilleros con color de barrio, dueño, casas o palacio y las fichas.
  * center es el HTML que va en el medio del tablero.
  */
+/** Estilo del tablero digital: 'original' (como el tablero físico) o 'clasico' (cuadrado, texto hacia afuera). */
+function boardStyle() { return localStorage.getItem('fin:boardstyle') || 'original'; }
+function toggleBoardStyle() { localStorage.setItem('fin:boardstyle', boardStyle() === 'clasico' ? 'original' : 'clasico'); }
+function boardStyleLabel() { return boardStyle() === 'clasico' ? 'Ver el tablero original' : 'Ver el tablero clásico'; }
+
 function boardHtml(gd, g, center = '') {
+  const classic = boardStyle() === 'clasico';
   const tokens = {};
   g.players.filter(p => !p.bankrupt).forEach(p => { (tokens[p.pos] = tokens[p.pos] || []).push(p); });
   const current = g.status === 'playing' ? g.players[g.turn] : null;
@@ -224,14 +282,16 @@ function boardHtml(gd, g, center = '') {
     const icon = c.tipo !== 'lote' ? `<span class="b-icon">${CELL_ICONS[c.tipo] || ''}</span>` : '';
     const strip = c.tipo === 'lote' ? `<span class="b-strip" style="background:${gd.color(n)}"></span>` : '';
     const toks = (tokens[n] || []).map(p => `<span class="b-tok ${current && current.id === p.id ? 'cur' : ''}" style="background:${p.color}" title="${esc(p.name)}">${esc(p.name.slice(0, 1).toUpperCase())}</span>`).join('');
-    cells += `<div class="b-cell ${side} ${g.lastCell === n ? 'last' : ''} ${prop && (prop.mortgaged || prop.pledged) ? 'mort' : ''}" style="grid-row:${row};grid-column:${col};${owner ? `--own:${owner.color}` : ''}" title="${esc(gd.name(n))}">
-      ${strip}<span class="b-num">${n}</span>${icon}<span class="b-name">${esc(name)}</span>
+    const inner = `${strip}<span class="b-num">${n}</span>${icon}<span class="b-name">${esc(name)}</span>
       ${price && !prop ? `<span class="b-price">${money(price)}</span>` : ''}${build}
-      ${owner ? `<span class="b-owner">${esc(owner.name)}</span>` : ''}
+      ${owner ? `<span class="b-owner">${esc(owner.name)}</span>` : ''}`;
+    cells += `<div class="b-cell ${side} c${n} ${g.lastCell === n ? 'last' : ''} ${prop && (prop.mortgaged || prop.pledged) ? 'mort' : ''}" style="grid-row:${row};grid-column:${col};${owner ? `--own:${owner.color}` : ''}" title="${esc(gd.name(n))}">
+      ${classic ? `<div class="b-in">${inner}</div>` : inner}
       <span class="b-toks">${toks}</span>
     </div>`;
   }
-  return `<div class="board">${cells}<div class="b-center">${center}</div></div>`;
+  const logo = classic ? `<div class="b-deco"><div class="b-spot fortuna"><span>🍀</span>FORTUNA</div><div class="b-logo">EL FINANCISTA</div><div class="b-spot futuro"><span>⏳</span>FUTURO</div></div>` : '';
+  return `<div class="board ${classic ? 'classic' : ''}">${cells}<div class="b-center">${logo}${center}</div></div>`;
 }
 
 // ---------------------------------------------------------------- sonido

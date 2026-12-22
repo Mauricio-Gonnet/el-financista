@@ -21,6 +21,7 @@ function render() {
     if (fresh.some(e => MONEY_EVENTS.includes(e.type))) cashRegister();
   }
   if (res.events && res.events.length) lastSeq = res.events[res.events.length - 1].seq;
+  animateDice(res.events, true);
 
   if (g.status === 'lobby') return renderLobby(g);
   if (g.status === 'finished') return renderFinished();
@@ -62,6 +63,7 @@ function render() {
       </aside>
     </div>
     ${soundOn() ? '' : '<button class="tv-sound" onclick="enableSound()">🔊 Activar sonido</button>'}
+    ${boardMode ? `<button class="tv-style" onclick="toggleBoardStyle();render()">${boardStyleLabel()}</button>` : ''}
     <button class="tv-toggle" onclick="toggleMode()">${boardMode ? 'Ver solo la escena' : 'Ver el tablero'}</button>`;
 }
 
@@ -108,6 +110,10 @@ function renderFinished() {
     return;
   }
   gd = new GameData(await api({ a: 'data' }));
-  startPolling(() => ({ g: code }), (r) => { res = r; render(); }, (e) => { $tv.innerHTML = `<div class="tv-lobby"><p>${esc(e.message)}</p></div>`; });
+  startPolling(() => ({ g: code }), (r) => { res = r; render(); }, (e) => {
+    $tv.innerHTML = e.status === 404
+      ? '<div class="tv-lobby"><h1>El Financista</h1><p>Esta partida fue borrada. Abrí la pantalla de la partida nueva desde el teléfono del anfitrión.</p></div>'
+      : `<div class="tv-lobby"><p>${esc(e.message)}</p></div>`;
+  });
   setInterval(() => { if (res && banner && Date.now() - banner.at >= 8000 && Date.now() - banner.at < 9500) render(); }, 1000);
 })();

@@ -56,14 +56,14 @@ check(count($s['decks']['fortuna']) === 10 && count($s['decks']['futuro']) === 1
 check(count(array_unique($s['decks']['fortuna'])) === 7, 'Fortuna tiene las 7 tarjetas distintas');
 
 // --- compra con casas y renta
-$q = [2, 2]; // dados 2+2 = casillero 4 (Av. Brasil)
+$q = [4]; // dado 4 = casillero 4 (Av. Brasil)
 [$s] = $e->apply($s, 'p0', 'roll');
 check($s['players'][0]['pos'] === 4 && $s['pending']['type'] === 'buy', 'Ana cae en Av. Brasil y puede comprar');
 [$s] = $e->apply($s, 'p0', 'buy', ['houses' => 2]);
 check(money($s, 0) === 28000 - 3700 - 600, 'compra lote + 2 casas');
 check($s['props'][4]['houses'] === 2, 'el lote queda con 2 casas');
 [$s] = $e->apply($s, 'p0', 'end_turn');
-$q = [1, 3];
+$q = [4];
 [$s] = $e->apply($s, 'p1', 'roll');
 check(money($s, 1) === 28000 - 660 && money($s, 0) === 28000 - 4300 + 660, 'Beto paga renta de 2 casas (660)');
 
@@ -125,11 +125,12 @@ try {
 $q = [];
 [$e, $s] = setup($data, $q);
 $s['props'][4] = ['owner' => 'p0', 'houses' => 0, 'palace' => false, 'mortgaged' => false];
-$q = [4, 4]; // 0 -> 8
+$s['players'][0]['pos'] = 2;
+$q = [6]; // 2 -> 8
 [$s] = $e->apply($s, 'p0', 'roll');
 check($s['players'][0]['jail'] === 2, 'Ana queda 2 ruedas en la Oficina');
 [$s] = $e->apply($s, 'p0', 'end_turn');
-$q = [1, 3]; // Beto cae en Av. Brasil de Ana
+$q = [4]; // Beto cae en Av. Brasil de Ana
 [$s] = $e->apply($s, 'p1', 'roll');
 check(money($s, 1) === 28000 && money($s, 0) === 28000, 'Ana no cobra renta en la Oficina');
 [$s] = $e->apply($s, 'p1', 'end_turn');
@@ -140,7 +141,7 @@ check($s['turn'] === 1 && $s['players'][0]['jail'] === 1, 'Ana pierde su turno')
 $q = [];
 [$e, $s] = setup($data, $q);
 $s['players'][0]['pos'] = 38;
-$q = [1, 2]; // 38 -> 1
+$q = [3]; // 38 -> 1
 [$s] = $e->apply($s, 'p0', 'roll');
 check(money($s, 0) === 28400, 'pasar por la Salida cobra 400');
 
@@ -150,7 +151,7 @@ $q = [];
 $s['props'][37] = ['owner' => 'p0', 'houses' => 3, 'palace' => false, 'mortgaged' => true];
 $s['props'][29] = ['owner' => 'p0', 'houses' => 0, 'palace' => false, 'mortgaged' => false];
 $s['players'][0]['pos'] = 24;
-$q = [2, 2];
+$q = [4];
 [$s] = $e->apply($s, 'p0', 'roll');
 check(money($s, 0) === 28000 - 1000, 'impuesto = 10% de (5.000 + 5.000)');
 
@@ -160,7 +161,7 @@ $q = [];
 $s['props'][4] = ['owner' => 'p0', 'houses' => 3, 'palace' => false, 'mortgaged' => false];
 $s['props'][1] = ['owner' => 'p0', 'houses' => 0, 'palace' => true, 'mortgaged' => false];
 $s['decks']['fortuna'] = ['incendio', 'incendio'];
-$q = [2, 3]; // 0 -> 5 Fortuna
+$q = [5]; // 0 -> 5 Fortuna
 [$s] = $e->apply($s, 'p0', 'roll');
 check(money($s, 0) === 28000 - 3500, 'incendio: 3 casas x 500 + 1 palacio x 2.000');
 $s2 = $s;
@@ -168,7 +169,7 @@ $s2['players'][0]['policies']['incendio'] = true;
 $s2['players'][0]['pos'] = 0;
 $s2['phase'] = 'roll';
 $m = money($s2, 0);
-$q = [2, 3];
+$q = [5];
 [$s2] = $e->apply($s2, 'p0', 'roll');
 check(money($s2, 0) === $m, 'la póliza contra incendios exime del pago');
 
@@ -177,7 +178,7 @@ $q = [];
 [$e, $s] = setup($data, $q);
 $s['props'][29] = ['owner' => 'p0', 'houses' => 0, 'palace' => false, 'mortgaged' => false]; // Naviera
 $s['decks']['fortuna'] = ['patente'];
-$q = [2, 3];
+$q = [5];
 [$s] = $e->apply($s, 'p0', 'roll');
 check(money($s, 0) === 28000, 'Naviera no es industrial: no paga patente');
 
@@ -185,7 +186,7 @@ check(money($s, 0) === 28000, 'Naviera no es industrial: no paga patente');
 $q = [];
 [$e, $s] = setup($data, $q);
 $s['decks']['fortuna'] = ['prestamo'];
-$q = [2, 3];
+$q = [5];
 [$s] = $e->apply($s, 'p0', 'roll');
 [$s] = $e->apply($s, 'p0', 'card_choice', ['accept' => true]);
 check(money($s, 0) === 28000 + 22500 && $s['players'][0]['loan'] === 25000, 'préstamo: recibe 22.500 netos y debe 25.000');
@@ -215,7 +216,7 @@ $q = [];
 $s['shares'] = ['p0' => 2];
 $s['turn'] = 1;
 $s['players'][1]['pos'] = 16;
-$q = [2, 2];
+$q = [4];
 [$s] = $e->apply($s, 'p1', 'roll');
 check(money($s, 1) === 28000 - 2000 && money($s, 0) === 30000, 'cae en el 20: paga 1.000 por acción');
 check($s['pending']['type'] === 'buy_shares', 'puede comprar las acciones que quedan');

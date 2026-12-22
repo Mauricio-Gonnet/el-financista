@@ -198,6 +198,38 @@ final class Store
         return $out;
     }
 
+    /** Borra una partida con todas sus jugadas. */
+    public function delete(string $code): bool
+    {
+        $st = $this->db->prepare('SELECT id FROM fin_games WHERE code = ?');
+        $st->execute([$code]);
+        $id = $st->fetchColumn();
+        if ($id === false) {
+            return false;
+        }
+        $this->db->prepare('DELETE FROM fin_events WHERE game_id = ?')->execute([$id]);
+        $this->db->prepare('DELETE FROM fin_games WHERE id = ?')->execute([$id]);
+        return true;
+    }
+
+    /** Lista de partidas para la administración, la más reciente primero. */
+    public function listGames(): array
+    {
+        $rows = $this->db->query('SELECT code, state, created_at, updated_at FROM fin_games ORDER BY updated_at DESC')->fetchAll();
+        $out = [];
+        foreach ($rows as $r) {
+            $state = json_decode($r['state'], true) ?: [];
+            $out[] = [
+                'code' => $r['code'],
+                'status' => $state['status'] ?? '?',
+                'players' => array_map(static fn ($p) => $p['name'], $state['players'] ?? []),
+                'created_at' => $r['created_at'],
+                'updated_at' => $r['updated_at'],
+            ];
+        }
+        return $out;
+    }
+
     public function cleanup(int $days = 60): void
     {
         $limit = date('Y-m-d H:i:s', time() - $days * 86400);

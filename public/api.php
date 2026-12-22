@@ -155,6 +155,22 @@ try {
             });
             out(['ok' => true, 'v' => $res['version']]);
 
+        case 'delete':
+            $game = $store->load($code);
+            if ($game === null) {
+                out(['ok' => true]);
+            }
+            $me = $game['tokens'][$token] ?? null;
+            $isHost = false;
+            foreach ($game['state']['players'] as $p) {
+                $isHost = $isHost || ($p['id'] === $me && $p['host']);
+            }
+            if (!$isHost) {
+                out(['error' => 'Solo el anfitrión puede borrar la partida.'], 403);
+            }
+            $store->delete($code);
+            out(['ok' => true]);
+
         case 'undo':
             $game = $store->load($code);
             $me = $game['tokens'][$token] ?? null;

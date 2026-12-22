@@ -192,17 +192,16 @@ final class Engine
             return;
         }
 
-        $d1 = ($this->rand)(1, 6);
-        $d2 = ($this->rand)(1, 6);
-        $this->state['dice'] = [$d1, $d2];
-        $sum = $d1 + $d2;
+        // Un solo dado, de 1 a 6
+        $sum = ($this->rand)(1, 6);
+        $this->state['dice'] = [$sum];
         $from = $p['pos'];
         $to = ($from + $sum) % 40;
         $p['pos'] = $to;
         $name = $p['name'];
         unset($p);
 
-        $this->event('roll', "$name saca $d1 y $d2 ($sum) y va al casillero $to: " . $this->cellName($to) . '.', ['dice' => [$d1, $d2], 'from' => $from, 'to' => $to, 'player' => $actor]);
+        $this->event('roll', "$name saca $sum y va al casillero $to: " . $this->cellName($to) . '.', ['dice' => [$sum], 'from' => $from, 'to' => $to, 'player' => $actor]);
 
         if ($from + $sum >= 40) {
             $salida = (int)$this->data['salida_cobro'];

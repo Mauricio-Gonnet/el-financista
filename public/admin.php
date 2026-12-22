@@ -3,9 +3,12 @@ declare(strict_types=1);
 
 // Página de administración: actualizar el juego desde GitHub con un clic.
 
+use Financista\Store;
 use Financista\Updater;
 
 require __DIR__ . '/../src/Updater.php';
+require __DIR__ . '/../src/Engine.php';
+require __DIR__ . '/../src/Store.php';
 
 $root = dirname(__DIR__);
 $config = is_file($root . '/config.php') ? require $root . '/config.php' : [];
@@ -75,6 +78,24 @@ if ($logged && $csrfOk && ($_POST['do'] ?? '') === 'upload') {
         $err = 'No se pudo instalar el zip: ' . $e->getMessage();
     }
 }
+$games = null;
+$statusNames = ['lobby' => 'Esperando jugadores', 'playing' => 'En juego', 'finished' => 'Terminada'];
+if ($logged && !empty($config['db_dsn'])) {
+    try {
+        $store = new Store($config);
+        if ($csrfOk && ($_POST['do'] ?? '') === 'delete') {
+            $codes = array_filter(array_map('strval', (array)($_POST['codes'] ?? [])));
+            $n = 0;
+            foreach ($codes as $c) {
+                $n += $store->delete(strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $c))) ? 1 : 0;
+            }
+            $msg = $n === 1 ? 'Se borró 1 partida.' : "Se borraron $n partidas.";
+        }
+        $games = $store->listGames();
+    } catch (Throwable $e) {
+        $err = $err ?: 'No se pudo leer la base de datos: ' . $e->getMessage();
+    }
+}
 if ($logged) {
     try {
         $latest = $updater->latest();
@@ -128,6 +149,29 @@ $installed = $updater->installed();
           <button class="primary big">Actualizar ahora</button>
         </form>
         <p class="muted">Baja la última versión desde GitHub y reemplaza los archivos del juego. No toca <code>config.php</code>, la base de datos ni las partidas.</p>
+      </section>
+      <section class="panel">
+        <h2>Partidas</h2>
+        <?php if ($games === null): ?>
+          <p class="muted">No se pudo leer la lista de partidas.</p>
+        <?php elseif (!$games): ?>
+          <p class="muted">No hay partidas guardadas.</p>
+        <?php else: ?>
+          <form method="post" onsubmit="return confirm('¿Borrar las partidas marcadas? No se pueden recuperar.')">
+            <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
+            <input type="hidden" name="do" value="delete">
+            <p><label class="inline"><input type="checkbox" onclick="this.form.querySelectorAll('input[name=&quot;codes[]&quot;]').forEach(c => c.checked = this.checked)"> Marcar todas</label></p>
+            <?php foreach ($games as $gm): ?>
+              <label class="row game-row">
+                <span><input type="checkbox" name="codes[]" value="<?= h($gm['code']) ?>">
+                  <b><?= h($gm['code']) ?></b> · <?= h($statusNames[$gm['status']] ?? $gm['status']) ?><br>
+                  <small class="muted"><?= h(implode(', ', $gm['players'])) ?> · última jugada <?= h(date('d/m/Y H:i', strtotime($gm['updated_at']))) ?></small></span>
+              </label>
+            <?php endforeach; ?>
+            <button class="danger">Borrar las marcadas</button>
+          </form>
+          <p class="muted">Borrar una partida la elimina para todos. Los teléfonos y la tele vuelven al inicio solos.</p>
+        <?php endif; ?>
       </section>
       <section class="panel">
         <h3>Instalar desde un zip (opcional)</h3>
