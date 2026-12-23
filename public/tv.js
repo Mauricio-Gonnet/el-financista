@@ -8,7 +8,7 @@ let res = null;
 let lastSeq = 0;
 let banner = null;
 
-const HIGHLIGHT = ['rent', 'buy', 'build', 'card', 'policy', 'tax', 'salida', 'mortgage', 'jail', 'bankrupt', 'finish', 'double', 'pay', 'receive'];
+const HIGHLIGHT = ['trade', 'offer', 'rent', 'buy', 'build', 'card', 'policy', 'tax', 'salida', 'mortgage', 'jail', 'bankrupt', 'finish', 'double', 'pay', 'receive'];
 
 function playerById(id) { return res.game.players.find(p => p.id === id); }
 
@@ -30,7 +30,7 @@ function render() {
   const n = g.lastCell;
   const owner = n !== null && n !== undefined && g.props[n] ? playerById(g.props[n].owner) : null;
   const scene = n !== null && n !== undefined ? cellCard(gd, n, g.props[n], { owner, big: true }) : `<div class="welcome">Que empiece el juego</div>`;
-  const card = g.lastCard ? (() => {
+  const card = g.lastCard && !fxBusy() ? (() => {
     const c = gd.cards[g.lastCard];
     return `<div class="game-card big ${c.mazo}">${img(gd.cardImage(g.lastCard))}<div class="game-card-body"><div class="deck">${c.mazo === 'fortuna' ? 'Fortuna' : 'Futuro'}</div><b>${esc(c.titulo)}</b><p>${esc(c.texto)}</p></div></div>`;
   })() : '';
@@ -38,7 +38,8 @@ function render() {
 
   const turnBar = `<div class="tv-turn" style="--pc:${cur.color}">
           <span class="dot big" style="background:${cur.color}"></span>
-          <span>Turno de <b>${esc(cur.name)}</b>${cur.jail ? ' · en la Oficina Reclutadora' : ''}</span>
+          <span>Turno de <b>${cur.bot ? '🤖 ' : ''}${esc(cur.name)}</b>${cur.jail ? ' · en la Oficina Reclutadora' : ''}</span>
+          ${timerHtml(g)}
           <span class="tv-dice">${diceHtml(g.dice)}</span>
         </div>`;
   const sceneHtml = `<div class="tv-scene ${card ? 'with-card' : ''}">${scene}${card}</div>`;
@@ -52,10 +53,10 @@ function render() {
     <div class="tv-grid">
       ${main}
       <aside class="tv-side">
-        <h3>Jugadores</h3>
+        <h3>Jugadores <span class="tv-bank" data-bank>🏦 Banco</span></h3>
         ${g.players.map(p => {
           const props = Object.values(g.props).filter(pr => pr.owner === p.id).length;
-          return `<div class="tv-rank ${p.bankrupt ? 'out' : ''} ${p.id === cur.id ? 'cur' : ''}"><span class="pos">${p.id === cur.id ? '▶' : ''}</span><span class="dot" style="background:${p.color}"></span><span class="nm">${esc(p.name)}${p.jail ? ' ⛔' : ''}${p.doubleRolls ? ' ×2' : ''}</span><span class="cash">${props} prop.</span><span class="worth">${p.bankrupt ? 'En quiebra' : `Casillero ${p.pos}: ${esc(gd.name(p.pos))}`}</span></div>`;
+          return `<div class="tv-rank ${p.bankrupt ? 'out' : ''} ${p.id === cur.id ? 'cur' : ''}" data-pid-row="${esc(p.id)}"><span class="pos">${p.id === cur.id ? '▶' : ''}</span><span class="dot" style="background:${p.color}"></span><span class="nm">${p.bot ? '🤖 ' : ''}${esc(p.name)}${p.jail ? ' ⛔' : ''}${p.doubleRolls ? ' ×2' : ''}</span><span class="cash">${props} prop.</span><span class="worth">${p.bankrupt ? 'En quiebra' : `Casillero ${p.pos}: ${esc(gd.name(p.pos))}`}</span></div>`;
         }).join('')}
         ${boardMode ? '' : `<h3>Barrios</h3><div class="barrios">${barrios(g)}</div>`}
         <h3>Últimos movimientos</h3>
@@ -95,14 +96,15 @@ function renderLobby(g) {
       <div class="qr big">${qrSvg(joinUrl(g.code), 360)}</div>
       <p>Escaneá el código con el teléfono o entrá con el código</p>
       <div class="code">${esc(g.code)}</div>
-      <div class="lobby-players">${g.players.map(p => `<span class="chip" style="--pc:${p.color}">${esc(p.name)}</span>`).join('')}</div>
+      <div class="lobby-players">${g.players.map(p => `<span class="chip" style="--pc:${p.color}">${p.bot ? '🤖 ' : ''}${esc(p.name)}</span>`).join('')}</div>
     </div>`;
 }
 
 function renderFinished() {
-  $tv.innerHTML = `<div class="tv-lobby"><h1>¡Fin de la partida!</h1>
-    ${res.ranking.map((r, k) => `<div class="podium p${k + 1}"><span>${k + 1}</span><span class="dot big" style="background:${r.color}"></span><b>${esc(r.name)}</b><span>${money(r.worth)}</span></div>`).join('')}</div>`;
+  $tv.innerHTML = `<div class="tv-lobby tv-final"><h1>¡Fin de la partida!</h1>${summaryHtml(gd, res)}</div>`;
 }
+
+window.fxIdle = () => { if (res) render(); };
 
 (async function main() {
   if (!code) {
@@ -110,7 +112,8 @@ function renderFinished() {
     return;
   }
   gd = new GameData(await api({ a: 'data' }));
-  startPolling(() => ({ g: code }), (r) => { res = r; render(); }, (e) => {
+  startTimerLoop(() => (res ? res.game : null));
+  startPolling(() => ({ g: code }), (r) => { res = r; syncClock(r); fxEvents(gd, r, { tv: true }); render(); }, (e) => {
     $tv.innerHTML = e.status === 404
       ? '<div class="tv-lobby"><h1>El Financista</h1><p>Esta partida fue borrada. Abrí la pantalla de la partida nueva desde el teléfono del anfitrión.</p></div>'
       : `<div class="tv-lobby"><p>${esc(e.message)}</p></div>`;

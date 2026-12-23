@@ -2,7 +2,7 @@
 'use strict';
 
 const API = 'api.php';
-const APP_VERSION = '1.8';
+const APP_VERSION = '1.9';
 
 /** Si el servidor ya tiene otra versión del juego, recarga la página una vez para tomarla. */
 function checkAppVersion(server) {
@@ -219,7 +219,7 @@ function animateDice(events, big) {
     });
     if (done) {
       clearInterval(tick);
-      if (overlay) setTimeout(() => overlay.remove(), 1600);
+      if (overlay) setTimeout(() => overlay.remove(), 500);
     }
   }, 80);
 }
@@ -305,7 +305,7 @@ function boardHtml(gd, g, center = '') {
     else if (prop && prop.houses) build = `<span class="b-build">${'🏠'.repeat(prop.houses)}</span>`;
     const icon = c.tipo !== 'lote' ? `<span class="b-icon">${CELL_ICONS[c.tipo] || ''}</span>` : '';
     const strip = c.tipo === 'lote' ? `<span class="b-strip" style="background:${gd.color(n)}"></span>` : '';
-    const toks = (tokens[n] || []).map(p => `<span class="b-tok ${current && current.id === p.id ? 'cur' : ''}" style="background:${p.color}" title="${esc(p.name)}">${esc(p.name.slice(0, 1).toUpperCase())}</span>`).join('');
+    const toks = (tokens[n] || []).map(p => `<span class="b-tok ${current && current.id === p.id ? 'cur' : ''} ${isWalking(p.id) ? 'walking' : ''}" data-pid="${esc(p.id)}" style="background:${p.color}" title="${esc(p.name)}">${p.bot ? '🤖' : esc(p.name.slice(0, 1).toUpperCase())}</span>`).join('');
     const inner = `${strip}<span class="b-num">${n}</span>${icon}<span class="b-name">${esc(name)}</span>
       ${price && !prop ? `<span class="b-price">${money(price)}</span>` : ''}${build}
       ${owner ? `<span class="b-owner">${esc(owner.name)}</span>` : ''}`;
@@ -421,4 +421,363 @@ function palaceSvg(accent) {
     <rect x="4" y="96" width="14" height="30" fill="#fff8e1" stroke="#5d4037"/>
     <rect x="92" y="96" width="14" height="30" fill="#fff8e1" stroke="#5d4037"/>
   </svg>`;
+}
+
+// ---------------------------------------------------------------- v1.9: animaciones de la partida
+
+/** Más sonidos sintetizados: aviso de turno, obra y carta. */
+function tone(freqs, opts = {}) {
+  try {
+    if (!AUDIO.ctx) AUDIO.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const ctx = AUDIO.ctx;
+    if (ctx.state === 'suspended') ctx.resume();
+    const t0 = ctx.currentTime + 0.02;
+    freqs.forEach(([f, dt, len], k) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = opts.type || 'sine';
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0 + dt);
+      g.gain.exponentialRampToValueAtTime(opts.vol || 0.22, t0 + dt + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + (len || 0.4));
+      o.connect(g).connect(ctx.destination);
+      o.start(t0 + dt);
+      o.stop(t0 + dt + (len || 0.4) + 0.05);
+    });
+  } catch { /* sin sonido */ }
+}
+function turnChime() { tone([[784, 0, 0.35], [988, 0.14, 0.35], [1319, 0.28, 0.6]]); }
+function warnBeep() { tone([[880, 0, 0.15], [880, 0.22, 0.15]], { type: 'square', vol: 0.08 }); }
+function flipSound() { tone([[520, 0, 0.08], [780, 0.06, 0.12]], { type: 'triangle', vol: 0.12 }); }
+/** Martillazos y serrucho, para la obra en vivo. */
+function constructionSound() {
+  try {
+    if (!AUDIO.ctx) AUDIO.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const ctx = AUDIO.ctx;
+    if (ctx.state === 'suspended') ctx.resume();
+    const t0 = ctx.currentTime + 0.02;
+    [0, 0.28, 0.56, 1.1, 1.38].forEach((dt) => {
+      const len = 0.09;
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * len), ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 6);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass'; lp.frequency.value = 900;
+      const g = ctx.createGain();
+      g.gain.value = 0.9;
+      src.connect(lp).connect(g).connect(ctx.destination);
+      src.start(t0 + dt);
+      const o = ctx.createOscillator();
+      const og = ctx.createGain();
+      o.frequency.setValueAtTime(180, t0 + dt);
+      o.frequency.exponentialRampToValueAtTime(60, t0 + dt + 0.12);
+      og.gain.setValueAtTime(0.35, t0 + dt);
+      og.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + 0.14);
+      o.connect(og).connect(ctx.destination);
+      o.start(t0 + dt);
+      o.stop(t0 + dt + 0.15);
+    });
+  } catch { /* sin sonido */ }
+}
+
+/** Fichas que están caminando: no se dibujan en su casillero hasta que llegan. */
+const WALKING = {};
+function isWalking(pid) { return WALKING[pid] && Date.now() < WALKING[pid]; }
+/** true mientras hay animaciones pendientes (para no adelantar la carta antes de que llegue la ficha). */
+function fxBusy() { return FX.busy || Object.keys(WALKING).some(isWalking); }
+
+/** Cola de animaciones: se muestran una detrás de otra, en el orden en que pasaron. */
+const FX = { seq: null, queue: [], busy: false };
+function fxPush(fn) {
+  FX.queue.push(fn);
+  if (!FX.busy) fxNext();
+}
+function fxNext() {
+  const fn = FX.queue.shift();
+  if (!fn) {
+    FX.busy = false;
+    if (typeof window.fxIdle === 'function') window.fxIdle();
+    return;
+  }
+  FX.busy = true;
+  let ms = 0;
+  try { ms = fn() || 0; } catch { ms = 0; }
+  setTimeout(fxNext, ms);
+}
+const DICE_MS = 1750;
+const STEP_MS = 230;
+
+/**
+ * Procesa los eventos nuevos y arma las animaciones.
+ * ctx: { tv: true } en la tele; { me: id } en el teléfono.
+ * Hay que llamarla ANTES de dibujar (para esconder la ficha que va a caminar) y las animaciones
+ * arrancan después, cuando el tablero ya está en pantalla.
+ */
+function fxEvents(gd, res, ctx) {
+  const evs = res.events || [];
+  const lastSeq = evs.length ? evs[evs.length - 1].seq : 0;
+  if (FX.seq === null) { FX.seq = lastSeq; return; }
+  const fresh = evs.filter(e => e.seq > FX.seq);
+  FX.seq = Math.max(FX.seq, lastSeq);
+  if (!fresh.length) return;
+  const players = res.game.players;
+  const name = id => (players.find(p => p.id === id) || {}).name || '';
+  fresh.forEach((e) => {
+    const d = e.data || {};
+    if (e.type === 'roll' && d.player !== undefined && d.from !== undefined) {
+      const steps = (d.to - d.from + 40) % 40;
+      WALKING[d.player] = Date.now() + DICE_MS + steps * STEP_MS + 400;
+      fxPush(() => DICE_MS);
+      fxPush(() => walkToken(d.player, d.from, steps, players));
+    } else if (e.type === 'card' && d.card) {
+      if (ctx.tv || d.player === ctx.me) fxPush(() => flipCard(gd, d.card));
+    } else if ((e.type === 'build' || (e.type === 'buy' && (d.houses || d.palace))) && d.cell !== undefined) {
+      if (ctx.tv || d.player === ctx.me) fxPush(() => liveBuild(gd, d, name(d.player)));
+    }
+    let flow = moneyFlow(e);
+    // En el teléfono, "cobra de cada jugador": si no cobro yo, veo salir mis billetes.
+    if (flow && flow.all && !ctx.tv && flow.to !== ctx.me) flow = { from: ctx.me, to: flow.to, amount: flow.amount };
+    if (flow && (ctx.tv || flow.from === ctx.me || flow.to === ctx.me)) {
+      fxPush(() => flyMoney(flow, ctx));
+    }
+  });
+}
+
+/** De dónde a dónde va la plata en un evento: id de jugador, 'bank' o 'all' (todos los demás). */
+function moneyFlow(e) {
+  const d = e.data || {};
+  const amount = d.amount || d.moneyFrom || d.moneyTo || 0;
+  if (e.type === 'trade') {
+    if (d.moneyFrom) return { from: d.from, to: d.to, amount: d.moneyFrom };
+    if (d.moneyTo) return { from: d.to, to: d.from, amount: d.moneyTo };
+    return null;
+  }
+  if (!amount) return null;
+  if (d.from && d.to) return { from: d.from, to: d.to, amount };
+  if (d.flow === 'out') return { from: d.player, to: 'bank', amount };
+  if (d.flow === 'in') return { from: 'bank', to: d.player, amount };
+  if (d.flow === 'all') return { from: 'all', to: d.player, amount, all: true };
+  return null;
+}
+
+function cellRect(n) {
+  const el = document.querySelector(`.board .b-cell.c${n}`);
+  return el ? el.getBoundingClientRect() : null;
+}
+
+/** La ficha avanza casillero por casillero. Devuelve cuánto dura. */
+function walkToken(pid, from, steps, players) {
+  const p = players.find(x => x.id === pid);
+  const start = cellRect(from);
+  if (!p || !start || steps <= 0) { delete WALKING[pid]; revealToken(pid); return 0; }
+  const tok = document.createElement('div');
+  tok.className = 'walker';
+  tok.style.background = p.color;
+  tok.textContent = p.bot ? '🤖' : p.name.slice(0, 1).toUpperCase();
+  const size = Math.max(18, Math.min(46, start.width * 0.55));
+  tok.style.width = tok.style.height = size + 'px';
+  tok.style.fontSize = (size * 0.5) + 'px';
+  const place = (r) => {
+    tok.style.left = (r.left + r.width / 2 - size / 2) + 'px';
+    tok.style.top = (r.top + r.height / 2 - size / 2) + 'px';
+  };
+  place(start);
+  document.body.appendChild(tok);
+  for (let k = 1; k <= steps; k++) {
+    setTimeout(() => {
+      const r = cellRect((from + k) % 40);
+      if (r) place(r);
+      tok.classList.remove('hop');
+      void tok.offsetWidth;
+      tok.classList.add('hop');
+      if (k === steps) setTimeout(() => { tok.remove(); delete WALKING[pid]; revealToken(pid); }, STEP_MS + 120);
+    }, k * STEP_MS);
+  }
+  return steps * STEP_MS + 350;
+}
+function revealToken(pid) {
+  document.querySelectorAll(`.b-tok[data-pid="${CSS.escape(pid)}"]`).forEach(t => t.classList.remove('walking'));
+}
+
+/** La carta de Fortuna o Futuro aparece boca abajo y se da vuelta. */
+function flipCard(gd, id) {
+  const c = gd.cards[id];
+  if (!c) return 0;
+  document.querySelectorAll('.card-overlay').forEach(o => o.remove());
+  const ov = document.createElement('div');
+  ov.className = 'card-overlay';
+  const back = gd.url(`img/dorso-${c.mazo}.jpg`);
+  ov.innerHTML = `<div class="flip ${c.mazo}">
+    <div class="flip-face flip-back">${back ? `<img src="${back}" alt="">` : ''}<span>${c.mazo === 'fortuna' ? '🍀 FORTUNA' : '⏳ FUTURO'}</span></div>
+    <div class="flip-face flip-front">${img(gd.cardImage(id), 'flip-img')}<div class="flip-body"><small>${c.mazo === 'fortuna' ? '🍀 Fortuna' : '⏳ Futuro'}</small><b>${esc(c.titulo)}</b><p>${esc(c.texto)}</p></div></div>
+  </div>`;
+  ov.onclick = () => ov.remove();
+  document.body.appendChild(ov);
+  setTimeout(() => { ov.classList.add('turned'); flipSound(); }, 700);
+  setTimeout(() => ov.classList.add('leaving'), 4800);
+  setTimeout(() => ov.remove(), 5400);
+  return 2600;
+}
+
+/** Obra en vivo: la foto del lote pasa del estado anterior al nuevo. */
+function liveBuild(gd, d, who) {
+  const before = d.before || { houses: 0, palace: false };
+  const after = { houses: d.houses || 0, palace: !!d.palace };
+  const a = gd.lotStateImage(d.cell, before);
+  const b = gd.lotStateImage(d.cell, after);
+  const label = after.palace ? 'Palacio' : `${after.houses} ${after.houses === 1 ? 'casa' : 'casas'}`;
+  document.querySelectorAll('.build-overlay').forEach(o => o.remove());
+  const ov = document.createElement('div');
+  ov.className = 'build-overlay';
+  ov.innerHTML = `<div class="build-box">
+    <div class="build-pics">${a ? `<img class="b-old" src="${a}" alt="">` : ''}${b ? `<img class="b-new" src="${b}" alt="">` : `<div class="b-new b-emoji">${after.palace ? '🏛️' : '🏠'.repeat(Math.max(1, after.houses))}</div>`}
+      <div class="dust"></div><div class="crane">🏗️</div></div>
+    <div class="build-cap"><b>${esc(gd.name(d.cell))}</b> · ${esc(label)}${who ? ` · obra de ${esc(who)}` : ''}</div>
+  </div>`;
+  ov.onclick = () => ov.remove();
+  document.body.appendChild(ov);
+  constructionSound();
+  setTimeout(() => ov.classList.add('done'), 1500);
+  setTimeout(() => ov.classList.add('leaving'), 4200);
+  setTimeout(() => ov.remove(), 4800);
+  return 2200;
+}
+
+/** Billetes que vuelan de quien paga a quien cobra. */
+function flyMoney(flow, ctx) {
+  const pt = (who, fallbackY) => {
+    let el = null;
+    if (who === 'bank') el = document.querySelector('[data-bank]');
+    else if (ctx.tv) el = document.querySelector(`[data-pid-row="${CSS.escape(who)}"]`);
+    else if (who === ctx.me) el = document.getElementById('mymoney');
+    if (el) {
+      const r = el.getBoundingClientRect();
+      if (r.width) return [r.left + r.width / 2, r.top + r.height / 2];
+    }
+    return [window.innerWidth / 2, fallbackY * window.innerHeight];
+  };
+  const sources = flow.from === 'all'
+    ? [...document.querySelectorAll('[data-pid-row]')].filter(el => el.dataset.pidRow !== flow.to).map(el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })
+    : [pt(flow.from, flow.from === 'bank' ? 0.45 : 0.75)];
+  if (!sources.length) sources.push([window.innerWidth / 2, window.innerHeight * 0.75]);
+  const [tx, ty] = pt(flow.to, flow.to === 'bank' ? 0.45 : 0.75);
+  const n = Math.min(8, 3 + Math.floor(Math.log10(Math.max(10, flow.amount))));
+  const label = document.createElement('div');
+  label.className = 'fly-amount';
+  label.textContent = money(flow.amount);
+  label.style.left = tx + 'px';
+  label.style.top = ty + 'px';
+  sources.forEach(([sx, sy], si) => {
+    for (let k = 0; k < n; k++) {
+      const b = document.createElement('div');
+      b.className = 'bill';
+      b.textContent = '💵';
+      b.style.left = sx + 'px';
+      b.style.top = sy + 'px';
+      document.body.appendChild(b);
+      const delay = k * 90 + si * 60;
+      const midX = (sx + tx) / 2 + (Math.random() - 0.5) * 120;
+      const midY = Math.min(sy, ty) - 60 - Math.random() * 60;
+      b.animate([
+        { transform: 'translate(-50%,-50%) scale(.6) rotate(0deg)', left: sx + 'px', top: sy + 'px', opacity: 0 },
+        { opacity: 1, offset: 0.1 },
+        { transform: 'translate(-50%,-50%) scale(1.1) rotate(180deg)', left: midX + 'px', top: midY + 'px', offset: 0.5 },
+        { transform: 'translate(-50%,-50%) scale(.7) rotate(360deg)', left: tx + 'px', top: ty + 'px', opacity: 0.2 },
+      ], { duration: 900, delay, easing: 'ease-in-out', fill: 'forwards' });
+      setTimeout(() => b.remove(), 900 + delay + 50);
+    }
+  });
+  setTimeout(() => { document.body.appendChild(label); setTimeout(() => label.remove(), 1400); }, 700);
+  return 700;
+}
+
+// ---------------------------------------------------------------- v1.9: reloj por turno
+
+/** Diferencia entre el reloj del servidor y el del dispositivo, en segundos. */
+let CLOCK_SKEW = 0;
+function syncClock(res) { if (res && res.now) CLOCK_SKEW = res.now - Date.now() / 1000; }
+function timeLeft(g) {
+  if (!g || g.status !== 'playing' || !g.turnSeconds || !g.turnStarted) return null;
+  return Math.ceil(g.turnStarted + g.turnSeconds - (Date.now() / 1000 + CLOCK_SKEW));
+}
+function timerHtml(g) {
+  const cur = g.players[g.turn];
+  if (cur && cur.bot) return '';
+  const left = timeLeft(g);
+  return left === null ? '' : `<span class="timer ${left <= 10 ? 'low' : ''}" data-timer>${fmtClock(left)}</span>`;
+}
+function fmtClock(s) {
+  if (s <= 0) return '⏰ 0:00';
+  return `⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+/** Actualiza los relojes en pantalla cada segundo. onTick(left) se llama con los segundos que quedan. */
+function startTimerLoop(getGame, onTick) {
+  setInterval(() => {
+    const g = getGame();
+    const left = timeLeft(g);
+    document.querySelectorAll('[data-timer]').forEach((el) => {
+      el.textContent = left === null ? '' : fmtClock(left);
+      el.classList.toggle('low', left !== null && left <= 10);
+      el.classList.toggle('over', left !== null && left <= 0);
+    });
+    if (onTick && left !== null) onTick(left);
+  }, 1000);
+}
+
+// ---------------------------------------------------------------- v1.9: resumen final
+
+function summaryHtml(gd, res) {
+  const g = res.game;
+  const st = g.stats || {};
+  const hist = st.worth || [];
+  const players = g.players;
+  let chart = '';
+  if (hist.length >= 2) {
+    const W = 640, H = 260, L = 64, R = 90, T = 14, B = 30;
+    const maxV = Math.max(1, ...hist.flatMap(h => Object.values(h.w)));
+    const x = k => L + (k / (hist.length - 1)) * (W - L - R);
+    const y = v => T + (1 - Math.max(0, v) / maxV) * (H - T - B);
+    const ticks = [0, 0.25, 0.5, 0.75, 1].map(f => Math.round(maxV * f));
+    const grid = ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="grid"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${(v / 1000).toLocaleString('es-UY', { maximumFractionDigits: 0 })} mil</text>`).join('');
+    const step = Math.max(1, Math.ceil(hist.length / 8));
+    const xl = hist.map((h, k) => (k % step === 0 || k === hist.length - 1) ? `<text x="${x(k)}" y="${H - 10}" text-anchor="middle">${h.r}</text>` : '').join('');
+    const ends = [];
+    const lines = players.map((p) => {
+      const pts = hist.map((h, k) => `${x(k).toFixed(1)},${y(h.w[p.id] || 0).toFixed(1)}`).join(' ');
+      const lastV = hist[hist.length - 1].w[p.id] || 0;
+      ends.push({ p, y: y(lastV) });
+      return `<polyline points="${pts}" fill="none" stroke="${p.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    }).join('');
+    // Nombres al final de cada línea, separados para que no se encimen.
+    ends.sort((a, b) => a.y - b.y);
+    for (let k = 1; k < ends.length; k++) if (ends[k].y - ends[k - 1].y < 14) ends[k].y = ends[k - 1].y + 14;
+    const labels = ends.map(e => `<text x="${W - R + 6}" y="${e.y + 4}" fill="${e.p.color}" class="lbl">${esc(e.p.name)}</text>`).join('');
+    chart = `<figure class="sum-chart"><figcaption>Patrimonio por ronda</figcaption>
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución del patrimonio de cada jugador">${grid}${xl}${lines}${labels}
+      <text x="${(L + W - R) / 2}" y="${H}" text-anchor="middle" class="axis">ronda</text></svg></figure>`;
+  }
+  const facts = [];
+  const rentIn = st.rentIn || {};
+  const topRent = Object.entries(rentIn).sort((a, b) => b[1] - a[1])[0];
+  if (topRent) {
+    const p = players.find(x => x.id === topRent[0]);
+    if (p) facts.push(['💰', 'Cobró más rentas', `${esc(p.name)} · ${money(topRent[1])}`]);
+  }
+  const topCell = Object.entries(st.rentCell || {}).sort((a, b) => b[1] - a[1])[0];
+  if (topCell) facts.push(['🏆', 'Propiedad más rentable', `${esc(gd.name(Number(topCell[0])))} · ${money(topCell[1])}`]);
+  let peak = null;
+  hist.forEach(h => Object.entries(h.w).forEach(([id, v]) => { if (!peak || v > peak.v) peak = { id, v, r: h.r }; }));
+  if (peak) {
+    const p = players.find(x => x.id === peak.id);
+    if (p) facts.push(['📈', 'Mayor patrimonio alcanzado', `${esc(p.name)} · ${money(peak.v)} en la ronda ${peak.r}`]);
+  }
+  facts.push(['🔁', 'Rondas jugadas', String(g.round)]);
+  const ranking = (res.ranking || []).map((r, k) => `<div class="sum-rank p${k + 1}"><span class="pos">${k + 1}</span><span class="dot" style="background:${r.color}"></span><b>${esc(r.name)}</b><span>${r.bankrupt ? 'En quiebra' : money(r.worth)}</span></div>`).join('');
+  return `<div class="summary">
+    <div class="sum-ranking">${ranking}</div>
+    ${chart}
+    <div class="sum-facts">${facts.map(([ic, t, v]) => `<div class="fact"><span>${ic}</span><div><small>${t}</small><b>${v}</b></div></div>`).join('')}</div>
+  </div>`;
 }

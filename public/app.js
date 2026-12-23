@@ -10,6 +10,8 @@ let session = null;   // { code, token, player }
 let tab = 'props';
 let poller = null;
 let lastToastSeq = 0;
+// Borrador de la oferta de trueque que se está armando.
+let trade = { to: '', give: [], get: [], giveMoney: '', getMoney: '', giveShares: 0, getShares: 0 };
 
 function loadSession(code) {
   try { return JSON.parse(localStorage.getItem('fin:' + code)); } catch { return null; }
@@ -125,7 +127,7 @@ async function joinSubmit(ev) {
 
 function enterGame() {
   if (poller) poller.stop();
-  poller = startPolling(() => ({ g: session.code, t: session.token }), (r) => { res = r; render(); }, (e) => {
+  poller = startPolling(() => ({ g: session.code, t: session.token }), (r) => { res = r; syncClock(r); fxEvents(gd, r, { me: r.me }); render(); }, (e) => {
     if (e.status === 404) leaveGame('Esa partida ya no existe (la borró el anfitrión).');
     else toast(e.message, true);
   });
@@ -183,30 +185,32 @@ function renderInner() {
     <section class="turn ${myTurn ? 'mine' : ''}" style="--pc:${current.color}">
       <span class="avatar">${esc(current.name.slice(0, 1).toUpperCase())}</span>
       <div class="turn-who"><small>${myTurn ? 'Es tu turno' : 'Turno de'}</small><b>${myTurn ? esc(p.name) : esc(current.name)}</b></div>
+      ${timerHtml(g)}
       <div class="turn-die">${diceHtml(g.dice)}</div>
     </section>
     ${myTurn ? `<section class="panel action">${actionPanel(g, p)}</section>` : (p.jail > 0 ? `<section class="panel"><p>Estás en la Oficina Reclutadora: te quedan ${p.jail} ronda(s) y no cobrás nada.</p>${p.cards.includes('exencion') ? '<button data-act="use_exemption">Usar mi exención</button>' : ''}</section>` : '')}
     ${lastCell !== null ? cellCard(gd, lastCell, g.props[lastCell], { owner }) : ''}
-    ${g.lastCard && myTurn ? cardHtml(g.lastCard) : ''}
+    ${g.lastCard && myTurn && !fxBusy() ? cardHtml(g.lastCard) : ''}
     <h2 class="tab-title">${TABS[tab] ? TABS[tab][2] : ''}</h2>
     <section class="panel">${tabContent(g, p)}</section>
     <nav class="tabs">
-      ${tabBtn('board')}${tabBtn('props')}${tabBtn('bank')}${tabBtn('hist')}${tabBtn('players')}${p.host ? tabBtn('host') : ''}
+      ${tabBtn('board')}${tabBtn('props')}${tabBtn('trade', (g.offers || []).filter(o => o.to === p.id).length)}${tabBtn('bank')}${tabBtn('hist')}${tabBtn('players')}${p.host ? tabBtn('host') : ''}
     </nav>`;
   bind();
 }
 
 const TABS = {
   board: ['🗺️', 'Tablero', 'Tablero'],
-  props: ['🏠', 'Propiedades', 'Mis propiedades'],
+  props: ['🏠', 'Bienes', 'Mis propiedades'],
+  trade: ['🤝', 'Trueques', 'Trueques'],
   bank: ['🏦', 'Banco', 'Banco'],
   hist: ['🧾', 'Historial', 'Movimientos'],
   players: ['👥', 'Jugadores', 'Jugadores'],
   host: ['⚙️', 'Anfitrión', 'Anfitrión'],
 };
-function tabBtn(id) {
+function tabBtn(id, badge) {
   const [icon, label] = TABS[id];
-  return `<button class="tab ${tab === id ? 'on' : ''}" data-tab="${id}"><span class="tab-ic">${icon}</span><span class="tab-lb">${label}</span></button>`;
+  return `<button class="tab ${tab === id ? 'on' : ''}" data-tab="${id}" ${id === 'bank' ? 'data-bank' : ''}><span class="tab-ic">${icon}</span><span class="tab-lb">${label}</span>${badge ? `<span class="tab-badge">${badge}</span>` : ''}</button>`;
 }
 
 function cardHtml(id) {
@@ -311,6 +315,7 @@ function tabContent(g, p) {
     return `<div class="gchips">${chips}</div><div class="carousel" data-key="props">${pages}</div>
       ${groups.length > 1 ? '<p class="muted center">Deslizá hacia el costado para pasar de barrio.</p>' : ''}`;
   }
+  if (tab === 'trade') return tradeTab(g, p);
   if (tab === 'bank') {
     const pols = gd.d.polizas.map(pol => {
       const left = g.policiesLeft[pol.id];
@@ -337,13 +342,15 @@ function tabContent(g, p) {
     return g.players.map(pl => {
       const props = Object.values(g.props).filter(pr => pr.owner === pl.id).length;
       const right = pl.id === p.id ? `${money(pl.money)}<br><small class="muted">Tu patrimonio ${money(res.worth)}</small>` : `<small class="muted">${props} ${props === 1 ? 'propiedad' : 'propiedades'}</small>`;
-      return `<div class="row"><div><span class="dot" style="background:${pl.color}"></span><b>${esc(pl.name)}</b>${pl.host ? ' (anfitrión)' : ''}<br><small class="muted">${pl.bankrupt ? 'En quiebra' : `Casillero ${pl.pos}: ${esc(gd.name(pl.pos))}${pl.jail ? ' · en la Oficina' : ''}`}</small></div><div class="right">${right}</div></div>`;
+      return `<div class="row"><div><span class="dot" style="background:${pl.color}"></span><b>${pl.bot ? '🤖 ' : ''}${esc(pl.name)}</b>${pl.host ? ' (anfitrión)' : ''}<br><small class="muted">${pl.bankrupt ? 'En quiebra' : `Casillero ${pl.pos}: ${esc(gd.name(pl.pos))}${pl.jail ? ' · en la Oficina' : ''}`}</small></div><div class="right">${right}</div></div>`;
     }).join('') + '<p class="muted">El dinero de cada jugador es secreto hasta el final.</p>';
   }
   if (tab === 'host') {
     const opts = g.players.filter(x => !x.bankrupt).map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('');
     return `<p>Abrí la vista de la tele en la compu: <a href="tv.html?g=${g.code}" target="_blank">tv.html?g=${g.code}</a></p>
       <button data-undo data-confirm="¿Deshacer la última jugada?">Deshacer la última jugada</button>
+      <h3>Reloj por turno</h3>
+      ${timerSelect(g)}
       <h3>Ajuste manual</h3>
       <form id="adjust">
         <label>Jugador<select name="player">${opts}</select></label>
@@ -390,8 +397,11 @@ function renderLobby(g, p) {
     </section>
     <section class="panel">
       <h3>Jugadores (${g.players.length})</h3>
-      ${g.players.map(x => `<div class="row"><div><span class="dot" style="background:${x.color}"></span>${esc(x.name)}${x.host ? ' (anfitrión)' : ''}</div></div>`).join('')}
-      ${p.host ? `${g.players.length < 2 ? '<p class="hint">Hacen falta al menos 2 jugadores. Cuando los demás entren, van a aparecer acá solos.</p>' : ''}<button class="primary big" data-act="start" ${g.players.length < 2 ? 'disabled' : ''}>Empezar la partida</button>
+      ${g.players.map(x => `<div class="row"><div><span class="dot" style="background:${x.color}"></span>${x.bot ? '🤖 ' : ''}${esc(x.name)}${x.host ? ' (anfitrión)' : ''}</div>${p.host && !x.host ? `<button class="ghost" data-act="remove_player" data-args='${JSON.stringify({ player: x.id })}'>Quitar</button>` : ''}</div>`).join('')}
+      ${p.host ? `<button data-act="add_bot" ${g.players.length >= 12 ? 'disabled' : ''}>🤖 Agregar un jugador automático</button>
+        <p class="muted small">El jugador automático tira, compra y construye solo. Sirve para jugar o probar con menos gente.</p>
+        <h3>Reloj por turno</h3>${timerSelect(g)}
+        ${g.players.length < 2 ? '<p class="hint">Hacen falta al menos 2 jugadores. Cuando los demás entren, van a aparecer acá solos.</p>' : ''}<button class="primary big" data-act="start" ${g.players.length < 2 ? 'disabled' : ''}>Empezar la partida</button>
         <p class="muted">En la compu de la tele abrí <a href="tv.html?g=${g.code}" target="_blank">tv.html?g=${g.code}</a>.</p>
         <button class="danger" data-delete>Borrar la partida</button>` : '<p class="muted">Esperando a que el anfitrión empiece…</p>'}
     </section>`;
@@ -400,7 +410,7 @@ function renderLobby(g, p) {
 
 function renderFinished() {
   $app.innerHTML = `<section class="panel"><h2>Fin de la partida</h2>
-    ${res.ranking.map((r, k) => `<div class="row"><div>${k + 1}. <span class="dot" style="background:${r.color}"></span><b>${esc(r.name)}</b></div><div>${money(r.worth)}</div></div>`).join('')}
+    ${summaryHtml(gd, res)}
     <p><a href="./" data-leave>Nueva partida</a></p>${me() && me().host ? '<button class="danger" data-delete>Borrar la partida</button>' : ''}</section>`;
   bind();
 }
@@ -414,12 +424,17 @@ function notifyNew() {
     const paid = fresh.some(e => MONEY_EVENTS.includes(e.type) && e.data && [e.data.player, e.data.from, e.data.to].includes(res.me));
     if (paid) cashRegister();
     const g = res.game;
-    if (g.status === 'playing' && g.players[g.turn].id === res.me && fresh.some(e => e.type === 'turn') && navigator.vibrate) navigator.vibrate(200);
+    if (g.status === 'playing' && g.players[g.turn].id === res.me && fresh.some(e => e.type === 'turn')) yourTurn();
+    const offer = fresh.filter(e => e.type === 'offer' && e.data && e.data.to === res.me).pop();
+    if (offer) { toast(offer.text + ' Mirá la pestaña Trueques.'); turnChime(); if (navigator.vibrate) navigator.vibrate([80, 60, 80]); }
+    const done = fresh.filter(e => (e.type === 'trade' || e.type === 'offer_no') && e.data && (e.data.from === res.me || e.data.to === res.me)).pop();
+    if (done && !offer) toast(done.text);
   }
   if (evs.length) lastToastSeq = evs[evs.length - 1].seq;
 }
 
 function bind() {
+  bindV19();
   const car = $app.querySelector('.carousel');
   if (car) {
     const mark = () => {
@@ -472,6 +487,8 @@ $app.addEventListener('focusout', () => setTimeout(() => {
 
 // ---------------------------------------------------------------- arranque
 
+window.fxIdle = () => { if (res && session) render(); };
+
 (async function main() {
   try {
     gd = new GameData(await api({ a: 'data' }));
@@ -488,3 +505,139 @@ $app.addEventListener('focusout', () => setTimeout(() => {
     renderHome(code, !!params.get('join'));
   }
 })();
+
+// ---------------------------------------------------------------- v1.9: turno, reloj y trueques
+
+/** Aviso de turno: sonido, vibración y un cartel grande. */
+function yourTurn() {
+  turnChime();
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  document.querySelectorAll('.turn-flash').forEach(o => o.remove());
+  const el = document.createElement('div');
+  el.className = 'turn-flash';
+  el.innerHTML = '<span>🎲</span>¡Es tu turno!';
+  el.onclick = () => el.remove();
+  setTimeout(() => document.body.appendChild(el), DICE_MS);
+  setTimeout(() => el.remove(), DICE_MS + 2600);
+}
+
+let warnedAt = null;
+startTimerLoop(() => (res ? res.game : null), (left) => {
+  const g = res.game;
+  if (!g || g.players[g.turn].id !== res.me) return;
+  const key = g.turnStarted;
+  if (left === 10 && warnedAt !== key + ':10') { warnedAt = key + ':10'; warnBeep(); }
+  if (left === 0 && warnedAt !== key + ':0') {
+    warnedAt = key + ':0';
+    warnBeep();
+    if (navigator.vibrate) navigator.vibrate([300, 100, 300]);
+    toast('Se terminó tu tiempo. Terminá el turno.', true);
+  }
+});
+
+function timerSelect(g) {
+  const opts = [[0, 'Sin reloj'], [60, '1 minuto'], [90, '1 minuto y medio'], [120, '2 minutos'], [180, '3 minutos']];
+  return `<label>Tiempo para cada turno<select data-timer-select>${opts.map(([v, l]) => `<option value="${v}" ${Number(g.turnSeconds || 0) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    <p class="muted small">Cuando se termina, suena un aviso en el teléfono de quien juega. No se pierde el turno.</p>`;
+}
+
+function propsOf(g, id) {
+  return Object.entries(g.props).filter(([, pr]) => pr.owner === id).map(([n]) => Number(n)).sort((a, b) => a - b);
+}
+function propLabel(g, n) {
+  const pr = g.props[n];
+  const extra = pr.palace ? ' · palacio' : pr.houses ? ` · ${pr.houses} ${pr.houses === 1 ? 'casa' : 'casas'}` : '';
+  return `${esc(gd.name(n))}<small>${extra}${pr.mortgaged ? ' · hipotecada' : ''}${pr.pledged ? ' · con préstamo' : ''}</small>`;
+}
+function sideHtml(side) {
+  const parts = side.cells.map(n => `<span class="tchip" style="--c:${gd.color(n)}">${esc(gd.name(n))}</span>`);
+  if (side.shares) parts.push(`<span class="tchip" style="--c:#00695c">${side.shares} ${side.shares === 1 ? 'acción' : 'acciones'}</span>`);
+  if (side.money) parts.push(`<span class="tchip money">${money(side.money)}</span>`);
+  return parts.length ? parts.join(' ') : '<span class="muted">nada</span>';
+}
+
+function tradeTab(g, p) {
+  const offers = g.offers || [];
+  const name = id => esc((playerById(id) || {}).name || '');
+  const incoming = offers.filter(o => o.to === p.id).map(o => `<div class="offer in">
+      <div class="offer-head">🤝 <b>${name(o.from)}</b> te ofrece un trueque</div>
+      <div class="offer-sides"><div><small>Te da</small>${sideHtml(o.give)}</div><div><small>A cambio de</small>${sideHtml(o.get)}</div></div>
+      <button class="primary" data-act="accept_offer" data-args='{"id":${o.id}}' data-confirm="¿Aceptar el trueque con ${name(o.from)}?">Aceptar</button>
+      <button class="ghost" data-act="reject_offer" data-args='{"id":${o.id}}'>Rechazar</button>
+    </div>`).join('');
+  const outgoing = offers.filter(o => o.from === p.id).map(o => `<div class="offer out">
+      <div class="offer-head">⏳ Esperando a <b>${name(o.to)}</b></div>
+      <div class="offer-sides"><div><small>Vos das</small>${sideHtml(o.give)}</div><div><small>Pedís</small>${sideHtml(o.get)}</div></div>
+      <button class="ghost" data-act="cancel_offer" data-args='{"id":${o.id}}'>Retirar la oferta</button>
+    </div>`).join('');
+
+  const others = g.players.filter(x => x.id !== p.id && !x.bankrupt);
+  if (!others.some(x => x.id === trade.to)) trade.to = others.length ? others[0].id : '';
+  const other = playerById(trade.to);
+  const list = (id, key) => {
+    const cells = propsOf(g, id);
+    if (!cells.length) return '<p class="muted small">Sin propiedades.</p>';
+    return cells.map(n => `<label class="tpick"><input type="checkbox" name="${key}" value="${n}" ${trade[key].includes(n) ? 'checked' : ''}><span class="sw" style="background:${gd.color(n)}"></span><span>${propLabel(g, n)}</span></label>`).join('');
+  };
+  const myShares = g.shares[p.id] || 0;
+  const theirShares = other ? g.shares[other.id] || 0 : 0;
+  const sharesSel = (key, max) => max ? `<label>Acciones del Banco Industrial<select name="${key}">${Array.from({ length: max + 1 }, (_, k) => `<option value="${k}" ${Number(trade[key]) === k ? 'selected' : ''}>${k}</option>`).join('')}</select></label>` : '';
+  const form = others.length ? `<form id="offer" class="trade-form">
+      <label>Con quién<select name="to" data-trade-to>${others.map(x => `<option value="${x.id}" ${x.id === trade.to ? 'selected' : ''}>${x.bot ? '🤖 ' : ''}${esc(x.name)}</option>`).join('')}</select></label>
+      <div class="trade-cols">
+        <fieldset><legend>Vos das</legend>${list(p.id, 'give')}
+          <label>Dinero<input name="giveMoney" type="number" min="0" step="100" inputmode="numeric" value="${esc(trade.giveMoney)}" placeholder="0"></label>
+          ${sharesSel('giveShares', myShares)}</fieldset>
+        <fieldset><legend>Pedís a ${other ? esc(other.name) : ''}</legend>${other ? list(other.id, 'get') : ''}
+          <label>Dinero<input name="getMoney" type="number" min="0" step="100" inputmode="numeric" value="${esc(trade.getMoney)}" placeholder="0"></label>
+          ${sharesSel('getShares', theirShares)}</fieldset>
+      </div>
+      <p class="muted small">Las casas y palacios pasan con el lote. Las hipotecas también.</p>
+      <button class="primary big">Enviar la oferta</button>
+    </form>` : '<p class="muted">No hay otros jugadores para negociar.</p>';
+  return `${incoming ? `<h3>Ofertas para vos</h3>${incoming}` : ''}
+    ${outgoing ? `<h3>Tus ofertas</h3>${outgoing}` : ''}
+    <h3>Nueva oferta</h3>${form}`;
+}
+
+function readTradeForm(form) {
+  const f = new FormData(form);
+  trade.to = String(f.get('to') || trade.to);
+  trade.give = f.getAll('give').map(Number);
+  trade.get = f.getAll('get').map(Number);
+  trade.giveMoney = String(f.get('giveMoney') || '');
+  trade.getMoney = String(f.get('getMoney') || '');
+  trade.giveShares = Number(f.get('giveShares') || 0);
+  trade.getShares = Number(f.get('getShares') || 0);
+}
+
+function bindV19() {
+  const sel = $app.querySelector('[data-timer-select]');
+  if (sel) sel.onchange = () => act('set_timer', { seconds: Number(sel.value) }, sel);
+  const form = document.getElementById('offer');
+  if (!form) return;
+  form.addEventListener('change', (ev) => {
+    const changedTo = ev.target.name === 'to';
+    readTradeForm(form);
+    if (changedTo) { trade.get = []; trade.getMoney = ''; trade.getShares = 0; ev.target.blur(); renderInner(); }
+  });
+  form.addEventListener('input', () => readTradeForm(form));
+  form.onsubmit = async (ev) => {
+    ev.preventDefault();
+    readTradeForm(form);
+    const args = {
+      to: trade.to,
+      give: { cells: trade.give, money: Number(trade.giveMoney || 0), shares: trade.giveShares },
+      get: { cells: trade.get, money: Number(trade.getMoney || 0), shares: trade.getShares },
+    };
+    const btn = form.querySelector('button');
+    btn.disabled = true;
+    try {
+      await api({ a: 'act' }, { g: session.code, t: session.token, action: 'offer', args });
+      trade = { to: trade.to, give: [], get: [], giveMoney: '', getMoney: '', giveShares: 0, getShares: 0 };
+      document.activeElement && document.activeElement.blur();
+      toast('Oferta enviada.');
+      poller.refresh();
+    } catch (e) { toast(e.message, true); btn.disabled = false; }
+  };
+}

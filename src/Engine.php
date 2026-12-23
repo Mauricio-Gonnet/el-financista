@@ -19,11 +19,13 @@ final class Engine
     private array $cards = [];      // id => tarjeta (de ambos mazos)
     /** @var callable(int,int):int */
     private $rand;
+    /** @var callable():int */
+    private $clock;
 
     private array $state = [];
     private array $events = [];
 
-    public function __construct(array $data, ?callable $rand = null)
+    public function __construct(array $data, ?callable $rand = null, ?callable $clock = null)
     {
         $this->data = $data;
         foreach ($data['tablero'] as $c) {
@@ -39,6 +41,7 @@ final class Engine
             }
         }
         $this->rand = $rand ?? static fn (int $a, int $b): int => random_int($a, $b);
+        $this->clock = $clock ?? static fn (): int => time();
     }
 
     // ------------------------------------------------------------------ partida
@@ -59,6 +62,12 @@ final class Engine
             'lastCell' => null,
             'lastCard' => null,
             'round' => 1,
+            'offers' => [],
+            'offerSeq' => 0,
+            'turnSeconds' => 0,
+            'turnStarted' => 0,
+            'at' => 0,
+            'stats' => ['worth' => [], 'rentIn' => [], 'rentCell' => []],
         ];
     }
 
@@ -89,8 +98,17 @@ final class Engine
             'adjust' => $this->adjust($actor, $args),
             'bankrupt' => $this->bankrupt($actor, $args),
             'finish' => $this->finish($actor),
+            'add_bot' => $this->addBot($actor),
+            'remove_player' => $this->removePlayer($actor, $args),
+            'set_timer' => $this->setTimer($actor, $args),
+            'offer' => $this->offer($actor, $args),
+            'accept_offer' => $this->acceptOffer($actor, $args),
+            'reject_offer' => $this->rejectOffer($actor, $args),
+            'cancel_offer' => $this->cancelOffer($actor, $args),
             default => throw new GameError('Acción desconocida.'),
         };
+        $this->state['at'] = ($this->clock)();
+        $this->state['lastAction'] = $action;
 
         return [$this->state, $this->events];
     }
@@ -127,6 +145,7 @@ final class Engine
             'loan' => 0,
             'doubleRolls' => 0,
             'bankrupt' => false,
+            'bot' => !empty($args['bot']),
         ];
         $this->event('join', "$name se sumó a la partida.");
     }
@@ -152,6 +171,9 @@ final class Engine
         $this->state['status'] = 'playing';
         $this->state['turn'] = 0;
         $this->state['phase'] = 'roll';
+        $this->state['turnStarted'] = ($this->clock)();
+        $this->state['stats'] = ['worth' => [], 'rentIn' => [], 'rentCell' => []];
+        $this->snapshotWorth();
         $this->event('start', 'Empieza la partida. Cada jugador recibe ' . self::money($money) . '.');
     }
 
@@ -206,7 +228,7 @@ final class Engine
         if ($from + $sum >= 40) {
             $salida = (int)$this->data['salida_cobro'];
             $this->receive($i, $salida, 'Salida', false);
-            $this->event('salida', "$name pasa por la Salida y cobra " . self::money($salida) . '.', ['player' => $actor, 'amount' => $salida]);
+            $this->event('salida', "$name pasa por la Salida y cobra " . self::money($salida) . '.', ['player' => $actor, 'amount' => $salida, 'flow' => 'in']);
         }
 
         // La duplicación de cobros dura mientras tiran los tres jugadores siguientes
@@ -261,7 +283,7 @@ final class Engine
                 $tax = (int)round($base * (int)$cell['porcentaje'] / 100);
                 if ($tax > 0) {
                     $this->pay($i, null, $tax);
-                    $this->event('tax', "{$p['name']} paga " . self::money($tax) . ' de impuesto a las ganancias elevadas (10% de ' . self::money($base) . ').', ['player' => $p['id'], 'amount' => $tax]);
+                    $this->event('tax', "{$p['name']} paga " . self::money($tax) . ' de impuesto a las ganancias elevadas (10% de ' . self::money($base) . ').', ['player' => $p['id'], 'amount' => $tax, 'flow' => 'out']);
                 } else {
                     $this->event('tax', "{$p['name']} no tiene propiedades y no paga impuesto.");
                 }
@@ -318,6 +340,7 @@ final class Engine
             if (!$this->state['players'][$next]['bankrupt']) {
                 if ($next <= $i) {
                     $this->state['round']++;
+                    $this->snapshotWorth();
                 }
                 $this->state['turn'] = $next;
                 break;
@@ -325,6 +348,7 @@ final class Engine
         }
         $this->state['phase'] = 'roll';
         $this->state['pending'] = null;
+        $this->state['turnStarted'] = ($this->clock)();
         $p = $this->state['players'][$this->state['turn']];
         $this->event('turn', "Turno de {$p['name']}.", ['player' => $p['id']]);
     }
@@ -348,7 +372,7 @@ final class Engine
             $this->requireMoney($i, $cost);
             $this->pay($i, null, $cost);
             $this->state['shares'][$p['id']] = ($this->state['shares'][$p['id']] ?? 0) + $qty;
-            $this->event('buy', "{$p['name']} compra $qty " . ($qty === 1 ? 'acción' : 'acciones') . ' del Banco Industrial Americano por ' . self::money($cost) . '.', ['player' => $p['id'], 'cell' => 20]);
+            $this->event('buy', "{$p['name']} compra $qty " . ($qty === 1 ? 'acción' : 'acciones') . ' del Banco Industrial Americano por ' . self::money($cost) . '.', ['player' => $p['id'], 'cell' => 20, 'amount' => $cost, 'flow' => 'out']);
             $this->state['pending'] = null;
             $this->state['phase'] = 'end';
             return;
@@ -366,7 +390,7 @@ final class Engine
             $this->requireMoney($i, $cost);
             $this->pay($i, null, $cost);
             $this->state['props'][$n] = ['owner' => $p['id'], 'houses' => 0, 'palace' => false, 'mortgaged' => false];
-            $this->event('buy', "{$p['name']} compra {$company['nombre']} por " . self::money($cost) . '.', ['player' => $p['id'], 'cell' => $n]);
+            $this->event('buy', "{$p['name']} compra {$company['nombre']} por " . self::money($cost) . '.', ['player' => $p['id'], 'cell' => $n, 'amount' => $cost, 'flow' => 'out']);
         } else {
             $houses = (int)($args['houses'] ?? 0);
             $palace = !empty($args['palace']);
@@ -383,7 +407,7 @@ final class Engine
             $this->pay($i, null, $cost + $buildCost);
             $this->state['props'][$n] = ['owner' => $p['id'], 'houses' => $houses, 'palace' => $palace, 'mortgaged' => false];
             $extra = $palace ? ' con palacio' : ($houses > 0 ? " con $houses " . ($houses === 1 ? 'casa' : 'casas') : '');
-            $this->event('buy', "{$p['name']} compra {$cell['nombre']}$extra por " . self::money($cost + $buildCost) . '.', ['player' => $p['id'], 'cell' => $n, 'houses' => $houses, 'palace' => $palace]);
+            $this->event('buy', "{$p['name']} compra {$cell['nombre']}$extra por " . self::money($cost + $buildCost) . '.', ['player' => $p['id'], 'cell' => $n, 'houses' => $houses, 'palace' => $palace, 'before' => ['houses' => 0, 'palace' => false], 'amount' => $cost + $buildCost, 'flow' => 'out']);
         }
         $this->state['pending'] = null;
         $this->state['phase'] = 'end';
@@ -412,7 +436,7 @@ final class Engine
             $returned = $prop['houses'];
             $this->state['props'][$n]['houses'] = 0;
             $this->state['props'][$n]['palace'] = true;
-            $this->event('build', "{$p['name']} levanta un palacio en {$cell['nombre']} por " . self::money($cost) . ($returned ? " y devuelve $returned " . ($returned === 1 ? 'casa' : 'casas') . '.' : '.'), ['player' => $p['id'], 'cell' => $n, 'houses' => 0, 'palace' => true]);
+            $this->event('build', "{$p['name']} levanta un palacio en {$cell['nombre']} por " . self::money($cost) . ($returned ? " y devuelve $returned " . ($returned === 1 ? 'casa' : 'casas') . '.' : '.'), ['player' => $p['id'], 'cell' => $n, 'houses' => 0, 'palace' => true, 'before' => ['houses' => $returned, 'palace' => false], 'amount' => $cost, 'flow' => 'out']);
         } else {
             $add = (int)($args['houses'] ?? 1);
             if ($add < 1 || $prop['houses'] + $add > 4) {
@@ -422,9 +446,10 @@ final class Engine
             $this->checkStock($i, $n, $add, 0, 0);
             $this->requireMoney($i, $cost);
             $this->pay($i, null, $cost);
+            $prevHouses = $prop['houses'];
             $this->state['props'][$n]['houses'] += $add;
             $total = $this->state['props'][$n]['houses'];
-            $this->event('build', "{$p['name']} construye $add " . ($add === 1 ? 'casa' : 'casas') . " en {$cell['nombre']} por " . self::money($cost) . " (ahora tiene $total).", ['player' => $p['id'], 'cell' => $n, 'houses' => $total, 'palace' => false]);
+            $this->event('build', "{$p['name']} construye $add " . ($add === 1 ? 'casa' : 'casas') . " en {$cell['nombre']} por " . self::money($cost) . " (ahora tiene $total).", ['player' => $p['id'], 'cell' => $n, 'houses' => $total, 'palace' => false, 'before' => ['houses' => $prevHouses, 'palace' => false], 'amount' => $cost, 'flow' => 'out']);
         }
         $this->state['pending'] = null;
         $this->state['phase'] = 'end';
@@ -558,6 +583,7 @@ final class Engine
         }
         $this->pay($i, null, $amount);
         $this->receive($o, $toOwner, $kind, false);
+        $this->addRentStat($owner['id'], $n, $toOwner);
         $this->event('rent', "{$payer['name']} paga " . self::money($amount) . " de $kind a {$owner['name']} por $name" . ($doubled ? ' (doble por tarjeta de Fortuna)' : '') . '.', ['from' => $payer['id'], 'to' => $owner['id'], 'amount' => $amount, 'cell' => $n]);
     }
 
@@ -582,6 +608,7 @@ final class Engine
             $amount = $per * $qty * ($owner['doubleRolls'] > 0 ? 2 : 1);
             $this->pay($i, null, $amount);
             $this->receive($o, $amount, 'dividendo', false);
+            $this->addRentStat($owner['id'], 20, $amount);
             $this->event('rent', "{$payer['name']} paga " . self::money($amount) . " de dividendos a {$owner['name']} por sus acciones del Banco Industrial.", ['from' => $payer['id'], 'to' => $owner['id'], 'amount' => $amount, 'cell' => 20]);
         }
     }
@@ -606,11 +633,11 @@ final class Engine
         switch ($e['tipo']) {
             case 'pagar':
                 $this->pay($i, null, (int)$e['monto']);
-                $this->event('pay', "{$p['name']} paga " . self::money((int)$e['monto']) . '.', ['player' => $p['id']]);
+                $this->event('pay', "{$p['name']} paga " . self::money((int)$e['monto']) . '.', ['player' => $p['id'], 'amount' => (int)$e['monto'], 'flow' => 'out']);
                 break;
             case 'cobrar':
                 if ($this->receive($i, (int)$e['monto'], 'tarjeta', true)) {
-                    $this->event('receive', "{$p['name']} cobra " . self::money((int)$e['monto']) . '.', ['player' => $p['id']]);
+                    $this->event('receive', "{$p['name']} cobra " . self::money((int)$e['monto']) . '.', ['player' => $p['id'], 'amount' => (int)$e['monto'], 'flow' => 'in']);
                 }
                 break;
             case 'patente':
@@ -623,7 +650,7 @@ final class Engine
                 }
                 if ($has) {
                     $this->pay($i, null, (int)$e['monto']);
-                    $this->event('pay', "{$p['name']} paga " . self::money((int)$e['monto']) . ' de patente industrial.');
+                    $this->event('pay', "{$p['name']} paga " . self::money((int)$e['monto']) . ' de patente industrial.', ['player' => $p['id'], 'amount' => (int)$e['monto'], 'flow' => 'out']);
                 } else {
                     $this->event('pay', "{$p['name']} no tiene empresas industriales y no paga la patente.");
                 }
@@ -637,7 +664,7 @@ final class Engine
                     $this->event('policy', "Póliza aplicada: {$p['name']} está asegurado contra incendios y no paga " . self::money($amount) . '.', ['player' => $p['id']]);
                 } else {
                     $this->pay($i, null, $amount);
-                    $this->event('pay', "{$p['name']} paga " . self::money($amount) . " por el incendio ($houses casas y $palaces palacios).");
+                    $this->event('pay', "{$p['name']} paga " . self::money($amount) . " por el incendio ($houses casas y $palaces palacios).", ['player' => $p['id'], 'amount' => $amount, 'flow' => 'out']);
                 }
                 break;
             case 'accidentes':
@@ -647,7 +674,7 @@ final class Engine
                     $this->event('policy', "Póliza aplicada: {$p['name']} tiene seguro de accidentes y no paga " . self::money((int)$e['monto']) . '.', ['player' => $p['id']]);
                 } else {
                     $this->pay($i, null, (int)$e['monto']);
-                    $this->event('pay', "{$p['name']} paga " . self::money((int)$e['monto']) . ' por no tener seguro de accidentes.');
+                    $this->event('pay', "{$p['name']} paga " . self::money((int)$e['monto']) . ' por no tener seguro de accidentes.', ['player' => $p['id'], 'amount' => (int)$e['monto'], 'flow' => 'out']);
                 }
                 break;
             case 'duplicar_cobros':
@@ -665,7 +692,7 @@ final class Engine
                         $this->receive($i, $amount, 'tarjeta', false);
                     }
                 }
-                $this->event('receive', "{$p['name']} cobra " . self::money($amount) . ' de cada jugador.', ['player' => $p['id']]);
+                $this->event('receive', "{$p['name']} cobra " . self::money($amount) . ' de cada jugador.', ['player' => $p['id'], 'amount' => $amount, 'flow' => 'all']);
                 break;
             case 'tiro_adicional':
                 $this->state['pending'] = ['type' => 'extra_roll'];
@@ -768,7 +795,7 @@ final class Engine
             $amount = (int)$this->companies[$cell['ref']]['prestamo']['monto'];
             $this->state['props'][$n]['pledged'] = true;
             $this->receive($i, $amount, 'prenda', false);
-            $this->event('mortgage', "{$p['name']} toma un préstamo de " . self::money($amount) . " sobre {$this->companies[$cell['ref']]['nombre']}. El banco retiene parte del dividendo mientras dure.", ['player' => $p['id'], 'cell' => $n]);
+            $this->event('mortgage', "{$p['name']} toma un préstamo de " . self::money($amount) . " sobre {$this->companies[$cell['ref']]['nombre']}. El banco retiene parte del dividendo mientras dure.", ['player' => $p['id'], 'cell' => $n, 'amount' => $amount, 'flow' => 'in']);
             return;
         }
         // El banco recompra las edificaciones a la mitad de su costo.
@@ -780,7 +807,7 @@ final class Engine
         $this->state['props'][$n]['palace'] = false;
         $this->state['props'][$n]['mortgaged'] = true;
         $this->receive($i, $amount + $refund, 'hipoteca', false);
-        $this->event('mortgage', "{$p['name']} hipoteca {$cell['nombre']} y recibe " . self::money($amount) . ($refund ? ', más ' . self::money($refund) . ' por la recompra de lo edificado' : '') . '.', ['player' => $p['id'], 'cell' => $n, 'houses' => 0, 'palace' => false]);
+        $this->event('mortgage', "{$p['name']} hipoteca {$cell['nombre']} y recibe " . self::money($amount) . ($refund ? ', más ' . self::money($refund) . ' por la recompra de lo edificado' : '') . '.', ['player' => $p['id'], 'cell' => $n, 'houses' => 0, 'palace' => false, 'amount' => $amount + $refund, 'flow' => 'in']);
     }
 
     private function unmortgage(?string $actor, array $args): void
@@ -803,7 +830,7 @@ final class Engine
             $this->requireMoney($i, $cost);
             $this->pay($i, null, $cost);
             $this->state['props'][$n]['pledged'] = false;
-            $this->event('unmortgage', "{$p['name']} cancela el préstamo de {$this->companies[$cell['ref']]['nombre']} pagando " . self::money($cost) . '.', ['player' => $p['id'], 'cell' => $n]);
+            $this->event('unmortgage', "{$p['name']} cancela el préstamo de {$this->companies[$cell['ref']]['nombre']} pagando " . self::money($cost) . '.', ['player' => $p['id'], 'cell' => $n, 'amount' => $cost, 'flow' => 'out']);
             return;
         }
         if (!$prop['mortgaged']) {
@@ -813,7 +840,7 @@ final class Engine
         $this->requireMoney($i, $cost);
         $this->pay($i, null, $cost);
         $this->state['props'][$n]['mortgaged'] = false;
-        $this->event('unmortgage', "{$p['name']} levanta la hipoteca de {$cell['nombre']} pagando " . self::money($cost) . '.', ['player' => $p['id'], 'cell' => $n]);
+        $this->event('unmortgage', "{$p['name']} levanta la hipoteca de {$cell['nombre']} pagando " . self::money($cost) . '.', ['player' => $p['id'], 'cell' => $n, 'amount' => $cost, 'flow' => 'out']);
     }
 
     private function buyPolicy(?string $actor, array $args): void
@@ -844,7 +871,7 @@ final class Engine
         $this->requireMoney($i, (int)$policy['costo']);
         $this->pay($i, null, (int)$policy['costo']);
         $this->state['players'][$i]['policies'][$type] = true;
-        $this->event('policy', "{$p['name']} compra la {$policy['nombre']} por " . self::money((int)$policy['costo']) . '.', ['player' => $p['id']]);
+        $this->event('policy', "{$p['name']} compra la {$policy['nombre']} por " . self::money((int)$policy['costo']) . '.', ['player' => $p['id'], 'amount' => (int)$policy['costo'], 'flow' => 'out']);
     }
 
     private function transfer(?string $actor, array $args): void
@@ -861,7 +888,7 @@ final class Engine
         $concept = trim(mb_substr((string)($args['concept'] ?? ''), 0, 60));
         if ($to === 'bank') {
             $this->pay($i, null, $amount);
-            $this->event('transfer', "{$p['name']} paga " . self::money($amount) . ' al banco' . ($concept ? " ($concept)" : '') . '.', ['from' => $p['id'], 'amount' => $amount]);
+            $this->event('transfer', "{$p['name']} paga " . self::money($amount) . ' al banco' . ($concept ? " ($concept)" : '') . '.', ['from' => $p['id'], 'player' => $p['id'], 'amount' => $amount, 'flow' => 'out']);
             return;
         }
         $o = $this->playerIndex($to);
@@ -908,6 +935,7 @@ final class Engine
         foreach ($p['cards'] as $c) {
             $this->state['decks']['fortuna'][] = $c;
         }
+        $this->state['offers'] = array_values(array_filter($this->state['offers'] ?? [], fn ($x) => $x['from'] !== $p['id'] && $x['to'] !== $p['id']));
         $this->state['players'][$o]['bankrupt'] = true;
         $this->state['players'][$o]['money'] = 0;
         $this->state['players'][$o]['cards'] = [];
@@ -933,11 +961,374 @@ final class Engine
 
     private function finishGame(): void
     {
+        $this->snapshotWorth(true);
         $this->state['status'] = 'finished';
         $this->state['pending'] = null;
+        $this->state['offers'] = [];
         $ranking = $this->ranking($this->state);
         $winner = $ranking[0];
         $this->event('finish', "Fin de la partida. Gana {$winner['name']} con un patrimonio de " . self::money($winner['worth']) . '.', ['ranking' => $ranking]);
+    }
+
+    // ------------------------------------------------------------------ jugadores automáticos y reloj
+
+    private function addBot(?string $actor): void
+    {
+        $this->requireHost($actor);
+        $bots = count(array_filter($this->state['players'], fn ($p) => !empty($p['bot'])));
+        $this->join(['name' => 'Robot ' . ($bots + 1), 'id' => 'bot' . ($bots + 1) . '-' . ($this->rand)(1000, 9999), 'bot' => true]);
+    }
+
+    private function removePlayer(?string $actor, array $args): void
+    {
+        $this->requireHost($actor);
+        if ($this->state['status'] !== 'lobby') {
+            throw new GameError('Solo se pueden quitar jugadores antes de empezar.');
+        }
+        $o = $this->playerIndex((string)($args['player'] ?? ''));
+        $p = $this->state['players'][$o];
+        if ($p['host']) {
+            throw new GameError('El anfitrión no se puede quitar.');
+        }
+        array_splice($this->state['players'], $o, 1);
+        $colors = ['#e53935', '#1e88e5', '#43a047', '#fdd835', '#8e24aa', '#fb8c00', '#00acc1', '#6d4c41', '#d81b60', '#546e7a', '#7cb342', '#3949ab'];
+        foreach ($this->state['players'] as $k => &$x) {
+            $x['color'] = $colors[$k];
+        }
+        unset($x);
+        $this->event('join', "{$p['name']} salió de la partida.");
+    }
+
+    private function setTimer(?string $actor, array $args): void
+    {
+        $this->requireHost($actor);
+        $sec = (int)($args['seconds'] ?? 0);
+        if (!in_array($sec, [0, 60, 90, 120, 180], true)) {
+            throw new GameError('Tiempo por turno no válido.');
+        }
+        $this->state['turnSeconds'] = $sec;
+        $this->state['turnStarted'] = ($this->clock)();
+        $this->event('settings', $sec ? 'Reloj por turno: ' . $sec . ' segundos.' : 'Reloj por turno desactivado.');
+    }
+
+    /**
+     * Próxima jugada del jugador automático que tiene el turno, o null si no le toca a un robot.
+     * Devuelve [acción, argumentos].
+     */
+    public function botAction(array $state): ?array
+    {
+        if (($state['status'] ?? '') !== 'playing') {
+            return null;
+        }
+        $this->state = $state;
+        $i = $state['turn'];
+        $p = $state['players'][$i];
+        if (empty($p['bot']) || $p['bankrupt']) {
+            return null;
+        }
+        $reserve = 3000;
+        $phase = $state['phase'];
+        $pend = $state['pending'];
+
+        if ($p['money'] < 0 && $phase !== 'decide') {
+            // Hipotecar lo más barato que tenga; si no queda nada, quiebra.
+            $best = null;
+            foreach ($state['props'] as $n => $prop) {
+                if ($prop['owner'] !== $p['id'] || $prop['mortgaged'] || !empty($prop['pledged'])) {
+                    continue;
+                }
+                $v = $this->cellValue((int)$n);
+                if ($best === null || $v < $best[1]) {
+                    $best = [(int)$n, $v];
+                }
+            }
+            return $best ? ['mortgage', ['cell' => $best[0]]] : ['bankrupt', []];
+        }
+        if ($phase === 'roll') {
+            return ['roll', []];
+        }
+        if ($phase === 'decide' && $pend) {
+            switch ($pend['type']) {
+                case 'buy':
+                    $cell = $this->cells[$pend['cell']];
+                    $cost = $cell['tipo'] === 'empresa' ? (int)$this->companies[$cell['ref']]['precio_compra'] : (int)$cell['precio'];
+                    return $p['money'] - $cost >= $reserve ? ['buy', ['houses' => 0]] : ['decline', []];
+                case 'buy_shares':
+                    return $p['money'] - (int)$this->cells[20]['valor_accion'] >= $reserve ? ['buy', ['qty' => 1]] : ['decline', []];
+                case 'build':
+                    $unit = (int)$this->cells[$pend['cell']]['costo_casa'];
+                    $prop = $state['props'][$pend['cell']];
+                    [$houses] = $this->buildingsOf($p['id']);
+                    $stock = (int)$this->data['reglas_casa']['stock_por_jugador']['casas'];
+                    if ($prop['houses'] < 4 && $houses < $stock && $p['money'] - $unit >= $reserve * 2) {
+                        return ['build', ['houses' => 1]];
+                    }
+                    return ['skip_build', []];
+                case 'extra_roll':
+                    return ['card_choice', ['accept' => true]];
+                case 'exemption':
+                    return ['use_exemption', []];
+                case 'card':
+                default:
+                    return ['card_choice', ['accept' => false]];
+            }
+        }
+        return ['end_turn', []];
+    }
+
+    // ------------------------------------------------------------------ trueques
+
+    private function offer(?string $actor, array $args): void
+    {
+        $this->requirePlaying();
+        $i = $this->playerIndex((string)$actor);
+        $o = $this->playerIndex((string)($args['to'] ?? ''));
+        if ($i === $o) {
+            throw new GameError('Elegí a otro jugador.');
+        }
+        $offer = [
+            'id' => ++$this->state['offerSeq'],
+            'from' => $this->state['players'][$i]['id'],
+            'to' => $this->state['players'][$o]['id'],
+            'give' => $this->tradeSide($args['give'] ?? []),
+            'get' => $this->tradeSide($args['get'] ?? []),
+        ];
+        if ($this->sideEmpty($offer['give']) && $this->sideEmpty($offer['get'])) {
+            throw new GameError('La oferta está vacía.');
+        }
+        $mine = array_filter($this->state['offers'] ?? [], fn ($x) => $x['from'] === $offer['from']);
+        if (count($mine) >= 3) {
+            throw new GameError('Ya tenés 3 ofertas abiertas. Cancelá alguna primero.');
+        }
+        $this->checkTrade($offer);
+        $this->state['offers'][] = $offer;
+        $from = $this->state['players'][$i];
+        $to = $this->state['players'][$o];
+        $this->event('offer', "{$from['name']} le ofrece un trueque a {$to['name']}.", ['from' => $from['id'], 'to' => $to['id'], 'offer' => $offer['id']]);
+
+        if (!empty($to['bot'])) {
+            $this->botAnswer($offer);
+        }
+    }
+
+    private function botAnswer(array $offer): void
+    {
+        $value = fn (array $side) => $side['money'] + $side['shares'] * (int)$this->cells[20]['valor_accion']
+            + array_sum(array_map(fn ($n) => $this->cellValue($n), $side['cells']));
+        $o = $this->playerIndex($offer['to']);
+        $receives = $value($offer['give']);
+        $gives = $value($offer['get']);
+        $cashAfter = $this->state['players'][$o]['money'] - $offer['get']['money'];
+        if ($receives >= $gives * 1.15 && $cashAfter >= 0) {
+            $this->acceptOffer($offer['to'], ['id' => $offer['id']]);
+        } else {
+            $this->rejectOffer($offer['to'], ['id' => $offer['id']]);
+        }
+    }
+
+    private function tradeSide(mixed $side): array
+    {
+        $side = is_array($side) ? $side : [];
+        $cells = array_values(array_unique(array_map('intval', is_array($side['cells'] ?? null) ? $side['cells'] : [])));
+        sort($cells);
+        $money = (int)($side['money'] ?? 0);
+        $shares = (int)($side['shares'] ?? 0);
+        if ($money < 0 || $shares < 0) {
+            throw new GameError('Los montos no pueden ser negativos.');
+        }
+        foreach ($cells as $n) {
+            if (!isset($this->cells[$n]) || !in_array($this->cells[$n]['tipo'], ['lote', 'empresa'], true)) {
+                throw new GameError('Solo se pueden cambiar lotes y empresas.');
+            }
+        }
+        return ['cells' => $cells, 'money' => $money, 'shares' => $shares];
+    }
+
+    private function sideEmpty(array $side): bool
+    {
+        return !$side['cells'] && !$side['money'] && !$side['shares'];
+    }
+
+    /** Comprueba que cada lado tenga lo que ofrece y que el que recibe tenga lugar para las construcciones. */
+    private function checkTrade(array $offer): void
+    {
+        $i = $this->playerIndex($offer['from']);
+        $o = $this->playerIndex($offer['to']);
+        foreach ([[$i, $o, $offer['give']], [$o, $i, $offer['get']]] as [$a, $b, $side]) {
+            $pa = $this->state['players'][$a];
+            $pb = $this->state['players'][$b];
+            if ($pa['bankrupt'] || $pb['bankrupt']) {
+                throw new GameError('Un jugador en quiebra no puede hacer trueques.');
+            }
+            foreach ($side['cells'] as $n) {
+                if (($this->state['props'][$n]['owner'] ?? null) !== $pa['id']) {
+                    throw new GameError($this->cellName($n) . " ya no es de {$pa['name']}.");
+                }
+            }
+            if ($side['money'] > 0 && $pa['money'] < $side['money']) {
+                throw new GameError("{$pa['name']} no tiene " . self::money($side['money']) . '.');
+            }
+            if ($side['shares'] > ($this->state['shares'][$pa['id']] ?? 0)) {
+                throw new GameError("{$pa['name']} no tiene esas acciones.");
+            }
+            if ($side['money'] > 0 && $pb['jail'] > 0) {
+                throw new GameError("{$pb['name']} está en la Oficina Reclutadora y no puede cobrar dinero.");
+            }
+            // Las casas y palacios pasan con el lote: el que recibe tiene que tener lugar en su stock.
+            $addH = 0;
+            $addP = 0;
+            foreach ($side['cells'] as $n) {
+                $addH += $this->state['props'][$n]['houses'];
+                $addP += $this->state['props'][$n]['palace'] ? 1 : 0;
+            }
+            [$h, $pal] = $this->buildingsOf($pb['id']);
+            $stock = $this->data['reglas_casa']['stock_por_jugador'];
+            if ($h + $addH > $stock['casas'] || $pal + $addP > $stock['palacios']) {
+                throw new GameError("{$pb['name']} no tiene lugar para esas casas o palacios.");
+            }
+        }
+    }
+
+    private function findOffer(int $id): int
+    {
+        foreach ($this->state['offers'] ?? [] as $k => $x) {
+            if ($x['id'] === $id) {
+                return $k;
+            }
+        }
+        throw new GameError('Esa oferta ya no está.');
+    }
+
+    private function acceptOffer(?string $actor, array $args): void
+    {
+        $this->requirePlaying();
+        $k = $this->findOffer((int)($args['id'] ?? 0));
+        $offer = $this->state['offers'][$k];
+        if ($offer['to'] !== $actor) {
+            throw new GameError('Esa oferta no es para vos.');
+        }
+        $this->checkTrade($offer);
+        array_splice($this->state['offers'], $k, 1);
+        $i = $this->playerIndex($offer['from']);
+        $o = $this->playerIndex($offer['to']);
+        foreach ([[$i, $o, $offer['give']], [$o, $i, $offer['get']]] as [$a, $b, $side]) {
+            $idB = $this->state['players'][$b]['id'];
+            foreach ($side['cells'] as $n) {
+                $this->state['props'][$n]['owner'] = $idB;
+            }
+            if ($side['money'] > 0) {
+                $this->state['players'][$a]['money'] -= $side['money'];
+                $this->state['players'][$b]['money'] += $side['money'];
+            }
+            if ($side['shares'] > 0) {
+                $idA = $this->state['players'][$a]['id'];
+                $this->state['shares'][$idA] -= $side['shares'];
+                if ($this->state['shares'][$idA] <= 0) {
+                    unset($this->state['shares'][$idA]);
+                }
+                $this->state['shares'][$idB] = ($this->state['shares'][$idB] ?? 0) + $side['shares'];
+            }
+        }
+        $pend = $this->state['pending'] ?? null;
+        if ($pend && isset($pend['cell']) && in_array($pend['cell'], array_merge($offer['give']['cells'], $offer['get']['cells']), true)) {
+            $this->state['pending'] = null;
+            $this->state['phase'] = 'end';
+        }
+        // Las ofertas que dependían de algo que ya cambió de dueño quedan sin efecto.
+        $this->state['offers'] = array_values(array_filter($this->state['offers'], function ($x) {
+            try {
+                $this->checkTrade($x);
+                return true;
+            } catch (GameError) {
+                return false;
+            }
+        }));
+        $from = $this->state['players'][$i];
+        $to = $this->state['players'][$o];
+        $this->event('trade', "Trueque: {$from['name']} entrega " . $this->sideText($offer['give']) . " y {$to['name']} entrega " . $this->sideText($offer['get']) . '.', [
+            'from' => $from['id'], 'to' => $to['id'], 'offer' => $offer['id'],
+            'cells' => array_merge($offer['give']['cells'], $offer['get']['cells']),
+            'moneyFrom' => $offer['give']['money'], 'moneyTo' => $offer['get']['money'],
+        ]);
+    }
+
+    private function rejectOffer(?string $actor, array $args): void
+    {
+        $k = $this->findOffer((int)($args['id'] ?? 0));
+        $offer = $this->state['offers'][$k];
+        if ($offer['to'] !== $actor) {
+            throw new GameError('Esa oferta no es para vos.');
+        }
+        array_splice($this->state['offers'], $k, 1);
+        $from = $this->state['players'][$this->playerIndex($offer['from'])];
+        $to = $this->state['players'][$this->playerIndex($offer['to'])];
+        $this->event('offer_no', "{$to['name']} rechaza el trueque de {$from['name']}.", ['from' => $from['id'], 'to' => $to['id'], 'offer' => $offer['id']]);
+    }
+
+    private function cancelOffer(?string $actor, array $args): void
+    {
+        $k = $this->findOffer((int)($args['id'] ?? 0));
+        $offer = $this->state['offers'][$k];
+        if ($offer['from'] !== $actor) {
+            throw new GameError('Esa oferta no es tuya.');
+        }
+        array_splice($this->state['offers'], $k, 1);
+        $from = $this->state['players'][$this->playerIndex($offer['from'])];
+        $this->event('offer_no', "{$from['name']} retira su oferta de trueque.", ['from' => $from['id'], 'to' => $offer['to'], 'offer' => $offer['id']]);
+    }
+
+    private function sideText(array $side): string
+    {
+        $parts = array_map(fn ($n) => $this->cellName($n), $side['cells']);
+        if ($side['shares']) {
+            $parts[] = $side['shares'] . ($side['shares'] === 1 ? ' acción' : ' acciones') . ' del Banco Industrial';
+        }
+        if ($side['money']) {
+            $parts[] = self::money($side['money']);
+        }
+        if (!$parts) {
+            return 'nada';
+        }
+        $last = array_pop($parts);
+        return $parts ? implode(', ', $parts) . " y $last" : $last;
+    }
+
+    /** Valor de compra de un casillero más lo edificado (para el robot y las estadísticas). */
+    private function cellValue(int $n): int
+    {
+        $cell = $this->cells[$n];
+        if ($cell['tipo'] === 'empresa') {
+            return (int)$this->companies[$cell['ref']]['precio_compra'];
+        }
+        $prop = $this->state['props'][$n] ?? ['houses' => 0, 'palace' => false];
+        return (int)$cell['precio'] + ($prop['palace'] ? 5 : $prop['houses']) * (int)$cell['costo_casa'];
+    }
+
+    // ------------------------------------------------------------------ estadísticas
+
+    private function snapshotWorth(bool $force = false): void
+    {
+        $current = $this->state;
+        $row = ['r' => $this->state['round'], 'w' => []];
+        foreach ($current['players'] as $p) {
+            $row['w'][$p['id']] = $this->worth($current, $p['id']);
+        }
+        $this->state = $current;
+        $hist = $this->state['stats']['worth'] ?? [];
+        if ($force && $hist && end($hist)['r'] === $row['r']) {
+            array_pop($hist);
+        }
+        $hist[] = $row;
+        $this->state['stats']['worth'] = array_slice($hist, -300);
+    }
+
+    private function addRentStat(string $owner, int $n, int $amount): void
+    {
+        if (!isset($this->state['stats'])) {
+            $this->state['stats'] = ['worth' => [], 'rentIn' => [], 'rentCell' => []];
+        }
+        $this->state['stats']['rentIn'][$owner] = ($this->state['stats']['rentIn'][$owner] ?? 0) + $amount;
+        $this->state['stats']['rentCell'][(string)$n] = ($this->state['stats']['rentCell'][(string)$n] ?? 0) + $amount;
     }
 
     // ------------------------------------------------------------------ cálculos públicos

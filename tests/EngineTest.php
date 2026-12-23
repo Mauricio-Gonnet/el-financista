@@ -228,5 +228,64 @@ $s['props'][4] = ['owner' => 'p1', 'houses' => 0, 'palace' => false, 'mortgaged'
 [$s, $ev] = $e->apply($s, 'p1', 'bankrupt');
 check($s['players'][1]['bankrupt'] && !isset($s['props'][4]), 'al quebrar sus propiedades quedan libres');
 
+// --- trueques
+$q = [];
+[$e, $s] = setup($data, $q, 3);
+$s['props'][4] = ['owner' => 'p0', 'houses' => 2, 'palace' => false, 'mortgaged' => false];
+$s['props'][6] = ['owner' => 'p1', 'houses' => 0, 'palace' => false, 'mortgaged' => false];
+[$s] = $e->apply($s, 'p0', 'offer', ['to' => 'p1', 'give' => ['cells' => [4]], 'get' => ['cells' => [6], 'money' => 1000]]);
+check(count($s['offers']) === 1, 'la oferta queda abierta');
+try { $e->apply($s, 'p2', 'accept_offer', ['id' => 1]); check(false, 'otro jugador no puede aceptar'); } catch (GameError) { check(true, ''); }
+$m0 = money($s, 0);
+$m1 = money($s, 1);
+[$s, $ev] = $e->apply($s, 'p1', 'accept_offer', ['id' => 1]);
+check($s['props'][4]['owner'] === 'p1' && $s['props'][4]['houses'] === 2 && $s['props'][6]['owner'] === 'p0', 'los lotes cambian de dueño con sus casas');
+check(money($s, 0) === $m0 + 1000 && money($s, 1) === $m1 - 1000, 'el dinero pasa de uno a otro');
+check(!$s['offers'] && end($ev)['type'] === 'trade', 'el trueque cierra la oferta');
+try { $e->apply($s, 'p0', 'offer', ['to' => 'p1', 'give' => ['cells' => [4]]]); check(false, 'no se ofrece lo ajeno'); } catch (GameError) { check(true, ''); }
+[$s] = $e->apply($s, 'p0', 'offer', ['to' => 'p2', 'give' => ['money' => 500]]);
+[$s] = $e->apply($s, 'p0', 'cancel_offer', ['id' => 2]);
+check(!$s['offers'], 'se puede retirar una oferta');
+
+// --- jugador automático
+$q = [];
+$e = new Engine($data, rigged($q), fn () => 1000);
+$s = Engine::newState('TEST');
+[$s] = $e->apply($s, null, 'join', ['name' => 'Ana', 'id' => 'p0']);
+[$s] = $e->apply($s, 'p0', 'add_bot');
+check(count($s['players']) === 2 && $s['players'][1]['bot'], 'el anfitrión agrega un robot');
+[$s] = $e->apply($s, 'p0', 'start');
+check($s['turnStarted'] === 1000 && count($s['stats']['worth']) === 1, 'reloj y patrimonio inicial');
+[$s] = $e->apply($s, 'p0', 'set_timer', ['seconds' => 90]);
+check($s['turnSeconds'] === 90, 'reloj por turno');
+check($e->botAction($s) === null, 'el robot no juega en turno ajeno');
+$q = [2];
+[$s] = $e->apply($s, 'p0', 'roll');
+[$s] = $e->apply($s, 'p0', 'decline');
+[$s] = $e->apply($s, 'p0', 'end_turn');
+$bot = $s['players'][1]['id'];
+$steps = 0;
+$q = [4];
+while (($act = $e->botAction($s)) && $steps < 10) {
+    [$s] = $e->apply($s, $bot, $act[0], $act[1]);
+    $steps++;
+}
+check($s['turn'] === 0 && ($s['props'][4]['owner'] ?? null) === $bot, 'el robot tira, compra y pasa el turno');
+check(count($s['stats']['worth']) === 2, 'se guarda el patrimonio de cada ronda');
+[$s] = $e->apply($s, 'p0', 'offer', ['to' => $bot, 'give' => ['money' => 100], 'get' => ['cells' => [4]]]);
+check($s['props'][4]['owner'] === $bot && !$s['offers'], 'el robot rechaza una oferta mala');
+[$s] = $e->apply($s, 'p0', 'offer', ['to' => $bot, 'give' => ['money' => 6000], 'get' => ['cells' => [4]]]);
+check($s['props'][4]['owner'] === 'p0', 'el robot acepta una oferta buena');
+
+// --- estadísticas de rentas
+$q = [];
+[$e, $s] = setup($data, $q);
+$s['props'][4] = ['owner' => 'p1', 'houses' => 0, 'palace' => false, 'mortgaged' => false];
+$q = [4];
+[$s] = $e->apply($s, 'p0', 'roll');
+check(($s['stats']['rentIn']['p1'] ?? 0) > 0 && ($s['stats']['rentCell']['4'] ?? 0) > 0, 'se cuentan las rentas cobradas');
+[$s] = $e->apply($s, 'p0', 'finish');
+check($s['status'] === 'finished' && count($s['stats']['worth']) >= 1, 'al terminar queda el patrimonio final');
+
 echo ($fails === 0 ? "OK" : "$fails fallas") . " ($count comprobaciones)\n";
 exit($fails === 0 ? 0 : 1);

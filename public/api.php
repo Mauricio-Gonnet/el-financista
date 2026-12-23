@@ -60,6 +60,8 @@ function publicState(array $state, ?string $viewer): array
             $state['policiesLeft'][$type] -= $has ? 1 : 0;
         }
     }
+    // Cada uno ve solo las ofertas de trueque en las que participa.
+    $state['offers'] = array_values(array_filter($state['offers'] ?? [], fn ($o) => $viewer !== null && ($o['from'] === $viewer || $o['to'] === $viewer)));
     if ($state['status'] === 'finished') {
         return $state;
     }
@@ -73,6 +75,47 @@ function publicState(array $state, ?string $viewer): array
     }
     unset($p);
     return $state;
+}
+
+/**
+ * Si le toca a un jugador automático, hace una jugada suya.
+ * Se llama mientras alguien mira la partida, con una pausa para que se vean el dado y la ficha.
+ */
+function runBot(Store $store, Engine $engine, string $code): void
+{
+    $game = $store->load($code);
+    if ($game === null) {
+        return;
+    }
+    $ready = function (array $state) use ($engine): ?array {
+        $act = $engine->botAction($state);
+        $wait = ($state['lastAction'] ?? '') === 'roll' ? 4 : 2;
+        return $act && time() - (int)($state['at'] ?? 0) >= $wait ? $act : null;
+    };
+    if (!$ready($game['state'])) {
+        return;
+    }
+    try {
+        $store->mutate($code, function (array $state, array $tokens) use ($engine, $ready) {
+            $act = $ready($state);
+            if (!$act) {
+                throw new GameError('Otro pedido ya hizo esta jugada.');
+            }
+            $bot = $state['players'][$state['turn']]['id'];
+            // Si la jugada elegida no se puede, prueba salidas seguras para que el robot nunca trabe la partida.
+            foreach ([$act, ['decline', []], ['skip_build', []], ['end_turn', []], ['bankrupt', []]] as [$action, $args]) {
+                try {
+                    [$next, $events] = $engine->apply($state, $bot, $action, $args);
+                    return [$next, $tokens, $events];
+                } catch (GameError $e) {
+                    continue;
+                }
+            }
+            throw new GameError('El robot no tiene jugada.');
+        });
+    } catch (GameError $e) {
+        // Otro teléfono ya movió al robot, o la jugada no corresponde: se intenta en el próximo sondeo.
+    }
 }
 
 try {
@@ -118,6 +161,8 @@ try {
             if ($version === null) {
                 out(['error' => 'No existe una partida con ese código.'], 404);
             }
+            runBot($store, $engine, $code);
+            $version = $store->version($code);
             if ($version === $since) {
                 out(['v' => $version, 'same' => true]);
             }
@@ -126,6 +171,7 @@ try {
             $state = $game['state'];
             $payload = [
                 'app' => trim((string)@file_get_contents(dirname(__DIR__) . '/VERSION')),
+                'now' => time(),
                 'v' => $game['version'],
                 'game' => publicState($state, $me),
                 'me' => $me,
