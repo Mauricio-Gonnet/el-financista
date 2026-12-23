@@ -2,15 +2,17 @@
 'use strict';
 
 const API = 'api.php';
-const APP_VERSION = '1.7';
+const APP_VERSION = '1.7.1';
 
 /** Si el servidor ya tiene otra versión del juego, recarga la página una vez para tomarla. */
 function checkAppVersion(server) {
   if (!server || server === APP_VERSION) return;
-  const key = 'fin:reloaded-for';
-  if (sessionStorage.getItem(key) === server) return;
-  sessionStorage.setItem(key, server);
-  location.reload();
+  try {
+    const key = 'fin:reloaded-for';
+    if (sessionStorage.getItem(key) === server) return;
+    sessionStorage.setItem(key, server);
+    location.reload();
+  } catch { /* sin almacenamiento: no recargar para no entrar en un bucle */ }
 }
 
 // Imágenes que no existen: no se vuelven a pedir en cada actualización.

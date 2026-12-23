@@ -381,3 +381,4 @@ input, select { border-radius: 12px; border-color: #d8d1bf; background: #fff; }
 @media (max-width: 420px) { .tab-lb { font-size: 10px; letter-spacing: -.1px; } }
 .dice-overlay { background: rgba(10, 30, 18, .55); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
 .dice-overlay .die { box-shadow: inset 0 -.06em 0 rgba(0,0,0,.18), 0 .08em .3em rgba(0,0,0,.5); }
+.hint { background: #fff6dc; border: 1px solid #f0d58a; border-radius: 12px; padding: 10px 12px; font-size: 14px; }

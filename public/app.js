@@ -15,8 +15,10 @@ function loadSession(code) {
   try { return JSON.parse(localStorage.getItem('fin:' + code)); } catch { return null; }
 }
 function saveSession(s) {
-  localStorage.setItem('fin:' + s.code, JSON.stringify(s));
-  localStorage.setItem('fin:last', s.code);
+  try {
+    localStorage.setItem('fin:' + s.code, JSON.stringify(s));
+    localStorage.setItem('fin:last', s.code);
+  } catch { /* navegador sin almacenamiento: la sesión queda solo en memoria */ }
 }
 
 function toast(msg, err) {
@@ -44,7 +46,8 @@ async function act(action, args = {}, btn) {
 
 function renderHome(prefill) {
   $money.textContent = '';
-  const last = localStorage.getItem('fin:last');
+  let last = null;
+  try { last = localStorage.getItem('fin:last'); } catch { /* sin almacenamiento */ }
   $app.innerHTML = `
     <section class="panel">
       <h2>Unirse a una partida</h2>
@@ -97,8 +100,10 @@ function leaveGame(msg) {
   if (poller) poller.stop();
   poller = null;
   if (session) {
-    localStorage.removeItem('fin:' + session.code);
-    if (localStorage.getItem('fin:last') === session.code) localStorage.removeItem('fin:last');
+    try {
+      localStorage.removeItem('fin:' + session.code);
+      if (localStorage.getItem('fin:last') === session.code) localStorage.removeItem('fin:last');
+    } catch { /* sin almacenamiento */ }
   }
   session = null;
   res = null;
@@ -375,7 +380,7 @@ function renderLobby(g, p) {
     <section class="panel">
       <h3>Jugadores (${g.players.length})</h3>
       ${g.players.map(x => `<div class="row"><div><span class="dot" style="background:${x.color}"></span>${esc(x.name)}${x.host ? ' (anfitrión)' : ''}</div></div>`).join('')}
-      ${p.host ? `<button class="primary big" data-act="start" ${g.players.length < 2 ? 'disabled' : ''}>Empezar la partida</button>
+      ${p.host ? `${g.players.length < 2 ? '<p class="hint">Hacen falta al menos 2 jugadores. Cuando los demás entren, van a aparecer acá solos.</p>' : ''}<button class="primary big" data-act="start" ${g.players.length < 2 ? 'disabled' : ''}>Empezar la partida</button>
         <p class="muted">En la compu de la tele abrí <a href="tv.html?g=${g.code}" target="_blank">tv.html?g=${g.code}</a>.</p>
         <button class="danger" data-delete>Borrar la partida</button>` : '<p class="muted">Esperando a que el anfitrión empiece…</p>'}
     </section>`;
