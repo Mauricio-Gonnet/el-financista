@@ -2,7 +2,7 @@
 'use strict';
 
 const API = 'api.php';
-const APP_VERSION = '1.7.2';
+const APP_VERSION = '1.8';
 
 /** Si el servidor ya tiene otra versión del juego, recarga la página una vez para tomarla. */
 function checkAppVersion(server) {
@@ -18,6 +18,7 @@ function checkAppVersion(server) {
 // Imágenes que no existen: no se vuelven a pedir en cada actualización.
 const MISSING = new Set();
 function img(src, cls, fallback) {
+  if (!src) return fallback || '';
   const abs = new URL(src, location.href).href;
   if (MISSING.has(abs)) return fallback || '';
   const fb = fallback ? `this.insertAdjacentHTML('afterend', ${JSON.stringify(fallback).replace(/"/g, '&quot;')});` : '';
@@ -63,6 +64,15 @@ class GameData {
     d.empresas.forEach(e => { this.companies[e.id] = e; });
     this.cards = {};
     ['fortuna', 'futuro'].forEach(deck => d.tarjetas[deck].forEach(c => { this.cards[c.id] = { ...c, mazo: deck }; }));
+    this.files = d.img_files ? new Set(d.img_files) : null;
+    this.custom = d.img_custom || {};
+  }
+  /** Dirección real de una imagen: la subida desde la administración, la del juego, o null si no hay. */
+  url(path) {
+    const name = path.replace(/^img\//, '');
+    if (this.custom[name]) return `img/subidas/${name}?t=${this.custom[name]}`;
+    if (this.files && !this.files.has(name)) return null;
+    return path;
   }
   name(n) {
     const c = this.cells[n];
@@ -93,7 +103,8 @@ class GameData {
     if (c.tipo === 'empresa') return this.companies[c.ref].precio_compra;
     return c.precio || 0;
   }
-  image(n) {
+  image(n) { return this.url(this.imagePath(n)); }
+  imagePath(n) {
     const c = this.cells[n];
     const nn = String(n).padStart(2, '0');
     if (c.tipo === 'lote') return `img/lote-${nn}-${slug(c.nombre)}.jpg`;
@@ -106,7 +117,7 @@ class GameData {
   cardImage(id) {
     const card = this.cards[id];
     const file = id === 'cobro_jugadores' ? 'cobro' : id.replace(/_/g, '-');
-    return `img/${card.mazo}-${file}.jpg`;
+    return this.url(`img/${card.mazo}-${file}.jpg`);
   }
   /** Foto completa del lote en su estado actual: lote-04-vacio.jpg, lote-04-1casa.jpg … lote-04-palacio.jpg */
   lotStateImage(n, prop) {
@@ -114,11 +125,11 @@ class GameData {
     let st = 'vacio';
     if (prop && prop.palace) st = 'palacio';
     else if (prop && prop.houses) st = prop.houses === 1 ? '1casa' : `${prop.houses}casas`;
-    return `img/lote-${nn}-${st}.jpg`;
+    return this.url(`img/lote-${nn}-${st}.jpg`);
   }
   buildingImage(n, palace) {
     const c = this.cells[n];
-    return `img/${palace ? 'palacio' : 'casa'}-${slug(c.barrio)}.png`;
+    return this.url(`img/${palace ? 'palacio' : 'casa'}-${slug(c.barrio)}.png`);
   }
 }
 

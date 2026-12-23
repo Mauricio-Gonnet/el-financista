@@ -7,6 +7,7 @@ use Financista\Store;
 
 require __DIR__ . '/../src/Engine.php';
 require __DIR__ . '/../src/Store.php';
+require __DIR__ . '/../src/Images.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -85,7 +86,9 @@ try {
 
     switch ($a) {
         case 'data':
-            header('Cache-Control: public, max-age=3600');
+            $images = new \Financista\Images(__DIR__);
+            $data['img_files'] = $images->repoFiles();
+            $data['img_custom'] = (object)$images->customFiles();
             out($data);
 
         case 'create':

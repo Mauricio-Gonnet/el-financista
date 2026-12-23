@@ -1,0 +1,4 @@
+# Solo imágenes: nada de PHP en las fotos subidas desde la administración.
+<FilesMatch "\.(php|phtml|phar|php\d)$">
+  Require all denied
+</FilesMatch>

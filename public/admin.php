@@ -9,6 +9,9 @@ use Financista\Updater;
 require __DIR__ . '/../src/Updater.php';
 require __DIR__ . '/../src/Engine.php';
 require __DIR__ . '/../src/Store.php';
+require __DIR__ . '/../src/Images.php';
+
+use Financista\Images;
 
 $root = dirname(__DIR__);
 $config = is_file($root . '/config.php') ? require $root . '/config.php' : [];
@@ -81,6 +84,9 @@ if ($logged && $csrfOk && ($_POST['do'] ?? '') === 'upload') {
 $games = null;
 $statusNames = ['lobby' => 'Esperando jugadores', 'playing' => 'En juego', 'finished' => 'Terminada'];
 if ($logged && !empty($config['db_dsn'])) {
+    if (($_POST['do'] ?? '') === 'delete') {
+        $view = 'partidas';
+    }
     try {
         $store = new Store($config);
         if ($csrfOk && ($_POST['do'] ?? '') === 'delete') {
@@ -104,6 +110,38 @@ if ($logged) {
     }
 }
 $installed = $updater->installed();
+
+// ---- imágenes
+$view = in_array($_GET['v'] ?? '', ['partidas', 'imagenes'], true) ? $_GET['v'] : 'inicio';
+$gameData = json_decode((string)file_get_contents($root . '/data/financista.json'), true) ?: [];
+$images = new Images(__DIR__);
+if ($logged && $csrfOk && in_array($_POST['do'] ?? '', ['img_upload', 'img_delete'], true)) {
+    $view = 'imagenes';
+    $name = basename((string)($_POST['name'] ?? ''));
+    try {
+        if (!Images::validName($name, $gameData)) {
+            throw new RuntimeException('Lugar de imagen desconocido.');
+        }
+        if ($_POST['do'] === 'img_delete') {
+            $images->delete($name);
+            $msg = 'Se quitó la imagen subida; vuelve a verse la original.';
+        } else {
+            $f = $_FILES['file'] ?? null;
+            if (!$f || $f['error'] !== UPLOAD_ERR_OK) {
+                throw new RuntimeException($f && $f['error'] === UPLOAD_ERR_INI_SIZE ? 'La imagen es demasiado grande para el servidor.' : 'No llegó ninguna imagen.');
+            }
+            $w = $name !== '' && str_starts_with($name, 'lote-') ? 1152 : 1280;
+            $h = $w === 1152 ? 864 : 720;
+            $images->save($f['tmp_name'], $name, $w, $h);
+            $msg = 'Imagen guardada: ' . $name;
+        }
+    } catch (Throwable $e) {
+        $err = $e->getMessage();
+    }
+}
+$repoFiles = array_flip($images->repoFiles());
+$customFiles = $images->customFiles();
+$openGroup = (string)($_POST['group'] ?? $_GET['g'] ?? '');
 ?><!DOCTYPE html>
 <html lang="es">
 <head>
@@ -111,45 +149,66 @@ $installed = $updater->installed();
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>El Financista · Administración</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=<?= h(trim((string)@file_get_contents($root . '/VERSION'))) ?>">
 </head>
-<body class="phone">
-  <header class="topbar"><div class="brand">El Financista · Administración</div></header>
+<body class="phone admin">
+  <header class="topbar"><div class="brand">Administración</div><?php if ($logged): ?><form method="post" class="adm-logout"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="do" value="logout"><button class="ghost">Salir</button></form><?php endif; ?></header>
   <main>
-    <?php if ($msg): ?><section class="panel ok"><?= h($msg) ?></section><?php endif; ?>
-    <?php if ($err): ?><section class="panel neg"><?= h($err) ?></section><?php endif; ?>
+    <?php if ($msg): ?><div class="adm-msg ok"><?= h($msg) ?></div><?php endif; ?>
+    <?php if ($err): ?><div class="adm-msg neg"><?= h($err) ?></div><?php endif; ?>
 
     <?php if (!$configured): ?>
       <section class="panel"><p>Falta configurar el usuario de administración en <code>config.php</code> (<code>admin_user</code> y <code>admin_pass_hash</code>).</p></section>
     <?php elseif (!$logged): ?>
-      <section class="panel">
+      <section class="panel adm-login">
         <h2>Entrar</h2>
         <form method="post">
           <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
           <input type="hidden" name="do" value="login">
           <label>Usuario<input name="user" autocomplete="username" required></label>
           <label>Contraseña<input name="pass" type="password" autocomplete="current-password" required></label>
-          <button class="primary">Entrar</button>
+          <button class="primary big">Entrar</button>
         </form>
       </section>
     <?php else: ?>
+      <nav class="adm-nav">
+        <a href="?v=inicio" class="<?= $view === 'inicio' ? 'on' : '' ?>">⟳ Actualizar</a>
+        <a href="?v=partidas" class="<?= $view === 'partidas' ? 'on' : '' ?>">🎲 Partidas<?= $games ? ' (' . count($games) . ')' : '' ?></a>
+        <a href="?v=imagenes" class="<?= $view === 'imagenes' ? 'on' : '' ?>">🖼️ Imágenes</a>
+      </nav>
+
+      <?php if ($view === 'inicio'): ?>
       <section class="panel">
         <h2>Actualizar el juego</h2>
-        <p>Versión instalada: <b><?= $installed ? h(substr($installed, 0, 7)) : 'desconocida' ?></b></p>
+        <div class="adm-versions">
+          <div><small>Instalada</small><b><?= $installed ? h(substr($installed, 0, 7)) : '—' ?></b></div>
+          <div><small>En GitHub</small><b><?= $latest ? h(substr($latest['sha'], 0, 7)) : '—' ?></b></div>
+        </div>
         <?php if ($latest): ?>
-          <p>Última versión en GitHub: <b><?= h(substr($latest['sha'], 0, 7)) ?></b><br>
-          <small class="muted"><?= h($latest['message']) ?> · <?= h($latest['date'] ? date('d/m/Y H:i', strtotime($latest['date'])) : '') ?></small></p>
-          <?php if ($installed === $latest['sha']): ?>
-            <p class="ok">Ya tenés la última versión.</p>
-          <?php endif; ?>
+          <p class="muted adm-commit"><?= h($latest['message']) ?><br><?= h($latest['date'] ? date('d/m/Y H:i', strtotime($latest['date'])) : '') ?></p>
+          <?php if ($installed === $latest['sha']): ?><p class="adm-uptodate">✓ Ya tenés la última versión.</p><?php endif; ?>
         <?php endif; ?>
         <form method="post" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').textContent='Actualizando…'">
           <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
           <input type="hidden" name="do" value="update">
           <button class="primary big">Actualizar ahora</button>
         </form>
-        <p class="muted">Baja la última versión desde GitHub y reemplaza los archivos del juego. No toca <code>config.php</code>, la base de datos ni las partidas.</p>
+        <p class="muted">Baja la última versión desde GitHub. No toca <code>config.php</code>, la base de datos, las partidas ni las imágenes que subas acá.</p>
       </section>
+      <section class="panel">
+        <h3>Accesos</h3>
+        <p><a href="./" target="_blank">Abrir el juego</a> · <a href="tv.html" target="_blank">Pantalla de la tele</a></p>
+        <details><summary>Instalar desde un zip (avanzado)</summary>
+          <form method="post" enctype="multipart/form-data">
+            <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
+            <input type="hidden" name="do" value="upload">
+            <label>Archivo zip<input type="file" name="zip" accept=".zip" required></label>
+            <button>Subir e instalar</button>
+          </form>
+        </details>
+      </section>
+
+      <?php elseif ($view === 'partidas'): ?>
       <section class="panel">
         <h2>Partidas</h2>
         <?php if ($games === null): ?>
@@ -160,12 +219,12 @@ $installed = $updater->installed();
           <form method="post" onsubmit="return confirm('¿Borrar las partidas marcadas? No se pueden recuperar.')">
             <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
             <input type="hidden" name="do" value="delete">
-            <p><label class="inline"><input type="checkbox" onclick="this.form.querySelectorAll('input[name=&quot;codes[]&quot;]').forEach(c => c.checked = this.checked)"> Marcar todas</label></p>
+            <label class="adm-check adm-all"><input type="checkbox" onclick="this.form.querySelectorAll('input[name=&quot;codes[]&quot;]').forEach(c => c.checked = this.checked)"><span>Marcar todas</span></label>
             <?php foreach ($games as $gm): ?>
-              <label class="row game-row">
-                <span><input type="checkbox" name="codes[]" value="<?= h($gm['code']) ?>">
-                  <b><?= h($gm['code']) ?></b> · <?= h($statusNames[$gm['status']] ?? $gm['status']) ?><br>
-                  <small class="muted"><?= h(implode(', ', $gm['players'])) ?> · última jugada <?= h(date('d/m/Y H:i', strtotime($gm['updated_at']))) ?></small></span>
+              <label class="adm-check adm-game">
+                <input type="checkbox" name="codes[]" value="<?= h($gm['code']) ?>">
+                <span><b><?= h($gm['code']) ?></b> <em class="st st-<?= h($gm['status']) ?>"><?= h($statusNames[$gm['status']] ?? $gm['status']) ?></em><br>
+                  <small class="muted"><?= h(implode(', ', $gm['players'])) ?> · <?= h(date('d/m H:i', strtotime($gm['updated_at']))) ?></small></span>
               </label>
             <?php endforeach; ?>
             <button class="danger">Borrar las marcadas</button>
@@ -173,20 +232,41 @@ $installed = $updater->installed();
           <p class="muted">Borrar una partida la elimina para todos. Los teléfonos y la tele vuelven al inicio solos.</p>
         <?php endif; ?>
       </section>
+
+      <?php else: ?>
       <section class="panel">
-        <h3>Instalar desde un zip (opcional)</h3>
-        <form method="post" enctype="multipart/form-data">
-          <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
-          <input type="hidden" name="do" value="upload">
-          <label>Archivo zip<input type="file" name="zip" accept=".zip" required></label>
-          <button>Subir e instalar</button>
-        </form>
+        <h2>Imágenes</h2>
+        <p class="muted">Tocá un recuadro para subir o cambiar su foto. Se recorta sola al formato correcto (4:3 los lotes, 16:9 lo demás) y se ve en el juego al recargar. <b>✓</b> = subida por vos · <b>•</b> = la del juego · vacío = falta.</p>
       </section>
-      <section class="panel center">
-        <a href="./">Ir al juego</a>
-        <form method="post" style="display:inline"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="do" value="logout"><button class="ghost">Salir</button></form>
-      </section>
+      <?php foreach (Images::slots($gameData) as $group => $items):
+        $done = 0;
+        foreach ($items as $it) { $done += (isset($customFiles[$it['name']]) || isset($repoFiles[$it['name']])) ? 1 : 0; }
+        $gid = 'g' . substr(md5($group), 0, 8); ?>
+      <details class="panel adm-group" id="<?= $gid ?>" <?= $openGroup === $gid ? 'open' : '' ?>>
+        <summary><span><?= h($group) ?></span><span class="adm-count <?= $done === count($items) ? 'full' : '' ?>"><?= $done ?>/<?= count($items) ?></span></summary>
+        <div class="adm-grid <?= str_starts_with($group, "Lote ") ? "adm-lots" : "" ?>">
+          <?php foreach ($items as $it):
+            $src = isset($customFiles[$it['name']]) ? 'img/subidas/' . $it['name'] . '?t=' . $customFiles[$it['name']] : (isset($repoFiles[$it['name']]) ? 'img/' . $it['name'] : '');
+            $kind = isset($customFiles[$it['name']]) ? 'custom' : ($src ? 'repo' : 'missing'); ?>
+            <form method="post" enctype="multipart/form-data" class="adm-slot <?= $kind ?>">
+              <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
+              <input type="hidden" name="do" value="img_upload">
+              <input type="hidden" name="name" value="<?= h($it['name']) ?>">
+              <input type="hidden" name="group" value="<?= $gid ?>">
+              <label class="adm-thumb" style="aspect-ratio:<?= $it['w'] ?>/<?= $it['h'] ?>">
+                <?php if ($src): ?><img src="<?= h($src) ?>" alt="" loading="lazy"><?php else: ?><span>＋</span><?php endif; ?>
+                <input type="file" name="file" accept="image/*" onchange="this.form.classList.add('busy');this.form.submit()">
+              </label>
+              <div class="adm-slot-label"><?= $kind === 'custom' ? '✓ ' : ($kind === 'repo' ? '• ' : '') ?><?= h($it['label']) ?></div>
+              <?php if ($kind === 'custom'): ?><button class="ghost adm-undo" name="do" value="img_delete" formnovalidate onclick="return confirm('¿Quitar la foto subida?')">Quitar</button><?php endif; ?>
+            </form>
+          <?php endforeach; ?>
+        </div>
+      </details>
+      <?php endforeach; ?>
+      <?php endif; ?>
     <?php endif; ?>
   </main>
+  <?php if ($openGroup): ?><script>document.getElementById(<?= json_encode($openGroup) ?>)?.scrollIntoView();</script><?php endif; ?>
 </body>
 </html>

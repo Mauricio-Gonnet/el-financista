@@ -383,3 +383,49 @@ input, select { border-radius: 12px; border-color: #d8d1bf; background: #fff; }
 .dice-overlay .die { box-shadow: inset 0 -.06em 0 rgba(0,0,0,.18), 0 .08em .3em rgba(0,0,0,.5); }
 .hint { background: #fff6dc; border: 1px solid #f0d58a; border-radius: 12px; padding: 10px 12px; font-size: 14px; }
 .mymoney:empty { display: none; }
+
+/* ---- administración */
+.admin .topbar .brand { font-size: 19px; }
+.adm-logout { margin: 0; }
+.adm-logout button { color: #fff; margin: 0; padding: 6px 10px; }
+.admin main { max-width: 900px; }
+.adm-msg { padding: 12px 16px; border-radius: 14px; margin-bottom: 12px; font-weight: 600; box-shadow: var(--shadow); }
+.adm-msg.ok { background: #e7f5ea; color: #1b5e20; }
+.adm-msg.neg { background: #fdecea; color: #b71c1c; }
+.adm-login { max-width: 420px; margin: 30px auto; }
+.adm-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; position: sticky; top: 60px; z-index: 4; }
+.adm-nav a { text-align: center; padding: 11px 6px; border-radius: 14px; background: var(--card); box-shadow: var(--shadow); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px; }
+.adm-nav a.on { background: var(--green2); color: #fff; }
+.adm-versions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.adm-versions div { background: #f5f1e6; border-radius: 12px; padding: 10px 12px; }
+.adm-versions small { display: block; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+.adm-versions b { font-family: ui-monospace, monospace; font-size: 18px; }
+.adm-commit { font-size: 14px; }
+.adm-uptodate { color: var(--green2); font-weight: 700; }
+.adm-check { display: flex; align-items: center; gap: 12px; padding: 12px 4px; border-bottom: 1px solid #efe8d8; color: var(--ink); font-size: 15px; margin: 0; cursor: pointer; }
+.adm-check input { width: 22px; height: 22px; margin: 0; flex: none; display: inline-block; accent-color: var(--green2); }
+.adm-all { color: var(--muted); }
+.st { font-style: normal; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #eee; margin-left: 4px; }
+.st-playing { background: #e3f2fd; color: #0d47a1; } .st-lobby { background: #fff6dc; color: #8a6100; } .st-finished { background: #e7f5ea; color: #1b5e20; }
+.adm-check + button, .adm-game:last-of-type + button { margin-top: 12px; }
+.adm-group { padding: 0; overflow: hidden; }
+.adm-group summary { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 14px 16px; cursor: pointer; font-weight: 700; list-style: none; }
+.adm-group summary::-webkit-details-marker { display: none; }
+.adm-group summary::after { content: '▾'; color: var(--muted); }
+.adm-group[open] summary::after { content: '▴'; }
+.adm-count { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--muted); background: #f1ece0; padding: 2px 10px; border-radius: 999px; }
+.adm-count.full { background: #e7f5ea; color: #1b5e20; }
+.adm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 0 16px 16px; }
+.adm-grid.adm-lots { grid-template-columns: repeat(3, 1fr); }
+.adm-slot { margin: 0; text-align: center; }
+.adm-thumb { position: relative; display: grid; place-items: center; width: 100%; border-radius: 12px; overflow: hidden; background: #f1ece0; border: 2px dashed #d6ccb4; cursor: pointer; margin: 0; }
+.adm-slot.repo .adm-thumb, .adm-slot.custom .adm-thumb { border-style: solid; border-color: transparent; }
+.adm-slot.custom .adm-thumb { border-color: var(--green2); }
+.adm-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.adm-thumb span { font-size: 30px; color: #b8ab8c; }
+.adm-thumb input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; margin: 0; }
+.adm-slot.busy .adm-thumb::after { content: 'Subiendo…'; position: absolute; inset: 0; display: grid; place-items: center; background: rgba(255,255,255,.8); font-weight: 700; }
+.adm-slot-label { font-size: 13px; margin-top: 5px; line-height: 1.2; }
+.adm-undo { font-size: 12px; padding: 2px 6px; margin: 2px 0 0; }
+.admin details summary { cursor: pointer; color: var(--muted); margin-top: 8px; }
+.adm-group { scroll-margin-top: 120px; }
