@@ -52,6 +52,27 @@ final class Updater
         return $n;
     }
 
+    /**
+     * Un .htaccess que ya existe en el servidor puede tener reglas de cPanel (por ejemplo la versión de PHP).
+     * Se conservan y solo se reemplaza el bloque del juego.
+     */
+    public static function mergeHtaccess(string $current, string $ours): string
+    {
+        $begin = '# BEGIN El Financista';
+        $end = '# END El Financista';
+        if (!str_contains($ours, $begin)) {
+            $ours = "$begin\n" . rtrim($ours) . "\n$end\n";
+        }
+        $pattern = '/' . preg_quote($begin, '/') . '.*?' . preg_quote($end, '/') . '\R?/s';
+        if (preg_match($pattern, $current)) {
+            return preg_replace($pattern, str_replace(['\\', '$'], ['\\\\', '\\$'], $ours), $current, 1);
+        }
+        if (str_contains($current, 'Require all denied') && str_contains($ours, 'Require all denied')) {
+            return $ours; // archivos de protección propios del juego
+        }
+        return rtrim($current) . ($current === '' ? '' : "\n\n") . $ours;
+    }
+
     /** Copia el contenido de un zip (con o sin carpeta raíz) sobre $root. */
     public static function installZip(string $zipPath, string $root): int
     {
@@ -88,6 +109,9 @@ final class Updater
                 throw new \RuntimeException("No se pudo crear la carpeta de $rel.");
             }
             $data = $za->getFromIndex($i);
+            if ($data !== false && basename($rel) === '.htaccess' && is_file($dest)) {
+                $data = self::mergeHtaccess((string)file_get_contents($dest), $data);
+            }
             if ($data === false || file_put_contents($dest, $data) === false) {
                 throw new \RuntimeException("No se pudo escribir $rel.");
             }

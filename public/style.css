@@ -324,3 +324,60 @@ button small { display: block; font-size: 12px; opacity: .8; }
 .fortuna .b-cardback { background: repeating-linear-gradient(45deg, #0288d1 0 .5em, #039be5 .5em 1em); }
 .futuro .b-cardback { background: repeating-linear-gradient(45deg, #ad1457 0 .5em, #c2185b .5em 1em); }
 .tv .b-center .b-deco { opacity: .45; }
+
+/* =================================================================== v1.7: aspecto renovado */
+:root { --green: #0f4d2a; --green2: #1d7a45; --gold: #e2b44c; --gold2: #f6d77e; --bg: #eee7d8; --card: #fffdf8; --radius: 18px; --shadow: 0 6px 22px rgba(70, 50, 15, .10), 0 1px 2px rgba(70, 50, 15, .08); }
+body.phone { background: radial-gradient(120% 60% at 50% 0%, #faf6ec 0%, #eee7d8 70%) fixed; padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+.phone .topbar { background: linear-gradient(120deg, #0b3d21, #1d7a45); box-shadow: 0 3px 14px rgba(0,0,0,.25); padding-block: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 21px; letter-spacing: .2px; }
+.brand::before { content: 'N$'; font-style: normal; font-family: system-ui, sans-serif; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; font-size: 12px; font-weight: 900; color: #5a3d00;
+  background: radial-gradient(circle at 35% 30%, #fff3c4, var(--gold) 60%, #b8862a); box-shadow: inset 0 0 0 2px rgba(255,255,255,.5), 0 2px 4px rgba(0,0,0,.3); }
+.mymoney { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22); padding: 5px 12px; border-radius: 999px; font-size: 14px; white-space: nowrap; }
+.mymoney b { color: var(--gold2); }
+.panel { border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; border: 1px solid rgba(120, 90, 30, .06); }
+.panel h2 { font-family: Georgia, serif; }
+button { border-radius: 12px; border-color: #d8d1bf; transition: transform .08s, box-shadow .15s; }
+button:active:not(:disabled) { transform: scale(.97); }
+button.primary { background: linear-gradient(180deg, #26924f, #17693a); border-color: #17693a; box-shadow: 0 4px 12px rgba(23, 105, 58, .35); }
+button.big { border-radius: 16px; font-size: 19px; padding: 17px; }
+input, select { border-radius: 12px; border-color: #d8d1bf; background: #fff; }
+
+/* barra del turno */
+.turn { gap: 12px; padding: 12px 14px; border: 0; border-radius: var(--radius); box-shadow: var(--shadow); background: linear-gradient(110deg, color-mix(in srgb, var(--pc) 16%, #fff), #fff 70%); }
+.turn.mine { background: linear-gradient(110deg, color-mix(in srgb, var(--pc) 32%, #fff), #fffbe8 75%); box-shadow: 0 0 0 2px var(--gold), var(--shadow); }
+.avatar { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--pc); color: #fff; font-weight: 900; font-size: 19px; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+.turn-who { flex: 1; display: flex; flex-direction: column; line-height: 1.15; }
+.turn-who small { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+.turn-who b { font-size: 19px; }
+.turn-die .dice { font-size: 42px; }
+
+/* casillero y tarjetas */
+.cell-card { border-radius: var(--radius); box-shadow: var(--shadow); border-top-width: 8px; }
+.cell-name { font-family: Georgia, serif; font-size: 20px; }
+.game-card { border: 0; border-radius: var(--radius); box-shadow: var(--shadow); background: #fffaf0; position: relative; }
+.game-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 10px; background: repeating-linear-gradient(45deg, #0288d1 0 6px, #03a9f4 6px 12px); }
+.game-card.futuro::before { background: repeating-linear-gradient(45deg, #ad1457 0 6px, #d81b60 6px 12px); }
+.game-card-body { padding: 14px 16px 14px 24px; }
+.game-card-body b { font-family: Georgia, serif; font-size: 18px; }
+.deck { font-weight: 700; }
+
+/* título de la sección y barra inferior */
+.tab-title { font-family: Georgia, serif; font-size: 20px; margin: 18px 4px 8px; color: var(--green); }
+.phone .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; margin: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; overflow: visible;
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); background: rgba(255, 253, 248, .94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(120, 90, 30, .15); box-shadow: 0 -4px 18px rgba(70, 50, 15, .10); }
+.phone .tab { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0; padding: 5px 2px; border: 0; background: transparent; border-radius: 12px; color: var(--muted); min-width: 0; }
+.tab-ic { font-size: 21px; line-height: 1; filter: grayscale(.6); opacity: .8; }
+.tab-lb { font-size: 11px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.phone .tab.on { background: color-mix(in srgb, var(--green2) 12%, transparent); color: var(--green); }
+.phone .tab.on .tab-ic { filter: none; opacity: 1; transform: translateY(-1px); }
+@media (min-width: 700px) { .tab-lb { font-size: 13px; } .tab-ic { font-size: 24px; } }
+
+/* filas y grupos */
+.row { border-bottom-color: #efe8d8; }
+.gchip { border-radius: 999px; }
+.toast { bottom: calc(84px + env(safe-area-inset-bottom)); border-radius: 14px; }
+
+@media (max-width: 420px) { .tab-lb { font-size: 10px; letter-spacing: -.1px; } }
+.dice-overlay { background: rgba(10, 30, 18, .55); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+.dice-overlay .die { box-shadow: inset 0 -.06em 0 rgba(0,0,0,.18), 0 .08em .3em rgba(0,0,0,.5); }

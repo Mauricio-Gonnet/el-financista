@@ -1,0 +1,8 @@
+# BEGIN El Financista
+# Que los navegadores siempre pregunten si hay una versión nueva del juego.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|css|js|json|webmanifest)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+# END El Financista

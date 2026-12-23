@@ -122,6 +122,7 @@ try {
             $me = $game['tokens'][$token] ?? null;
             $state = $game['state'];
             $payload = [
+                'app' => trim((string)@file_get_contents(dirname(__DIR__) . '/VERSION')),
                 'v' => $game['version'],
                 'game' => publicState($state, $me),
                 'me' => $me,

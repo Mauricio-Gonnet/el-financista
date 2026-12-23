@@ -2,6 +2,16 @@
 'use strict';
 
 const API = 'api.php';
+const APP_VERSION = '1.7';
+
+/** Si el servidor ya tiene otra versión del juego, recarga la página una vez para tomarla. */
+function checkAppVersion(server) {
+  if (!server || server === APP_VERSION) return;
+  const key = 'fin:reloaded-for';
+  if (sessionStorage.getItem(key) === server) return;
+  sessionStorage.setItem(key, server);
+  location.reload();
+}
 
 // Imágenes que no existen: no se vuelven a pedir en cada actualización.
 const MISSING = new Set();
@@ -210,6 +220,7 @@ function startPolling(params, onState, onError) {
     try {
       const res = await api({ a: 'state', ...params(), v });
       if (!res.same) {
+        checkAppVersion(res.app);
         v = res.v;
         onState(res);
       }

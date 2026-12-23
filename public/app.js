@@ -153,8 +153,7 @@ function renderInner() {
   $money.innerHTML = `<span class="dot" style="background:${p.color}"></span>${esc(p.name)} · <b>${money(p.money)}</b>`;
   $money.classList.toggle('neg', p.money < 0);
   notifyNew();
-  const lastRoll = (res.events || []).filter(e => e.type === 'roll').pop();
-  animateDice(res.events, !!(lastRoll && lastRoll.data && lastRoll.data.player === res.me));
+  animateDice(res.events, true);
 
   if (g.status === 'lobby') return renderLobby(g, p);
   if (g.status === 'finished') return renderFinished();
@@ -166,26 +165,39 @@ function renderInner() {
 
   $app.innerHTML = `
     <section class="turn ${myTurn ? 'mine' : ''}" style="--pc:${current.color}">
-      <div>${myTurn ? '<b>Es tu turno</b>' : `Turno de <b>${esc(current.name)}</b>`}</div>
-      <div>${diceHtml(g.dice)}</div>
+      <span class="avatar">${esc(current.name.slice(0, 1).toUpperCase())}</span>
+      <div class="turn-who"><small>${myTurn ? 'Es tu turno' : 'Turno de'}</small><b>${myTurn ? esc(p.name) : esc(current.name)}</b></div>
+      <div class="turn-die">${diceHtml(g.dice)}</div>
     </section>
     ${myTurn ? `<section class="panel action">${actionPanel(g, p)}</section>` : (p.jail > 0 ? `<section class="panel"><p>Estás en la Oficina Reclutadora: te quedan ${p.jail} ronda(s) y no cobrás nada.</p>${p.cards.includes('exencion') ? '<button data-act="use_exemption">Usar mi exención</button>' : ''}</section>` : '')}
     ${lastCell !== null ? cellCard(gd, lastCell, g.props[lastCell], { owner }) : ''}
     ${g.lastCard && myTurn ? cardHtml(g.lastCard) : ''}
+    <h2 class="tab-title">${TABS[tab] ? TABS[tab][2] : ''}</h2>
+    <section class="panel">${tabContent(g, p)}</section>
     <nav class="tabs">
-      ${tabBtn('board', 'Tablero')}${tabBtn('props', 'Mis propiedades')}${tabBtn('bank', 'Banco')}${tabBtn('hist', 'Movimientos')}${tabBtn('players', 'Jugadores')}${p.host ? tabBtn('host', 'Anfitrión') : ''}
-    </nav>
-    <section class="panel">${tabContent(g, p)}</section>`;
+      ${tabBtn('board')}${tabBtn('props')}${tabBtn('bank')}${tabBtn('hist')}${tabBtn('players')}${p.host ? tabBtn('host') : ''}
+    </nav>`;
   bind();
 }
 
-function tabBtn(id, label) { return `<button class="tab ${tab === id ? 'on' : ''}" data-tab="${id}">${label}</button>`; }
+const TABS = {
+  board: ['🗺️', 'Tablero', 'Tablero'],
+  props: ['🏠', 'Propiedades', 'Mis propiedades'],
+  bank: ['🏦', 'Banco', 'Banco'],
+  hist: ['🧾', 'Historial', 'Movimientos'],
+  players: ['👥', 'Jugadores', 'Jugadores'],
+  host: ['⚙️', 'Anfitrión', 'Anfitrión'],
+};
+function tabBtn(id) {
+  const [icon, label] = TABS[id];
+  return `<button class="tab ${tab === id ? 'on' : ''}" data-tab="${id}"><span class="tab-ic">${icon}</span><span class="tab-lb">${label}</span></button>`;
+}
 
 function cardHtml(id) {
   const c = gd.cards[id];
   return `<div class="game-card ${c.mazo}">
     ${img(gd.cardImage(id))}
-    <div class="game-card-body"><div class="deck">${c.mazo === 'fortuna' ? 'Fortuna' : 'Futuro'}</div><b>${esc(c.titulo)}</b><p>${esc(c.texto)}</p></div>
+    <div class="game-card-body"><div class="deck">${c.mazo === 'fortuna' ? '🍀 Fortuna' : '⏳ Futuro'}</div><b>${esc(c.titulo)}</b><p>${esc(c.texto)}</p></div>
   </div>`;
 }
 
@@ -402,7 +414,7 @@ function bind() {
     setTimeout(mark, 0);
     $app.querySelectorAll('[data-goto]').forEach(b => { b.onclick = () => car.scrollTo({ left: Number(b.dataset.goto) * car.clientWidth, behavior: 'smooth' }); });
   }
-  $app.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => { tab = b.dataset.tab; render(); }; });
+  $app.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => { tab = b.dataset.tab; render(); window.scrollTo({ top: document.querySelector('.tab-title').offsetTop - 70, behavior: 'smooth' }); }; });
   $app.querySelectorAll('[data-act]').forEach(b => {
     b.onclick = () => {
       if (b.dataset.confirm && !confirm(b.dataset.confirm)) return;

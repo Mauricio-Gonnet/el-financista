@@ -33,7 +33,10 @@ elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $rel = substr($za->getNameIndex($i), strlen($prefix));
             if ($rel === '' || $rel === false || str_ends_with($rel, '/') || str_contains($rel, '..') || $rel === 'config.php') continue;
             if (!is_dir(dirname("$root/$rel"))) mkdir(dirname("$root/$rel"), 0755, true);
-            file_put_contents("$root/$rel", $za->getFromIndex($i));
+            $data = $za->getFromIndex($i);
+            // Conservar reglas de cPanel (por ejemplo la versión de PHP) si ya hay un .htaccess
+            if (basename($rel) === '.htaccess' && is_file("$root/$rel") && !str_contains($old = file_get_contents("$root/$rel"), 'El Financista') && !str_contains($old, 'Require all denied')) $data = rtrim($old) . "\n\n" . $data;
+            file_put_contents("$root/$rel", $data);
         }
         $za->close(); unlink($zipFile);
         $cfg = [
