@@ -44,19 +44,20 @@ async function act(action, args = {}, btn) {
 
 // ---------------------------------------------------------------- inicio
 
-function renderHome(prefill) {
+function renderHome(prefill, fromQr) {
   $money.textContent = '';
   let last = null;
   try { last = localStorage.getItem('fin:last'); } catch { /* sin almacenamiento */ }
-  $app.innerHTML = `
+  const joinForm = `
     <section class="panel">
-      <h2>Unirse a una partida</h2>
+      <h2>${fromQr ? `Entrar a la partida ${esc(prefill)}` : 'Unirse a una partida'}</h2>
       <form id="join">
-        <label>Código de la partida<input name="code" maxlength="5" autocapitalize="characters" value="${esc(prefill || '')}" required></label>
-        <label>Tu nombre<input name="name" maxlength="20" required></label>
-        <button class="primary">Entrar</button>
+        ${fromQr ? `<input type="hidden" name="code" value="${esc(prefill)}">` : `<label>Código de la partida<input name="code" maxlength="5" autocapitalize="characters" value="${esc(prefill || '')}" required></label>`}
+        <label>Tu nombre<input name="name" maxlength="20" required ${fromQr ? 'autofocus' : ''}></label>
+        <button class="primary big">Entrar</button>
       </form>
-    </section>
+    </section>`;
+  const createForm = `
     <section class="panel">
       <h2>Crear una partida nueva</h2>
       <p class="muted">Quien la crea es el anfitrión: empieza la partida y puede corregir errores.</p>
@@ -64,22 +65,17 @@ function renderHome(prefill) {
         <label>Tu nombre<input name="name" maxlength="20" required></label>
         <button>Crear partida</button>
       </form>
-    </section>
-    ${last && loadSession(last) ? `<p class="center"><a href="?g=${esc(last)}">Volver a la partida ${esc(last)}</a></p>` : ''}`;
-  document.getElementById('join').onsubmit = async (ev) => {
-    ev.preventDefault();
-    const f = new FormData(ev.target);
-    const btn = ev.target.querySelector('button');
-    btn.disabled = true;
-    try {
-      const code = String(f.get('code')).toUpperCase().trim();
-      const r = await api({ a: 'join' }, { g: code, name: f.get('name') });
-      session = { code: r.code, token: r.token, player: r.player };
-      saveSession(session);
-      history.replaceState(null, '', '?g=' + r.code);
-      enterGame();
-    } catch (e) { toast(e.message, true); btn.disabled = false; }
-  };
+    </section>`;
+  $app.innerHTML = fromQr
+    ? `${joinForm}<p class="center muted"><a href="./" id="other">¿Querés crear otra partida?</a></p>`
+    : `${joinForm}${createForm}${last && loadSession(last) ? `<p class="center"><a href="?g=${esc(last)}">Volver a la partida ${esc(last)}</a></p>` : ''}`;
+  const other = document.getElementById('other');
+  if (other) other.onclick = (ev) => { ev.preventDefault(); history.replaceState(null, '', './'); renderHome(); };
+  if (!document.getElementById('create')) {
+    document.getElementById('join').onsubmit = joinSubmit;
+    return;
+  }
+  document.getElementById('join').onsubmit = joinSubmit;
   document.getElementById('create').onsubmit = async (ev) => {
     ev.preventDefault();
     const f = new FormData(ev.target);
@@ -110,6 +106,21 @@ function leaveGame(msg) {
   history.replaceState(null, '', './');
   renderHome();
   if (msg) toast(msg);
+}
+
+async function joinSubmit(ev) {
+  ev.preventDefault();
+  const f = new FormData(ev.target);
+  const btn = ev.target.querySelector('button');
+  btn.disabled = true;
+  try {
+    const code = String(f.get('code')).toUpperCase().trim();
+    const r = await api({ a: 'join' }, { g: code, name: f.get('name') });
+    session = { code: r.code, token: r.token, player: r.player };
+    saveSession(session);
+    history.replaceState(null, '', '?g=' + r.code);
+    enterGame();
+  } catch (e) { toast(e.message, true); btn.disabled = false; }
 }
 
 function enterGame() {
@@ -468,11 +479,12 @@ $app.addEventListener('focusout', () => setTimeout(() => {
     $app.innerHTML = `<section class="panel"><p class="neg">${esc(e.message)}</p></section>`;
     return;
   }
-  const code = (params.get('g') || '').toUpperCase();
+  const code = (params.get('g') || params.get('join') || '').toUpperCase();
   if (code && loadSession(code)) {
     session = loadSession(code);
+    history.replaceState(null, '', '?g=' + code);
     enterGame();
   } else {
-    renderHome((params.get('join') || code || '').toUpperCase());
+    renderHome(code, !!params.get('join'));
   }
 })();

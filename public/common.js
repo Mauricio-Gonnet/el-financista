@@ -2,7 +2,7 @@
 'use strict';
 
 const API = 'api.php';
-const APP_VERSION = '1.7.1';
+const APP_VERSION = '1.7.2';
 
 /** Si el servidor ya tiene otra versión del juego, recarga la página una vez para tomarla. */
 function checkAppVersion(server) {
