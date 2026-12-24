@@ -59,6 +59,7 @@ if (($_POST['do'] ?? '') === 'logout' && $csrfOk) {
 $logged = !empty($_SESSION['admin']);
 $updater = new Updater($root, (string)($config['github_repo'] ?? 'Mauricio-Gonnet/el-financista'), (string)($config['github_token'] ?? ''));
 $latest = null;
+$pending = true;
 
 if ($logged && $csrfOk && ($_POST['do'] ?? '') === 'update') {
     try {
@@ -80,6 +81,7 @@ if ($logged && $csrfOk && ($_POST['do'] ?? '') === 'upload') {
         }
         $n = Updater::installZip($f['tmp_name'], $root);
         @unlink($root . '/.commit');
+        @unlink($root . '/.commit-exploradores');
         $msg = "Listo: se instalaron $n archivos del zip.";
     } catch (Throwable $e) {
         $err = 'No se pudo instalar el zip: ' . $e->getMessage();
@@ -109,11 +111,11 @@ if ($logged && !empty($config['db_dsn'])) {
 if ($logged) {
     try {
         $latest = $updater->latest();
+        $pending = $updater->pending($latest['sha']);
     } catch (Throwable $e) {
         $err = $err ?: 'No se pudo consultar GitHub: ' . $e->getMessage();
     }
 }
-$installed = $updater->installed();
 
 // ---- imágenes
 $view = in_array($_GET['v'] ?? '', ['partidas', 'imagenes'], true) ? $_GET['v'] : 'inicio';
@@ -183,14 +185,10 @@ $openGroup = (string)($_POST['group'] ?? $_GET['g'] ?? '');
 
       <?php if ($view === 'inicio'): ?>
       <section class="panel">
-        <h2>Actualizar el juego</h2>
-        <div class="adm-versions">
-          <div><small>Instalada</small><b><?= $installed ? h(substr($installed, 0, 7)) : '—' ?></b></div>
-          <div><small>En GitHub</small><b><?= $latest ? h(substr($latest['sha'], 0, 7)) : '—' ?></b></div>
-        </div>
+        <h2>Actualizar El Financista</h2>
         <?php if ($latest): ?>
-          <p class="muted adm-commit"><?= h($latest['message']) ?><br><?= h($latest['date'] ? date('d/m/Y H:i', strtotime($latest['date'])) : '') ?></p>
-          <?php if ($installed === $latest['sha']): ?><p class="adm-uptodate">✓ Ya tenés la última versión.</p><?php endif; ?>
+          <?php if ($pending): ?><p><b>Hay una versión nueva</b> del <?= h(date('d/m/Y H:i', strtotime($latest['date']))) ?>.</p>
+          <?php else: ?><p class="adm-uptodate">✓ Ya tenés la última versión.</p><?php endif; ?>
         <?php endif; ?>
         <form method="post" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').textContent='Actualizando…'">
           <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">

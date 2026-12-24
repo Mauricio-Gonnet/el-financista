@@ -396,11 +396,6 @@ input, select { border-radius: 12px; border-color: #d8d1bf; background: #fff; }
 .adm-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; position: sticky; top: 60px; z-index: 4; }
 .adm-nav a { text-align: center; padding: 11px 6px; border-radius: 14px; background: var(--card); box-shadow: var(--shadow); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px; }
 .adm-nav a.on { background: var(--green2); color: #fff; }
-.adm-versions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-.adm-versions div { background: #f5f1e6; border-radius: 12px; padding: 10px 12px; }
-.adm-versions small { display: block; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
-.adm-versions b { font-family: ui-monospace, monospace; font-size: 18px; }
-.adm-commit { font-size: 14px; }
 .adm-uptodate { color: var(--green2); font-weight: 700; }
 .adm-check { display: flex; align-items: center; gap: 12px; padding: 12px 4px; border-bottom: 1px solid #efe8d8; color: var(--ink); font-size: 15px; margin: 0; cursor: pointer; }
 .adm-check input { width: 22px; height: 22px; margin: 0; flex: none; display: inline-block; accent-color: var(--green2); }

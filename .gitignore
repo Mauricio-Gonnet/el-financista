@@ -6,3 +6,4 @@ config.php
 public/img/subidas/*.jpg
 public/exploradores/subidas/*
 !public/exploradores/subidas/.htaccess
+.commit-exploradores

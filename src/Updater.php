@@ -4,16 +4,62 @@ declare(strict_types=1);
 namespace Financista;
 
 /**
- * Baja la última versión del juego desde GitHub y la copia sobre la instalación,
+ * Baja la última versión de uno de los dos juegos desde GitHub y la copia sobre la instalación,
  * sin tocar config.php ni la base de datos.
  */
 final class Updater
 {
     /** Archivos que nunca se pisan al actualizar. */
-    private const KEEP = ['config.php', '.commit'];
+    private const KEEP = ['config.php', '.commit', '.commit-exploradores'];
+    /** Carpetas de Exploradores: todo lo demás es de El Financista. Cada juego se actualiza sin tocar los archivos del otro. */
+    private const EXPLORADORES = ['public/exploradores/', 'src/Exploradores/', 'data/exploradores/'];
+    /** Lo usan los dos juegos: se instala con cualquiera. No quitar ni cambiar sus métodos públicos sin pensar en el juego que queda viejo. */
+    private const COMUN = 'src/Updater.php';
 
-    public function __construct(private string $root, private string $repo, private string $token = '')
+    /** @param string $juego 'financista' o 'exploradores' */
+    public function __construct(private string $root, private string $repo, private string $token = '', private string $juego = 'financista')
     {
+    }
+
+    /** ¿Este archivo se instala al actualizar $juego? Con null se instala todo. */
+    public static function belongs(string $rel, ?string $juego): bool
+    {
+        if ($juego === null || $rel === self::COMUN) {
+            return true;
+        }
+        $explorers = false;
+        foreach (self::EXPLORADORES as $dir) {
+            $explorers = $explorers || str_starts_with($rel, $dir);
+        }
+        return $explorers === ($juego === 'exploradores');
+    }
+
+    /** ¿Hay cambios de este juego entre lo instalado y $sha? Ante la duda, sí. */
+    public function pending(string $sha): bool
+    {
+        $have = $this->installed();
+        if ($have === $sha) {
+            return false;
+        }
+        if ($have === null || !preg_match('/^[0-9a-f]{40}$/', $have)) {
+            return true;
+        }
+        try {
+            $d = json_decode($this->get("https://api.github.com/repos/{$this->repo}/compare/$have...$sha", 'application/vnd.github+json'), true);
+        } catch (\RuntimeException) {
+            return true;
+        }
+        // Si la instalada no es anterior a la nueva, o la lista viene cortada, no se puede saber.
+        if (($d['status'] ?? '') !== 'ahead' || !is_array($d['files'] ?? null) || count($d['files']) >= 300) {
+            return true;
+        }
+        foreach ($d['files'] as $f) {
+            $rel = (string)$f['filename'];
+            if ($rel !== self::COMUN && self::belongs($rel, $this->juego) && !preg_match('#^tests/|^[^/]+\.md$|^instalar\.php$#', $rel)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Último commit de la rama principal: ['sha','message','date']. */
@@ -33,7 +79,17 @@ final class Updater
 
     public function installed(): ?string
     {
-        $f = $this->root . '/.commit';
+        return $this->mark($this->juego) ?? $this->mark('financista');
+    }
+
+    private function markFile(string $juego): string
+    {
+        return $this->root . '/.commit' . ($juego === 'exploradores' ? '-exploradores' : '');
+    }
+
+    private function mark(string $juego): ?string
+    {
+        $f = $this->markFile($juego);
         return is_file($f) ? trim((string)file_get_contents($f)) : null;
     }
 
@@ -41,14 +97,18 @@ final class Updater
     public function update(): int
     {
         $latest = $this->latest();
-        $zip = $this->root . '/.update.zip';
+        $zip = $this->root . "/.update-{$this->juego}.zip";
         file_put_contents($zip, $this->get("https://api.github.com/repos/{$this->repo}/zipball/{$latest['sha']}", 'application/vnd.github+json'));
         try {
-            $n = self::installZip($zip, $this->root);
+            $n = self::installZip($zip, $this->root, $this->juego);
         } finally {
             @unlink($zip);
         }
-        file_put_contents($this->root . '/.commit', $latest['sha']);
+        // Mientras Exploradores no tenga marca propia usa la general: hay que guardársela antes de cambiarla.
+        if ($this->juego === 'financista' && $this->mark('exploradores') === null && $this->mark('financista') !== null) {
+            file_put_contents($this->markFile('exploradores'), $this->mark('financista'));
+        }
+        file_put_contents($this->markFile($this->juego), $latest['sha']);
         return $n;
     }
 
@@ -73,8 +133,8 @@ final class Updater
         return rtrim($current) . ($current === '' ? '' : "\n\n") . $ours;
     }
 
-    /** Copia el contenido de un zip (con o sin carpeta raíz) sobre $root. */
-    public static function installZip(string $zipPath, string $root): int
+    /** Copia el contenido de un zip (con o sin carpeta raíz) sobre $root: todo, o solo los archivos de $juego. */
+    public static function installZip(string $zipPath, string $root, ?string $juego = null): int
     {
         $za = new \ZipArchive();
         if ($za->open($zipPath) !== true) {
@@ -101,7 +161,7 @@ final class Updater
             if (str_contains($rel, '..') || str_starts_with($rel, '/') || str_starts_with($rel, '.git')) {
                 continue;
             }
-            if (in_array($rel, self::KEEP, true) || str_ends_with($rel, '.sqlite')) {
+            if (in_array($rel, self::KEEP, true) || str_ends_with($rel, '.sqlite') || !self::belongs($rel, $juego)) {
                 continue;
             }
             $dest = $root . '/' . $rel;

@@ -105,7 +105,7 @@ try {
     $codigo = strtoupper((string)preg_replace('/[^A-Za-z]/', '', $texto('g')));
     $clave = $texto('t');
 
-    $lecturas = ['datos', 'estado', 'sesion', 'listar', 'informe', 'preguntas', 'clase', 'clase_pdf', 'clase_csv', 'rubrica_pdf', 'pruebas', 'prueba', 'prueba_pdf'];
+    $lecturas = ['datos', 'estado', 'sesion', 'listar', 'informe', 'preguntas', 'version', 'clase', 'clase_pdf', 'clase_csv', 'rubrica_pdf', 'pruebas', 'prueba', 'prueba_pdf'];
     if (!$post && !in_array($a, $lecturas, true)) {
         salir(['error' => 'Pedido no válido.'], 405);
     }
@@ -380,6 +380,21 @@ try {
             }
             $pdf->Output('D', "$archivo-$codigo.pdf");
             exit;
+
+        case 'version':
+        case 'actualizar':
+            require "$raiz/src/Updater.php";
+            $u = new \Financista\Updater($raiz, (string)($config['github_repo'] ?? 'Mauricio-Gonnet/el-financista'), (string)($config['github_token'] ?? ''), 'exploradores');
+            try {
+                if ($a === 'version') {
+                    $ultima = $u->latest();
+                    salir(['app' => Juego::VERSION, 'nueva' => $u->pending($ultima['sha']), 'fecha' => $ultima['date'] ? date('d/m/Y H:i', strtotime($ultima['date'])) : '']);
+                }
+                @set_time_limit(180);
+                salir(['archivos' => $u->update()]);
+            } catch (RuntimeException $x) {
+                salir(['error' => $x->getMessage()], 502);
+            }
 
         case 'preguntas':
             require "$raiz/src/Exploradores/Cuestionario.php";
