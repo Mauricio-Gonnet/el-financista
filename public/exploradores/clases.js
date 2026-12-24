@@ -34,7 +34,7 @@ async function enviar() {
     while (cola.length) {
       const r = await api('clase_cambiar', { id, ...cola[0] });
       cola.shift();
-      if (!cola.length) recibir(r.clase);
+      if (!cola.length) recibir(r);
     }
   } catch (e) {
     if (e.red) espera = setTimeout(enviar, 3000);
@@ -43,7 +43,7 @@ async function enviar() {
       cola.shift();
       aviso(e.message, true);
       if (cola.length) espera = setTimeout(enviar, 0);
-      else await api('clase', null, { id }).then((r) => recibir(r.clase)).catch(() => {});
+      else await api('clase', null, { id }).then(recibir).catch(() => {});
     }
   } finally {
     enviando = false;
@@ -56,7 +56,9 @@ function estado() {
   if (el) el.textContent = cola.length ? (enviando ? 'Guardando…' : `Sin conexión: ${cuantos(cola.length, 'cambio', 'cambios')} sin guardar`) : 'Todo guardado';
 }
 
-function recibir(clase) {
+/** Toma la clase que mandó el servidor. Si es de una versión más nueva que esta página, primero hay que recargar. */
+function recibir({ clase, app: version }) {
+  if (recargarSiCambio(version)) return;
   const otra = clase.armado !== C.armado;
   C = clase;
   if (vista === 'calificar' && !otra) refrescar();
@@ -67,7 +69,7 @@ addEventListener('beforeunload', (ev) => { if (cola.length || editado) ev.preven
 document.addEventListener('visibilitychange', () => {
   if (document.hidden || !C || cola.length || enviando || vista === 'grupos' || vista === 'prueba' || document.activeElement?.matches('input, textarea')) return;
   const mia = id;
-  api('clase', null, { id }).then((r) => { if (id === mia && C && !cola.length) recibir(r.clase); }).catch(() => {});
+  api('clase', null, { id }).then((r) => { if (id === mia && C && !cola.length) recibir(r); }).catch(() => {});
 });
 
 // ---------------------------------------------------------------- lista de clases
@@ -105,6 +107,7 @@ const abrir = conSesion(async (n, v = null) => {
     await inicio();
     return;
   }
+  if (recargarSiCambio(r.app)) return;
   C = r.clase;
   K = r.criterios;
   R = r.rubrica;
@@ -113,9 +116,18 @@ const abrir = conSesion(async (n, v = null) => {
 
 // ---------------------------------------------------------------- una clase
 function ir(v) {
+  const antes = vista;
   vista = v;
   editado = false;
-  dibujar();
+  try {
+    dibujar();
+  } catch (e) {
+    // Sin esto la pestaña quedaba marcada por dentro y no respondía más.
+    vista = antes;
+    console.error(e);
+    aviso('No se pudo abrir esa parte. Recargá la página.', true);
+    return;
+  }
   scrollTo(0, 0);
 }
 
@@ -176,6 +188,8 @@ function conectarGrupos() {
     if ((pierden.length || sin.length) && !confirm(`Se van a borrar las notas de ${lista([...pierden, ...sin])}. ¿Seguir?`)) return;
     hacer(f.querySelector('.sol'), conSesion(async () => {
       const r = await api('clase_cambiar', { id, que: 'grupos', armado: C.armado, grupos: datos });
+      editado = false;
+      if (recargarSiCambio(r.app)) return;
       C = r.clase;
       aviso(`Guardado: ${cuantos(equipos().length, 'grupo', 'grupos')}.`);
       ir(equipos().length ? 'calificar' : 'grupos');
@@ -311,7 +325,7 @@ function conectarNotas() {
   f.oninput();
   f.onsubmit = (ev) => {
     ev.preventDefault();
-    hacer(boton, conSesion(async () => { const r = await api('clase_cambiar', { id, que: 'pesos', pesos: leer() }); recibir(r.clase); aviso('Pesos guardados. Las notas ya están recalculadas.'); }));
+    hacer(boton, conSesion(async () => { const r = await api('clase_cambiar', { id, que: 'pesos', pesos: leer() }); recibir(r); aviso('Pesos guardados. Las notas ya están recalculadas.'); }));
   };
 }
 

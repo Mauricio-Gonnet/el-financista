@@ -1,7 +1,7 @@
 // Utilidades compartidas por el teléfono, el proyector y la planilla del docente.
 'use strict';
 
-const VERSION = '1.12';
+const VERSION = '1.13';
 const app = document.getElementById('app');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const quieto = matchMedia('(prefers-reduced-motion: reduce)');
@@ -46,6 +46,14 @@ async function hacer(boton, fn) {
   }
 }
 
+/** Si el servidor se actualizó con la página abierta, la recarga. Una sola vez por versión, para no entrar en un ciclo. */
+function recargarSiCambio(version) {
+  if (!version || version === VERSION || sessionStorage.getItem('exp:recarga') === version) return false;
+  sessionStorage.setItem('exp:recarga', version);
+  location.reload();
+  return true;
+}
+
 /** Pregunta el estado todo el tiempo y avisa solo cuando cambia. */
 function seguir(parametros, alCambiar, alPerder) {
   let v = 0, t, vivo = true, vuelta = 0, fallas = 0;
@@ -61,11 +69,7 @@ function seguir(parametros, alCambiar, alPerder) {
       desfase = v === 0 || Math.abs(nuevo - desfase) > 1500 ? nuevo : desfase * 0.8 + nuevo * 0.2;
       fallas = 0;
       if (!d.igual) {
-        if (d.app !== VERSION && sessionStorage.getItem('exp:recarga') !== d.app) {
-          sessionStorage.setItem('exp:recarga', d.app);
-          location.reload();
-          return;
-        }
+        if (recargarSiCambio(d.app)) return;
         v = d.v;
         alCambiar(d.partida, d);
       }

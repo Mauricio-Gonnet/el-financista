@@ -28,7 +28,10 @@ async function conectarPrueba() {
 function recibirPrueba(p) {
   const i = PR.pruebas.findIndex((x) => x.id === p.id);
   if (i >= 0) PR.pruebas[i] = p;
-  api('clase', null, { id }).then((r) => { if (C && r.clase.armado === C.armado) C = r.clase; }).catch(() => {});
+  api('clase', null, { id }).then((r) => {
+    if (document.querySelector('dialog[open]') ? r.app !== VERSION : recargarSiCambio(r.app)) return; // no cortar el escaneo
+    if (C && r.clase.armado === C.armado) C = r.clase;
+  }).catch(() => {});
 }
 
 function dibujarPruebas() {
