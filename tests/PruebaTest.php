@@ -116,10 +116,36 @@ Clase::pesos($c2, ['individual' => 40, 'canva' => 20, 'grupo' => 15, 'juego' => 
 ok($c2['pesos']['prueba'] === 10, 'se le puede dar peso');
 unset($c2['pesos']['prueba']);
 ok(Clase::vista($c2)['pesos']['prueba'] === 0, 'una clase vieja con pesos propios no cuenta la prueba');
+
+// Quien falta al oral: 36 preguntas en una hoja, aunque la asistencia cambie después de armar la prueba
 $antes = count($p['hojas']);
-ok(Prueba::completar($juego, $p, $c, $entra) === 0, 'no repite hojas');
+ok(Prueba::completar($juego, $p, $c, $entra) === ['nuevas' => [], 'recuperadas' => []], 'no repite hojas');
 $c['grupos'][$eq]['estudiantes']['enuevo'] = ['nombre' => 'Llegó tarde', 'notas' => []];
-ok(Prueba::completar($juego, $p, $c, $entra) === 1 && $p['hojas'][$antes + 1]['nombre'] === 'Llegó tarde' && $p['hojas'][1]['marcas'] === $marcas, 'agrega solo las que faltan');
+ok(Prueba::completar($juego, $p, $c, $entra)['nuevas'] === [$antes + 1] && $p['hojas'][$antes + 1]['nombre'] === 'Llegó tarde' && $p['hojas'][1]['marcas'] === $marcas, 'agrega solo las que faltan');
+$falto = $p['hojas'][3]['estudiante'];
+Clase::asistencia($c, $p['hojas'][3]['equipo'], $falto, true, false);
+ok(Prueba::completar($juego, $p, $c, $entra)['nuevas'] === [128], 'la hoja larga lleva un número desde 128');
+ok(count($p['hojas'][128]['items']) === 36 && count(array_unique(array_column($p['hojas'][128]['items'], 0))) === 36 && $pdf->entra(Prueba::preguntas($p, 128), true), '36 preguntas distintas que entran en la hoja');
+ok(Prueba::vigentes($p)[$falto] === 128 && count(Prueba::vigentes($p)) === $antes + 1, 'reemplaza a la de 24 y no suma otra');
+ok(in_array(3, array_column(Prueba::vista(5, $p)['reemplazadas'], 'n'), true), 'la de 24 se sigue pudiendo leer');
+Clase::asistencia($c, $p['hojas'][3]['equipo'], $falto, false, false);
+ok(Prueba::completar($juego, $p, $c, $entra) === ['nuevas' => [], 'recuperadas' => [3]] && Prueba::vigentes($p)[$falto] === 3, 'si se desmarca, vuelve a valer la que ya tenía');
+Prueba::corregir($p, 128, Prueba::clave($p, 128), '2026-12-24');
+$r = Prueba::resultado($p, 128);
+ok($r['bien'] === 36 && $r['nota'] === 10.0 && Prueba::vigentes($p)[$falto] === 128, 'se corrige sobre 36 y vale la última corregida');
+falla(function () use (&$p, $clave) { Prueba::corregir($p, 128, $clave, '2026-12-24'); }, '24 respuestas en una hoja de 36');
+ok(Prueba::completar($juego, $p, $c, $entra)['recuperadas'] === [], 'una hoja corregida no se cambia sola');
+ok(Prueba::completar($juego, $p, $c, $entra, $falto)['recuperadas'] === [3], 'salvo que se pida');
+$copia = $c;
+ok(Prueba::pasarNotas(77, $p, $copia) === [] && !isset($copia['grupos'][$p['hojas'][3]['equipo']]['estudiantes'][$falto]['pruebas'][77]), 'la nota de la hoja que ya no vale no cuenta');
+foreach ($c['grupos'] as $e => $g) {
+    foreach (array_keys($g['estudiantes']) as $s) {
+        Clase::asistencia($c, $e, (string)$s, true, false);
+    }
+}
+$todos = Prueba::nueva($juego, 1, $c, $cfg, $entra);
+ok(min(array_keys($todos['hojas'])) === 128 && (new HojaPrueba())->crear(5, $todos, '1º 3', array_keys($todos['hojas']))->PageNo() === 2 * count($todos['hojas']), 'las largas también van en dos carillas');
+
 $a->borrarPrueba($id);
 ok($a->leerPrueba($id) === null && $ver()['prueba'] === null, 'al borrarla se va la nota');
 falla(fn () => $a->cambiarPrueba($id, fn () => null), 'prueba inexistente');

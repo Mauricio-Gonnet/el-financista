@@ -308,7 +308,7 @@ try {
                 foreach ($almacen->pruebasDe($id) as $n => $p) {
                     $lista[] = Prueba::vista($n, $p);
                 }
-                salir(['pruebas' => $lista, 'cuadro' => Prueba::CUADRO, 'puntaje' => Prueba::PUNTAJE, 'min' => Prueba::MIN, 'max' => Prueba::MAX, 'hoy' => date('Y-m-d')]);
+                salir(['pruebas' => $lista, 'cuadros' => [Prueba::cuadro(false), Prueba::cuadro(true)], 'app' => Juego::VERSION, 'puntaje' => Prueba::PUNTAJE, 'min' => Prueba::MIN, 'max' => Prueba::MAX, 'hoy' => date('Y-m-d')]);
             }
             $entra = [new HojaPrueba(), 'entra'];
             if ($a === 'prueba_crear') {
@@ -321,11 +321,12 @@ try {
                 salir(['ok' => true]);
             }
             if ($a === 'prueba_completar') {
-                $nuevas = 0;
-                $p = $almacen->cambiarPrueba($id, function (array &$p, array $c) use ($juego, $entra, &$nuevas): void {
-                    $nuevas = Prueba::completar($juego, $p, $c, $entra);
+                $r = [];
+                $p = $almacen->cambiarPrueba($id, function (array &$p, array &$c) use ($id, $juego, $entra, $texto, &$r): void {
+                    $r = Prueba::completar($juego, $p, $c, $entra, $texto('estudiante') ?: null);
+                    Prueba::pasarNotas($id, $p, $c);
                 });
-                salir(['prueba' => Prueba::vista($id, $p), 'nuevas' => $nuevas]);
+                salir(['prueba' => Prueba::vista($id, $p)] + $r);
             }
             if ($a === 'prueba_corregir') {
                 $marcas = is_string($in['marcas'] ?? null) ? $in['marcas'] : null;
@@ -333,7 +334,7 @@ try {
                 $p = $almacen->cambiarPrueba($id, function (array &$p, array &$c) use ($id, $texto, $marcas, &$enClase): void {
                     $hoja = (int)$texto('hoja');
                     Prueba::corregir($p, $hoja, $marcas, date('Y-m-d'));
-                    $enClase = Clase::recibirPrueba($c, $id, $p['hojas'][$hoja]['estudiante'], Prueba::resultado($p, $hoja)['nota'] ?? null);
+                    $enClase = !in_array($p['hojas'][$hoja]['estudiante'], Prueba::pasarNotas($id, $p, $c), true);
                 });
                 salir(['prueba' => Prueba::vista($id, $p), 'enClase' => $enClase]);
             }
@@ -345,9 +346,9 @@ try {
             if ($a === 'prueba') {
                 salir(['prueba' => Prueba::vista($id, $p), 'clase' => $c['nombre'] ?? '']);
             }
-            $hojas = array_keys($p['hojas']);
+            $hojas = array_values(Prueba::vigentes($p));
             if ($texto('hojas') !== '') {
-                $hojas = array_values(array_intersect($hojas, array_map('intval', explode(',', $texto('hojas')))));
+                $hojas = array_values(array_intersect(array_keys($p['hojas']), array_map('intval', explode(',', $texto('hojas')))));
             }
             if (!$hojas) {
                 salir(['error' => 'Esa hoja no es de esta prueba.'], 404);

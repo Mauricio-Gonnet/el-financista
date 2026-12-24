@@ -304,3 +304,4 @@ a.boton.sol { background: var(--sol); min-height: 62px; font-size: 24px; }
 .boton:focus-within { outline: 4px solid #0B6FA8; outline-offset: 2px; }
 @media (max-width: 520px) { dialog.hoja, dialog.escaner { padding: 14px; } .renglon { flex-wrap: wrap; } .renglon > div { width: 100%; grid-template-columns: repeat(4, 1fr) 1.3fr 1.5fr; } }
 #pruebas .planilla td:nth-child(3) { white-space: nowrap; }
+#pruebas .planilla td.nombre small { margin-left: 0; }

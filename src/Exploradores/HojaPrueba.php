@@ -34,6 +34,13 @@ final class HojaPrueba extends Hoja
         $this->cMargin = 0;
     }
 
+    /** Desde y hasta dónde van las preguntas. En la versión larga el cuadro de respuestas ocupa más. */
+    private static function altos(bool $larga, int $carilla): array
+    {
+        [$desde, $hasta] = self::ALTOS[$carilla];
+        return [$desde + ($carilla === 0 ? Prueba::cuadro($larga)['alto'] - Prueba::CUADRO['alto'] : 0), $hasta];
+    }
+
     private static function alto(float $tam): float
     {
         return $tam * 0.405;
@@ -58,14 +65,14 @@ final class HojaPrueba extends Hoja
     }
 
     /** Reparte las preguntas en las cuatro columnas sin cortar ninguna. Devuelve null si no entran. */
-    private function repartir(array $preguntas, float $tam): ?array
+    private function repartir(array $preguntas, float $tam, bool $larga): ?array
     {
         $cols = [[]];
         $y = 0.0;
         foreach ($preguntas as $i => $q) {
             $h = $this->medir($q, $tam)['alto'];
             $c = count($cols) - 1;
-            [$desde, $hasta] = self::ALTOS[intdiv($c, 2)];
+            [$desde, $hasta] = self::altos($larga, intdiv($c, 2));
             if ($y + $h > $hasta - $desde) {
                 if ($c === 3) {
                     return null;
@@ -101,43 +108,49 @@ final class HojaPrueba extends Hoja
     }
 
     /** Si entran con una letra cómoda, de 9,5 puntos o más. */
-    public function entra(array $preguntas): bool
+    public function entra(array $preguntas, bool $larga = false): bool
     {
-        return $this->repartir($preguntas, 9.5) !== null;
+        return $this->repartir($preguntas, 9.5, $larga) !== null;
     }
 
-    /** @param int[] $hojas las que se imprimen; el tamaño de letra es el mismo para toda la prueba */
+    /** @param int[] $hojas las que se imprimen; el tamaño de letra es el mismo para todas las de la misma versión */
     public function crear(int $id, array $p, string $clase, array $hojas): self
     {
-        $todas = [];
+        $todas = [[], []];
         foreach (array_keys($p['hojas']) as $n) {
-            $todas[$n] = Prueba::preguntas($p, $n);
+            $todas[(int)Prueba::esLarga($n)][$n] = Prueba::preguntas($p, $n);
         }
-        foreach (self::TAMANOS as $tam) {
-            if (!array_filter($todas, fn ($q) => $this->repartir($q, $tam) === null)) {
-                break;
+        $tam = [];
+        foreach ($todas as $larga => $lista) {
+            foreach (self::TAMANOS as $tam[$larga]) {
+                if (!array_filter($lista, fn ($q) => $this->repartir($q, $tam[$larga], (bool)$larga) === null)) {
+                    break;
+                }
             }
         }
         foreach ($hojas as $n) {
-            $this->hoja($id, $n, $p, $clase, $todas[$n], $tam);
+            $larga = (int)Prueba::esLarga($n);
+            $this->hoja($id, $n, $p, $clase, $todas[$larga][$n], $tam[$larga]);
         }
         return $this;
     }
 
     private function hoja(int $id, int $n, array $p, string $clase, array $preguntas, float $tam): void
     {
-        $cols = $this->repartir($preguntas, $tam);
+        $larga = Prueba::esLarga($n);
+        $cols = $this->repartir($preguntas, $tam, $larga);
         $codigo = "$id-$n";
         $h = $p['hojas'][$n];
         for ($carilla = 0; $carilla < 2; $carilla++) {
             $this->AddPage();
             $carilla === 0 ? $this->frente($id, $n, $p, $clase, $h['nombre'], $codigo) : $this->dorso($p, $h['nombre'], $codigo);
+            $altos = self::altos($larga, $carilla);
             for ($c = 0; $c < 2; $c++) {
-                $this->columna($cols[$carilla * 2 + $c] ?? [], $preguntas, $tam, self::MARGEN + $c * (self::COLUMNA + self::ENTRE), self::ALTOS[$carilla], $carilla === 0);
+                $this->columna($cols[$carilla * 2 + $c] ?? [], $preguntas, $tam, self::MARGEN + $c * (self::COLUMNA + self::ENTRE), $altos, $carilla === 0);
             }
             $this->SetDrawColor(...self::LINEA);
             $x = self::MARGEN + self::COLUMNA + self::ENTRE / 2;
-            $this->Line($x, self::ALTOS[$carilla][0], $x, self::ALTOS[$carilla][1]);
+            $this->Line($x, $altos[0], $x, $altos[1]);
             $this->letra('', 8, self::GRIS);
             $this->SetXY(self::MARGEN, 287);
             $this->Cell(93, 4, self::t("Hoja $codigo"));
@@ -184,15 +197,15 @@ final class HojaPrueba extends Hoja
         $this->Cell(12, 7, 'Clase:');
         $this->Cell(42, 7, $this->recortado($clase, 'B', 12, 41));
 
-        $n24 = $p['n'];
+        $total = count($p['hojas'][$n]['items']);
         $mal = rtrim(rtrim(number_format($p['puntaje']['mal'], 2, ',', ''), '0'), ',');
-        $exige = rtrim(rtrim(number_format($n24 * $p['puntaje']['exigencia'] / 100, 2, ',', ''), '0'), ',');
+        $exige = rtrim(rtrim(number_format($total * $p['puntaje']['exigencia'] / 100, 2, ',', ''), '0'), ',');
         $this->letra('', 9.5);
         $this->SetXY(self::MARGEN, 32.5);
         $this->MultiCell(186, 4.3, self::t("Cada pregunta tiene una sola opción correcta. Rellená por completo una burbuja por pregunta, con birome azul o negra. "
             . ($p['puntaje']['mal'] > 0 ? "Correcta +1, incorrecta -$mal, sin responder 0." : 'Correcta +1; las incorrectas no restan.')
-            . " Para llegar al 5 se necesitan $exige de $n24 puntos. No escribas sobre los cuadrados negros ni sobre la tira de casillas."), 0, 'L');
-        $this->cuadro($n24, Prueba::tira($id, $n));
+            . " Para llegar al 5 se necesitan $exige de $total puntos. No escribas sobre los cuadrados negros ni sobre la tira de casillas."), 0, 'L');
+        $this->cuadro($total, Prueba::tira($id, $n), Prueba::cuadro(Prueba::esLarga($n)));
     }
 
     private function dorso(array $p, string $nombre, string $codigo): void
@@ -208,9 +221,8 @@ final class HojaPrueba extends Hoja
     }
 
     /** El cuadro de respuestas: es lo único que mira la cámara. */
-    private function cuadro(int $n, string $tira): void
+    private function cuadro(int $n, string $tira, array $g): void
     {
-        $g = Prueba::CUADRO;
         [$x0, $y0] = [self::CUADRO_X, self::CUADRO_Y];
         $this->SetFillColor(0, 0, 0);
         foreach ([[0, 0], [$g['ancho'], 0], [0, $g['alto']], [$g['ancho'], $g['alto']]] as [$x, $y]) {

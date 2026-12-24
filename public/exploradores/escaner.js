@@ -111,10 +111,11 @@ function control(datos) {
 const mediana = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
 
 /**
- * Lee una imagen en gris. Devuelve null si no hay una hoja completa, o { prueba, hoja, marcas, dudas, esquinas }.
- * marcas tiene 24 lugares: A a D, '-' en blanco, '*' más de una. dudas son los números de pregunta (desde 0) que conviene mirar.
+ * Lee una imagen en gris. Gs son los cuadros posibles: el común y el de la versión larga.
+ * Devuelve null si no hay una hoja completa, o { prueba, hoja, marcas, dudas, esquinas, G }.
+ * marcas tiene un lugar por burbuja del cuadro: A a D, '-' en blanco, '*' más de una. dudas son los números de pregunta (desde 0) que conviene mirar.
  */
-function leerHoja(g, w, h, G) {
+function leerHoja(g, w, h, Gs) {
   const punto = (p) => {
     const x = Math.min(w - 2, Math.max(0, p.x)), y = Math.min(h - 2, Math.max(0, p.y)), i = x | 0, j = y | 0, u = x - i, v = y - j, k = j * w + i;
     return (g[k] * (1 - u) + g[k + 1] * u) * (1 - v) + (g[k + w] * (1 - u) + g[k + w + 1] * u) * v;
@@ -125,7 +126,8 @@ function leerHoja(g, w, h, G) {
     for (let i = 0; i < 12; i++) s += punto(P(x + r * Math.cos(i * 0.5236), y + r * Math.sin(i * 0.5236)));
     return s / 19;
   };
-  for (const q of esquinas(cuadrados(binarizar(g, w, h), w, h), G)) {
+  const manchas = cuadrados(binarizar(g, w, h), w, h);
+  for (const [larga, G] of Gs.entries()) for (const q of esquinas(manchas, G)) {
     const P = proyeccion(q, G.ancho, G.alto);
     // Cada cuadrado tiene que medir lo que corresponde en su lugar; una burbuja rellena cerca de una esquina es más chica.
     const medidas = [[0, 0], [G.ancho, 0], [G.ancho, G.alto], [0, G.alto]].map(([x, y], i) => {
@@ -145,6 +147,8 @@ function leerHoja(g, w, h, G) {
     if (bits.length !== G.casillas || !bits[0] || !bits.at(-1)) continue;
     const datos = parseInt(bits.slice(1, 23).join(''), 2);
     if (parseInt(bits.slice(23, 33).join(''), 2) !== control(datos)) continue;
+    // El número de hoja dice qué versión es: desde 128, la larga.
+    if (((datos & 0xFF) >= 128 ? 1 : 0) !== larga) continue;
 
     const contraste = 1 - negro / mediana(papeles);
     const filas = [], anillos = [], sombra = new Set();
@@ -189,7 +193,7 @@ function leerHoja(g, w, h, G) {
       if (b > 0.13 && b > a * 0.6) return '*';
       return LETRAS[orden[0]];
     }).join('');
-    return { prueba: datos >> 8, hoja: datos & 0xFF, marcas, dudas, esquinas: q, niveles: filas, calza };
+    return { prueba: datos >> 8, hoja: datos & 0xFF, marcas, dudas, esquinas: q, niveles: filas, calza, G };
   }
   return null;
 }

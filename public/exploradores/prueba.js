@@ -1,7 +1,7 @@
 // Prueba individual: armar las hojas de una clase, imprimirlas y corregirlas con la cámara. Usa el estado de clases.js.
 'use strict';
 
-let PR = null; // { pruebas, cuadro, puntaje, min, max, hoy } de la clase abierta
+let PR = null; // { pruebas, cuadros, puntaje, min, max, hoy } de la clase abierta
 const MARCAS = [...LETRAS, '-', '*'];
 const dia = (f) => f.split('-').reverse().join('/');
 const bajar = (p, hojas = '') => { location.href = `api.php?${new URLSearchParams({ a: 'prueba_pdf', id: p.id, hojas })}`; };
@@ -14,6 +14,7 @@ async function conectarPrueba() {
   try {
     const r = await conSesion(() => api('pruebas', null, { id: mia }))();
     if (!r || id !== mia || vista !== 'prueba') return;
+    if (recargarSiCambio(r.app)) return;
     PR = r;
     dibujarPruebas();
   } catch (e) {
@@ -40,13 +41,19 @@ function dibujarPruebas() {
   const alumnos = equipos().flatMap((eq) => C.grupos[eq].estudiantes);
   el.innerHTML = `${PR.pruebas.length ? '<button class="sol grande" id="escanear">Escanear hojas</button>' : ''}
     ${PR.pruebas.map((p) => {
-    const hechas = p.hojas.filter((h) => h.resultado), faltan = alumnos.filter((s) => !p.hojas.some((h) => h.estudiante === s.id)).length;
+    const hechas = p.hojas.filter((h) => h.resultado), deAlumno = (s) => p.hojas.find((h) => h.estudiante === s.id);
+    const faltan = alumnos.filter((s) => !deAlumno(s)).length;
+    // La asistencia cambió después de armar la prueba. Si la hoja ya está corregida, se decide estudiante por estudiante.
+    const cambian = alumnos.filter((s) => deAlumno(s) && deAlumno(s).larga !== s.ausente && !deAlumno(s).resultado);
+    const otra = (h) => { const s = alumnos.find((x) => x.id === h.estudiante); return s && h.resultado && s.ausente && !h.larga; };
+    const arreglos = faltan + cambian.length;
     const promedio = hechas.reduce((a, h) => a + h.resultado.nota, 0) / hechas.length;
-    return `<section class="panel" data-prueba="${p.id}"><div><h2>${esc(p.titulo)}</h2><p class="gris">${dia(p.fecha)}, ${p.n} preguntas. ${hechas.length} de ${p.hojas.length} hojas corregidas${hechas.length ? `, promedio ${num(promedio.toFixed(1))}` : ''}.</p></div>
-      <div class="fila"><button data-que="pdf">Imprimir todas (PDF)</button>${faltan ? `<button data-que="completar">Agregar ${cuantos(faltan, 'estudiante que falta', 'estudiantes que faltan')}</button>` : ''}<button class="vacio" data-que="borrar">Borrar</button></div>
-      <div class="planilla notas" tabindex="0"><table><thead><tr><th>Estudiante</th><th class="n">Nota</th><th></th><th>Respuestas</th><th>Hoja</th></tr></thead><tbody>${p.hojas.map((h) => `<tr><td class="nombre">${esc(h.nombre)}</td><td class="n e">${num(h.resultado?.nota)}</td><td class="n"><button data-ver="${h.n}">${h.resultado ? 'Ver' : 'Corregir a mano'}</button> <button data-hoja="${h.n}" aria-label="Imprimir la hoja de ${esc(h.nombre)}">Imprimir</button></td><td>${h.resultado ? detalle(h.resultado) : 'Sin corregir'}</td><td>${p.id}-${h.n}</td></tr>`).join('')}</tbody></table></div></section>`;
+    return `<section class="panel" data-prueba="${p.id}"><div><h2>${esc(p.titulo)}</h2><p class="gris">${dia(p.fecha)}, ${p.n} preguntas${p.hojas.some((h) => h.larga) ? ` (${p.larga} para quien faltó al oral)` : ''}. ${hechas.length} de ${p.hojas.length} hojas corregidas${hechas.length ? `, promedio ${num(promedio.toFixed(1))}` : ''}.</p></div>
+      <div class="fila"><button data-que="pdf">Imprimir todas (PDF)</button>${arreglos ? `<button class="sol" data-que="completar">Preparar ${cuantos(arreglos, 'hoja', 'hojas')}</button>` : ''}<button class="vacio" data-que="borrar">Borrar</button></div>
+      ${cambian.length ? `<p>Cambió la asistencia al oral de ${esc(lista(cambian.map((s) => s.nombre)))}: ${cambian.length === 1 ? 'le toca' : 'les toca'} otra hoja.</p>` : ''}${faltan ? `<p>${faltan === 1 ? 'Hay 1 estudiante' : `Hay ${faltan} estudiantes`} sin hoja.</p>` : ''}
+      <div class="planilla notas" tabindex="0"><table><thead><tr><th>Estudiante</th><th class="n">Nota</th><th></th><th>Respuestas</th><th>Hoja</th></tr></thead><tbody>${p.hojas.map((h) => `<tr><td class="nombre">${esc(h.nombre)}${h.larga ? ` <small class="gris">${h.cuantas} preguntas</small>` : ''}</td><td class="n e">${num(h.resultado?.nota)}</td><td class="n"><button data-ver="${h.n}">${h.resultado ? 'Ver' : 'Corregir a mano'}</button> <button data-hoja="${h.n}" aria-label="Imprimir la hoja de ${esc(h.nombre)}">Imprimir</button>${otra(h) ? ` <button data-cambiar="${h.estudiante}">Dar la de ${p.larga}</button>` : ''}</td><td>${h.resultado ? detalle(h.resultado) : 'Sin corregir'}</td><td>${p.id}-${h.n}</td></tr>`).join('')}</tbody></table></div></section>`;
   }).join('')}
-    <form class="panel" id="nueva"><h2>Prueba nueva</h2><p>Sale una hoja distinta para cada estudiante de la clase, con su nombre y preguntas al azar del juego. Todas tienen la misma cantidad de preguntas, de los mismos temas y la misma dificultad.</p>
+    <form class="panel" id="nueva"><h2>Prueba nueva</h2><p>Sale una hoja distinta para cada estudiante de la clase, con su nombre y preguntas al azar del juego. Todas tienen la misma cantidad de preguntas, de los mismos temas y la misma dificultad.</p><p>Quien está marcado como No asistió en Calificar recibe la versión larga: 36 preguntas si los demás tienen 24.</p>
       <div class="columnas"><label>Título<input type="text" name="titulo" maxlength="60" value="Prueba individual" required></label><label>Fecha<input type="date" name="fecha" value="${PR.hoy}" required></label>
       <label>Cantidad de preguntas<input type="number" name="n" min="${PR.min}" max="${PR.max}" step="1" inputmode="numeric" value="${PR.max}" required></label>
       <label>Cada incorrecta resta<select name="mal">${[0, 0.25, 0.33, 0.5].map((v) => `<option value="${v}" ${v === PR.puntaje.mal ? 'selected' : ''}>${v ? num(v) : 'Nada'}</option>`).join('')}</select></label>
@@ -57,6 +64,7 @@ function dibujarPruebas() {
   f.onsubmit = (ev) => {
     ev.preventDefault();
     hacer(f.querySelector('button'), conSesion(async () => {
+      sinPendientes();
       const r = await api('prueba_crear', { id, cfg: { titulo: f.titulo.value, fecha: f.fecha.value, n: Number(f.n.value), mal: Number(f.mal.value), exigencia: Number(f.exigencia.value) } });
       PR.pruebas.unshift(r.prueba);
       dibujarPruebas();
@@ -73,14 +81,28 @@ function dibujarPruebas() {
     en('[data-hoja]', (b) => bajar(p, b.dataset.hoja));
     en('[data-ver]', (b) => verHoja(p, p.hojas.find((h) => h.n === Number(b.dataset.ver))));
     en('[data-que=completar]', (b) => hacer(b, conSesion(async () => {
-      const r = await api('prueba_completar', { id: p.id });
-      recibirPrueba(r.prueba);
-      dibujarPruebas();
-      aviso(`Se agregaron ${cuantos(r.nuevas, 'hoja', 'hojas')} al final.`);
+      await preparar(p);
     })));
+    en('[data-cambiar]', (b) => confirm(`Esta prueba ya está corregida con la hoja de ${p.n} preguntas. ¿Dar la de ${p.larga}? La nota queda pendiente hasta que corrijas la nueva.`)
+      && hacer(b, conSesion(() => preparar(p, b.dataset.cambiar))));
     en('[data-que=borrar]', (b) => confirm(`¿Borrar ${p.titulo} del ${dia(p.fecha)}? Se borran sus notas y las hojas impresas ya no se van a poder corregir.`)
       && hacer(b, conSesion(async () => { await api('prueba_borrar', { id: p.id }); PR.pruebas = PR.pruebas.filter((x) => x !== p); recibirPrueba(p); dibujarPruebas(); })));
   });
+}
+
+/** La asistencia se guarda sola, pero puede estar en camino: las hojas dependen de ella. */
+function sinPendientes() {
+  if (cola.length) throw new Error('Todavía se están guardando cambios. Probá de nuevo en unos segundos.');
+}
+
+/** Hace las hojas que faltan o cambiaron y baja solo las que hay que imprimir. */
+async function preparar(p, estudiante = '') {
+  sinPendientes();
+  const r = await api('prueba_completar', { id: p.id, estudiante });
+  recibirPrueba(r.prueba);
+  dibujarPruebas();
+  if (r.nuevas.length) bajar(p, r.nuevas.join());
+  aviso([r.nuevas.length ? `Se baja un PDF con ${cuantos(r.nuevas.length, 'hoja nueva', 'hojas nuevas')} para imprimir.` : '', r.recuperadas.length ? `${r.recuperadas.length === 1 ? 'Vuelve a valer la hoja' : 'Vuelven a valer las hojas'} ${lista(r.recuperadas.map((n) => `${p.id}-${n}`))}.` : ''].filter(Boolean).join(' ') || 'Las hojas ya estaban al día.');
 }
 
 // ---------------------------------------------------------------- una hoja
@@ -94,7 +116,8 @@ const renglones = (h, marcas, cuales) => cuales.map((i) => `<div class="renglon"
 function revisar(caja, p, h, lectura, pie = '') {
   let marcas = [...lectura.marcas], guardadas = h.marcas;
   const dudas = lectura.dudas;
-  const iguales = () => marcas.join('') === guardadas;
+  const vieja = () => p.reemplazadas.some((x) => x.n === h.n) && p.hojas.find((x) => x.estudiante === h.estudiante);
+  const iguales = () => !vieja() && marcas.join('') === guardadas;
 
   const guardar = async () => {
     let r;
@@ -117,7 +140,7 @@ function revisar(caja, p, h, lectura, pie = '') {
   function dibujar(abierto = false) {
     const listo = iguales();
     caja.innerHTML = `<div class="titulo"><h2>${esc(h.nombre)}</h2>${listo ? `<b class="nota">${num(h.resultado.nota)}</b>` : ''}</div>
-      <p>${listo ? `${detalle(h.resultado)}. Guardada.` : `${dudas.length ? 'Mirá estas preguntas en la hoja y elegí lo que marcó. ' : ''}${guardadas ? `Tiene guardado un ${num(h.resultado.nota)}, con otras respuestas.` : 'Todavía sin guardar.'}`}</p>
+      <p>${listo ? `${detalle(h.resultado)}. Guardada.` : `${dudas.length ? 'Mirá estas preguntas en la hoja y elegí lo que marcó. ' : ''}${guardadas ? `Tiene guardado un ${num(h.resultado.nota)}, con otras respuestas.` : 'Todavía sin guardar.'}${vieja() ? ` Ojo: esta hoja se había reemplazado por la ${p.id}-${vieja().n}. Si guardás, vale esta.` : ''}`}</p>
       <div class="lugar"></div>
       ${dudas.length ? `<div class="renglones">${renglones(h, marcas, dudas)}</div>` : ''}
       <button type="button" class="sol grande" data-guardar ${listo ? 'hidden' : ''}>${guardadas ? 'Reemplazar la nota' : 'Guardar la nota'}</button>
@@ -135,7 +158,7 @@ function revisar(caja, p, h, lectura, pie = '') {
   }
   dibujar();
   // Sin dudas y sin nota anterior, se guarda sola. Si falla la conexión queda el botón.
-  if (!dudas.length && !guardadas && lectura.dibujo) hacer(caja.querySelector('[data-guardar]'), guardar);
+  if (!dudas.length && !guardadas && !vieja() && lectura.dibujo) hacer(caja.querySelector('[data-guardar]'), guardar);
 }
 
 function dialogo(clase) {
@@ -151,14 +174,14 @@ function verHoja(p, h) {
   d.innerHTML = '<div class="caja"></div>';
   const caja = d.querySelector('.caja');
   caja.addEventListener('dibujado', () => { caja.querySelector('details').open = true; caja.querySelector('[data-cerrar]').onclick = () => d.close(); });
-  revisar(caja, p, h, { marcas: h.marcas ?? '-'.repeat(p.n), dudas: [] }, '<button type="button" class="vacio" data-cerrar>Cerrar</button>');
+  revisar(caja, p, h, { marcas: h.marcas ?? '-'.repeat(h.cuantas), dudas: [] }, '<button type="button" class="vacio" data-cerrar>Cerrar</button>');
   d.showModal();
 }
 
 // ---------------------------------------------------------------- cámara
 /** Endereza el cuadro de respuestas para mostrarlo. */
-function enderezar(origen, esquinas) {
-  const G = PR.cuadro, e = 4, borde = 5, w = Math.round((G.ancho + 2 * borde) * e), h = Math.round((G.alto + 2 * borde) * e);
+function enderezar(origen, { esquinas, G }) {
+  const e = 4, borde = 5, w = Math.round((G.ancho + 2 * borde) * e), h = Math.round((G.alto + 2 * borde) * e);
   const P = proyeccion(esquinas, G.ancho, G.alto), c = document.createElement('canvas');
   c.width = w; c.height = h;
   const s = origen.getContext('2d').getImageData(0, 0, origen.width, origen.height), o = new ImageData(w, h);
@@ -173,7 +196,7 @@ function enderezar(origen, esquinas) {
 
 /** Redondea cada respuesta: lisa y azul si está bien, punteada y naranja si está mal, con la correcta en azul fino. */
 function pintar(lectura, h, marcas) {
-  const G = PR.cuadro, { limpio, e, borde } = lectura.base, c = lectura.dibujo, x = c.getContext('2d');
+  const { G } = lectura, { limpio, e, borde } = lectura.base, c = lectura.dibujo, x = c.getContext('2d');
   c.width = limpio.width; c.height = limpio.height;
   x.drawImage(limpio, 0, 0);
   const aro = (i, k, color, ancho, raya) => {
@@ -190,7 +213,7 @@ function pintar(lectura, h, marcas) {
 }
 
 function escanear() {
-  const d = dialogo('escaner'), G = PR.cuadro;
+  const d = dialogo('escaner');
   d.innerHTML = `<div class="visor"><video playsinline muted></video><p class="guia" role="status">Abriendo la cámara…</p></div><div class="caja" hidden></div>
     <div class="fila acciones"><label class="boton">Usar una foto<input type="file" accept="image/*" class="oculto"></label><button type="button" data-cerrar>Terminar</button></div>`;
   const video = d.querySelector('video'), visor = d.querySelector('.visor'), cartel = d.querySelector('.guia'), caja = d.querySelector('.caja');
@@ -204,7 +227,7 @@ function escanear() {
     lienzo.width = Math.round(w * f);
     lienzo.height = Math.round(h * f);
     x.drawImage(fuente, 0, 0, lienzo.width, lienzo.height);
-    return leerHoja(aGris(x.getImageData(0, 0, lienzo.width, lienzo.height).data), lienzo.width, lienzo.height, G);
+    return leerHoja(aGris(x.getImageData(0, 0, lienzo.width, lienzo.height).data), lienzo.width, lienzo.height, PR.cuadros);
   }
 
   async function mostrar(r) {
@@ -216,14 +239,14 @@ function escanear() {
       p = o.prueba;
       aviso(`Esta hoja es de otra clase: ${o.clase}.`);
     }
-    const h = p.hojas.find((q) => q.n === r.hoja);
+    const h = [...p.hojas, ...p.reemplazadas].find((q) => q.n === r.hoja);
     if (!h) throw new Error('Esa hoja ya no está en la prueba.');
     if (!vivo) return;
     navigator.vibrate?.(60);
     visor.hidden = true;
     caja.hidden = false;
     caja.addEventListener('dibujado', () => { caja.querySelector('[data-otra]').onclick = seguirMirando; });
-    revisar(caja, p, h, { marcas: r.marcas.slice(0, p.n), dudas: r.dudas.filter((i) => i < p.n), base: r.base, dibujo: document.createElement('canvas') }, '<button type="button" class="grande" data-otra>Siguiente hoja</button>');
+    revisar(caja, p, h, { marcas: r.marcas.slice(0, h.cuantas), dudas: r.dudas.filter((i) => i < h.cuantas), G: r.G, base: r.base, dibujo: document.createElement('canvas') }, '<button type="button" class="grande" data-otra>Siguiente hoja</button>');
     d.scrollTo(0, 0);
   }
 
@@ -241,7 +264,7 @@ function escanear() {
     if (video.readyState >= 2 && !document.hidden) {
       const r = leer(video, video.videoWidth, video.videoHeight, 1920);
       if (r) {
-        r.base = enderezar(lienzo, r.esquinas);
+        r.base = enderezar(lienzo, r);
         if (vistas.length && (vistas[0].hoja !== r.hoja || vistas[0].prueba !== r.prueba)) vistas = [];
         const antes = vistas.at(-1);
         vistas.push(r);
@@ -271,7 +294,7 @@ function escanear() {
       const img = await createImageBitmap(archivo).catch(() => { throw new Error('No se pudo abrir esa foto.'); });
       const r = leer(img, img.width, img.height, 2000);
       if (!r) throw new Error('No se encontró el cuadro. Tienen que verse los cuatro cuadrados negros y la tira de casillas, con buena luz.');
-      r.base = enderezar(lienzo, r.esquinas);
+      r.base = enderezar(lienzo, r);
       await mostrar(r);
     } catch (e) {
       if (e.sesion) { d.close(); falla(e); return; }
