@@ -61,7 +61,7 @@ final class PlanillaNotas extends Hoja
     {
         $v = Clase::vista($clase);
         $f = fopen('php://temp', 'r+');
-        fputcsv($f, ['Equipo', 'Tema', 'Estudiante', 'Asistencia', 'Dominio del tema', 'Claridad al exponer', 'Participación equitativa', 'Respuesta a preguntas', 'Nota individual', 'Canva', 'Trabajo del grupo', 'Juego', 'Prueba individual', 'Nota final'], ';', '"', '');
+        fputcsv($f, ['Equipo', 'Tema', 'Estudiante', 'Asistencia', 'Dominio del tema', 'Claridad al exponer', 'Participación equitativa', 'Respuesta a preguntas', 'Nota individual', 'Canva', 'Trabajo del grupo', 'Juego', 'Prueba escrita', 'Nota final'], ';', '"', '');
         // Un texto que empieza como fórmula no se debe ejecutar al abrir la planilla.
         $txt = static fn (string $s): string => preg_match('/^[=+\-@]/', $s) ? "'$s" : $s;
         $num = static fn (int|float|null $n): string => $n === null ? '' : self::n($n);

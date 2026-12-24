@@ -10,13 +10,13 @@ namespace Exploradores;
 final class Clase
 {
     public const CRITERIOS = [
-        'individual' => ['nombre' => 'Nota individual', 'criterios' => ['dominio' => 'Dominio del tema', 'claridad' => 'Claridad al exponer', 'participacion' => 'Participación equitativa', 'respuestas' => 'Respuesta a preguntas']],
+        'individual' => ['nombre' => 'Nota individual del oral', 'criterios' => ['dominio' => 'Dominio del tema', 'claridad' => 'Claridad al exponer', 'participacion' => 'Participación equitativa', 'respuestas' => 'Respuesta a preguntas']],
         'canva' => ['nombre' => 'Presentación en Canva', 'criterios' => ['contenido' => 'Contenido', 'diseno' => 'Diseño']],
         'grupo' => ['nombre' => 'Trabajo del grupo', 'criterios' => ['orden' => 'Orden y coordinación', 'tiempo' => 'Uso del tiempo']],
         'juego' => ['nombre' => 'Energía en el juego', 'criterios' => []],
-        'prueba' => ['nombre' => 'Prueba individual', 'criterios' => []],
+        'prueba' => ['nombre' => 'Prueba escrita', 'criterios' => []],
     ];
-    public const PESOS = ['individual' => 50, 'canva' => 20, 'grupo' => 15, 'juego' => 15, 'prueba' => 0];
+    public const PESOS = ['individual' => 40, 'canva' => 20, 'grupo' => 15, 'juego' => 15, 'prueba' => 10];
     /** Criterios que pueden quedar en blanco: se promedian los demás. */
     public const OPCIONALES = ['respuestas'];
     public const MAX_ESTUDIANTES = 8;
@@ -85,16 +85,20 @@ final class Clase
     }
 
     /**
-     * Los pesos de una clase. Entre las versiones 1.12 y 1.13 hubo una nota individual directa: su peso
-     * vuelve a la nota individual.
+     * Los pesos de una clase. Las que seguían con los pesos de fábrica de antes (la prueba escrita no contaba)
+     * pasan a los nuevos; si el docente los había cambiado, se respetan.
      *
      * @return array<string,int>
      */
     public static function pesosDe(array $c): array
     {
-        $p = $c['pesos'];
+        $p = $c['pesos'] + ['prueba' => 0];
+        // Entre las versiones 1.12 y 1.13 hubo una nota individual directa: su peso vuelve a la individual.
         $p['individual'] += $p['directa'] ?? 0;
         unset($p['directa']);
+        if (empty($c['pesosElegidos']) && $p == ['individual' => 50, 'canva' => 20, 'grupo' => 15, 'juego' => 15, 'prueba' => 0]) {
+            return self::PESOS;
+        }
         return array_replace(self::PESOS, $p);
     }
 
@@ -112,6 +116,7 @@ final class Clase
             throw new Error('Los pesos tienen que sumar 100. Ahora suman ' . array_sum($p) . '.');
         }
         $c['pesos'] = $p;
+        $c['pesosElegidos'] = true;
     }
 
     private static function grupo(array $c, string $eq): void
@@ -150,8 +155,8 @@ final class Clase
     }
 
     /**
-     * Quien no asistió a la presentación toma su nota individual de la prueba escrita. Si tampoco hace
-     * la prueba ($sinPrueba), vale 1. Las notas de los criterios no se borran, por si se marcó por error.
+     * Quien no asistió a la presentación hace una prueba escrita más larga, y esa nota vale por la individual
+     * y por la de la prueba. Si tampoco la hace ($sinPrueba), las dos valen 1. Las notas de los criterios no se borran, por si se marcó por error.
      */
     public static function asistencia(array &$c, string $eq, string $estudiante, bool $ausente, bool $sinPrueba): void
     {
@@ -258,13 +263,13 @@ final class Clase
                 $falta = [];
                 foreach ($c['pesos'] as $k => $peso) {
                     if ($peso > 0 && $partes[$k] === null) {
-                        $falta[] = $k;
+                        $falta[] = $ausente && $k === 'individual' ? 'prueba' : $k;
                     }
                     $final += $peso * ($partes[$k] ?? 0) / 100;
                 }
                 $est[] = ['id' => $id, 'nombre' => $s['nombre'], 'notas' => (object)array_intersect_key($s['notas'], self::CRITERIOS['individual']['criterios']),
                     'ausente' => $ausente, 'sinPrueba' => $sinPrueba, 'individual' => self::redondear($partes['individual']), 'prueba' => self::redondear($partes['prueba']),
-                    'final' => $falta ? null : self::redondear($final), 'falta' => $falta];
+                    'final' => $falta ? null : self::redondear($final), 'falta' => array_values(array_unique($falta))];
             }
             $grupos[$eq] = ['tema' => $g['tema'], 'estudiantes' => $est, 'notas' => (object)$g['notas'], 'obs' => $g['obs'], 'juego' => $g['juego'],
                 'energiaNota' => self::notaEnergia($g['juego']), 'corregida' => $g['corregida'], 'partes' => array_map(self::redondear(...), $comun)];

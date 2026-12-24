@@ -35,7 +35,10 @@ final class Rubrica extends Hoja
         $this->nota('Cada nivel abarca dos notas: la más alta si cumple todo lo que dice, la más baja si cumple solo una parte. Las notas de un mismo bloque se promedian.');
         $this->bloque('individual', $pesos, 'promedio de los criterios de cada estudiante');
         $this->Ln(2);
-        $this->nota('Si a un estudiante no se le hace ninguna pregunta, ese criterio queda en blanco y se promedian los otros tres. Quien no asiste a la presentación toma su nota individual de la prueba escrita; si tampoco la hace, vale 1. Las notas del grupo son las mismas para todos.');
+        $this->nota('Si a un estudiante no se le hace ninguna pregunta, ese criterio queda en blanco y se promedian los otros tres. Quien no asiste a la presentación hace una prueba escrita de 36 preguntas, y esa nota vale por la nota individual y por la prueba; si no la hace, las dos valen 1. Las notas del grupo son las mismas para todos.');
+        if ($pesos['prueba'] > 0) {
+            $this->nota("Prueba escrita: {$pesos['prueba']} %. Su nota sale sola al corregir la hoja.");
+        }
         $this->AddPage();
         $this->bloque('canva', $pesos, 'nota del grupo');
         $this->bloque('grupo', $pesos, 'nota del grupo');

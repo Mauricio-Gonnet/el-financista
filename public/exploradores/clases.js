@@ -7,7 +7,7 @@ let vista = ['grupos', 'calificar', 'prueba', 'notas'].includes(donde.get('v')) 
 let C = null, K = null, R = null, OPC = []; // clase, criterios, rúbrica y criterios que pueden quedar en blanco
 let elegido = null; // equipo que se está calificando
 let editado = false; // hay cambios sin guardar en la lista de grupos
-const FALTA = { individual: 'la nota individual', canva: 'el Canva', grupo: 'el trabajo del grupo', juego: 'el juego', prueba: 'la prueba' };
+const FALTA = { individual: 'la nota individual', canva: 'el Canva', grupo: 'el trabajo del grupo', juego: 'el juego', prueba: 'la prueba escrita' };
 
 const num = (n) => (n == null ? '–' : String(n).replace('.', ','));
 const cuantos = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
@@ -223,7 +223,7 @@ function calificar() {
   const g = C.grupos[elegido];
   return `<div class="grupos" role="group" aria-label="Grupos">${equipos().map((eq) => `<button data-grupo="${eq}" aria-pressed="${eq === elegido}">${nave(eq)}<span>${nombreCorto(eq)}<small data-avance="${eq}"></small></span></button>`).join('')}</div>
     <h2>${nombreCorto(elegido)}${g.tema ? `: ${esc(g.tema)}` : ''}</h2><p class="gris">Tocá una nota para ponerla. Tocala otra vez para borrarla.</p>
-    <h2>Nota individual de cada estudiante</h2><p>Es el promedio de sus criterios y vale el ${C.pesos.individual}&nbsp;% de la nota final.</p>
+    <h2>Nota individual de cada estudiante</h2><p>Es el promedio de sus criterios y vale el ${C.pesos.individual}&nbsp;% de la nota final.${C.pesos.prueba ? ` La prueba escrita vale el ${C.pesos.prueba}&nbsp;%.` : ''} Quien no asistió hace una prueba escrita más larga, que vale por las dos.</p>
     <div class="columnas anchas">${g.estudiantes.map((s) => `<section class="panel"><div class="titulo"><h2>${esc(s.nombre)}</h2><button type="button" class="vacio" data-ausente="${s.id}" aria-pressed="${s.ausente}" aria-label="No asistió, ${esc(s.nombre)}">No asistió</button></div>
       <div class="individual"><span>Nota individual<small data-faltan="${s.id}"></small></span><b data-parte="${s.id}"></b></div>${s.ausente ? `<button type="button" data-sinprueba="${s.id}">Tampoco hizo la prueba: vale 1</button>` : criterios('individual', s.id, s.nombre)}<p class="gris" data-final="${s.id}"></p></section>`).join('')}</div>
     <h2>Notas de todo el grupo</h2>
@@ -277,7 +277,7 @@ function refrescar() {
     const faltan = s.ausente ? 0 : exigidos('individual').length - puestas('individual', s.notas);
     const usados = Object.keys(K.individual.criterios).filter((k) => s.notas[k]).length;
     poner(`[data-parte="${s.id}"]`, faltan ? '–' : num(s.individual));
-    poner(`[data-faltan="${s.id}"]`, faltan ? `${faltan === 1 ? 'Falta' : 'Faltan'} ${cuantos(faltan, 'criterio', 'criterios')} para calcularla` : s.ausente ? (s.sinPrueba ? 'No asistió ni hizo la prueba' : s.prueba == null ? 'No asistió: sale de la prueba escrita, que falta' : 'No asistió: es la de la prueba escrita') : `Promedio de ${usados} criterios`);
+    poner(`[data-faltan="${s.id}"]`, faltan ? `${faltan === 1 ? 'Falta' : 'Faltan'} ${cuantos(faltan, 'criterio', 'criterios')} para calcularla` : s.ausente ? (s.sinPrueba ? 'No asistió ni hizo la prueba' : s.prueba == null ? 'No asistió: falta la prueba de 36 preguntas' : 'No asistió: es la nota de su prueba escrita') : `Promedio de ${usados} criterios`);
     const sin = app.querySelector(`[data-sinprueba="${s.id}"]`);
     if (sin) { sin.hidden = s.prueba != null && !s.sinPrueba; sin.setAttribute('aria-pressed', s.sinPrueba); }
     poner(`[data-final="${s.id}"]`, s.final == null ? `Para la nota final falta ${lista(s.falta.map((k) => FALTA[k]))}.` : `Nota final: ${num(s.final)}`);
@@ -303,7 +303,7 @@ function conectarCalificar() {
   };
   app.querySelectorAll('[data-ausente]').forEach((b) => {
     b.onclick = () => {
-      asistencia(b.dataset.ausente, (s) => ({ ausente: !s.ausente, sinPrueba: false, individual: null, final: null, falta: ['individual'] }));
+      asistencia(b.dataset.ausente, (s) => ({ ausente: !s.ausente, sinPrueba: false, individual: null, final: null, falta: [s.ausente ? 'individual' : 'prueba'] }));
       dibujar();
       app.querySelector(`[data-ausente="${b.dataset.ausente}"]`).focus({ preventScroll: true });
     };
