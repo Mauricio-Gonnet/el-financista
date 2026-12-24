@@ -31,7 +31,7 @@ const inicio = conSesion(async () => {
   const { partidas, video } = await api('listar');
   const propio = video?.startsWith('subidas/');
   const sel = (n, t, ops, def) => `<label>${t}<select name="${n}">${ops.map(([v, x]) => `<option value="${v}" ${v === def ? 'selected' : ''}>${x}</option>`).join('')}</select></label>`;
-  app.innerHTML = `<header class="barra"><h1>Exploradores del Sistema Solar</h1>${manual()}<button id="salir">Salir</button></header><div class="cuerpo"><div class="columnas">
+  app.innerHTML = `<header class="barra"><h1>Exploradores del Sistema Solar</h1>${manual('', 'Manual para estudiantes')}<button id="salir">Salir</button></header><div class="cuerpo"><div class="columnas">
     <form class="panel" id="crear"><h2>Partida nueva</h2><div class="tres">${sel('dados', 'Dados', [[2, '2 dados'], [1, '1 dado']], 2)}${sel('vueltas', 'Vueltas al Sol', [5, 4, 3, 2, 1].map((n) => [n, n]), 5)}${sel('segundos', 'Segundos por pregunta', [30, 45, 60, 90].map((n) => [n, n]), 45)}</div>
       <p class="gris" id="estima"></p><button class="sol grande">Crear partida</button></form>
     <div class="panel"><h2>Video de introducción</h2>${video ? `<video src="${esc(video)}" controls preload="metadata" style="width:100%;border-radius:8px;background:#000"></video>` : '<p>Todavía no hay un video. Mientras tanto, el proyector muestra la portada con el código para entrar.</p>'}

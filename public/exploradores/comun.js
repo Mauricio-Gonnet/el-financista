@@ -1,7 +1,7 @@
 // Utilidades compartidas por el teléfono, el proyector y la planilla del docente.
 'use strict';
 
-const VERSION = '1.1';
+const VERSION = '1.2';
 const app = document.getElementById('app');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const quieto = matchMedia('(prefers-reduced-motion: reduce)');
@@ -116,5 +116,5 @@ function qr(texto) {
 
 const direccion = (codigo) => new URL(codigo ? `./?g=${codigo}` : './', location.href).href;
 const corta = () => (location.host + new URL('./', location.href).pathname).replace(/\/$/, '');
-const manual = (clase = '') => (D.manual ? `<a class="${clase}" href="${esc(D.manual)}" target="_blank" rel="noopener">Manual del juego</a>` : '');
+const manual = (clase = '', texto = 'Manual del juego') => (D.manual ? `<a class="${clase}" href="${esc(D.manual)}" target="_blank" rel="noopener">${texto}</a>` : '');
 const pantallaCompleta = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {});
