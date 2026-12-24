@@ -13,7 +13,7 @@ final class Error extends \RuntimeException
  */
 final class Juego
 {
-    public const VERSION = '1.7';
+    public const VERSION = '1.8';
     /** Pausa entre la tirada y la pregunta, para que se vean avanzar las naves. */
     public const ESPERA_VIAJE = 6000;
     public const TIEMPO_TIRAR = 20000;

@@ -3,11 +3,11 @@
 
 const donde = new URLSearchParams(location.search);
 let id = Number(donde.get('c')) || null;
-let vista = ['grupos', 'calificar', 'notas'].includes(donde.get('v')) ? donde.get('v') : null;
+let vista = ['grupos', 'calificar', 'prueba', 'notas'].includes(donde.get('v')) ? donde.get('v') : null;
 let C = null, K = null, R = null; // clase, criterios y rúbrica
 let elegido = null; // equipo que se está calificando
 let editado = false; // hay cambios sin guardar en la lista de grupos
-const FALTA = { individual: 'la exposición', canva: 'el Canva', grupo: 'el trabajo del grupo', juego: 'el juego' };
+const FALTA = { individual: 'la exposición', canva: 'el Canva', grupo: 'el trabajo del grupo', juego: 'el juego', prueba: 'la prueba' };
 
 const num = (n) => (n == null ? '–' : String(n).replace('.', ','));
 const cuantos = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
@@ -60,12 +60,12 @@ function recibir(clase) {
   const otra = clase.armado !== C.armado;
   C = clase;
   if (vista === 'calificar' && !otra) refrescar();
-  else if (vista !== 'grupos') dibujar();
+  else if (vista !== 'grupos' && vista !== 'prueba') dibujar();
 }
 
 addEventListener('beforeunload', (ev) => { if (cola.length || editado) ev.preventDefault(); });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden || !C || cola.length || enviando || vista === 'grupos' || document.activeElement?.matches('input, textarea')) return;
+  if (document.hidden || !C || cola.length || enviando || vista === 'grupos' || vista === 'prueba' || document.activeElement?.matches('input, textarea')) return;
   const mia = id;
   api('clase', null, { id }).then((r) => { if (id === mia && C && !cola.length) recibir(r.clase); }).catch(() => {});
 });
@@ -125,10 +125,10 @@ function dibujar() {
   history.replaceState(null, '', `clases.html?c=${id}&v=${vista}`);
   const hay = equipos().length;
   app.innerHTML = `<header class="barra"><h1>${esc(C.nombre)}</h1><span id="estado" role="status"></span><button id="volver">Clases</button></header>
-    <div class="cuerpo"><nav class="modo" aria-label="Secciones">${[['grupos', 'Grupos'], ['calificar', 'Calificar'], ['notas', 'Notas']].map(([v, t]) => `<button data-v="${v}" aria-pressed="${vista === v}" ${v !== 'grupos' && !hay ? 'disabled' : ''}>${t}</button>`).join('')}</nav>${{ grupos, calificar, notas }[vista]()}</div>`;
+    <div class="cuerpo"><nav class="modo" aria-label="Secciones">${[['grupos', 'Grupos'], ['calificar', 'Calificar'], ['prueba', 'Prueba'], ['notas', 'Notas']].map(([v, t]) => `<button data-v="${v}" aria-pressed="${vista === v}" ${v !== 'grupos' && !hay ? 'disabled' : ''}>${t}</button>`).join('')}</nav>${{ grupos, calificar, prueba, notas }[vista]()}</div>`;
   document.getElementById('volver').onclick = (ev) => irse() && hacer(ev.target, inicio);
   app.querySelectorAll('[data-v]').forEach((b) => { b.onclick = () => b.dataset.v !== vista && descartar() && ir(b.dataset.v); });
-  ({ grupos: conectarGrupos, calificar: conectarCalificar, notas: conectarNotas })[vista]();
+  ({ grupos: conectarGrupos, calificar: conectarCalificar, prueba: conectarPrueba, notas: conectarNotas })[vista]();
   estado();
 }
 
@@ -172,7 +172,7 @@ function conectarGrupos() {
     ev.preventDefault();
     const datos = Object.fromEntries(tarjetas.map((t) => [t.dataset.eq, { tema: t.querySelector('[name=tema]').value, estudiantes: campos(t).map((c) => ({ id: c.dataset.id, nombre: c.value })) }]));
     const quedan = new Set(Object.values(datos).flatMap((g) => g.estudiantes.filter((s) => s.nombre.trim()).map((s) => s.id)));
-    const pierden = equipos().flatMap((eq) => C.grupos[eq].estudiantes).filter((s) => !quedan.has(s.id) && Object.keys(s.notas).length).map((s) => s.nombre);
+    const pierden = equipos().flatMap((eq) => C.grupos[eq].estudiantes).filter((s) => !quedan.has(s.id) && (Object.keys(s.notas).length || s.prueba != null)).map((s) => s.nombre);
     const sin = equipos().filter((eq) => !datos[eq].estudiantes.some((s) => s.nombre.trim()) && (Object.keys(C.grupos[eq].notas).length || C.grupos[eq].juego)).map((eq) => `el grupo ${D.equipos[eq].nombre}`);
     if ((pierden.length || sin.length) && !confirm(`Se van a borrar las notas de ${lista([...pierden, ...sin])}. ¿Seguir?`)) return;
     hacer(f.querySelector('.sol'), conSesion(async () => {
@@ -283,11 +283,11 @@ function conectarCalificar() {
 
 // ---------------------------------------------------------------- notas
 function notas() {
-  const cab = ['Equipo', 'Estudiante', 'Exposición', 'Canva', 'Grupo', 'Juego', 'Final'];
+  const cab = ['Equipo', 'Estudiante', 'Exposición', 'Canva', 'Grupo', 'Juego', 'Prueba', 'Final'];
   return `<div class="planilla notas" tabindex="0"><table><thead><tr>${cab.map((c, i) => `<th class="${i > 1 ? 'n' : ''}">${c}</th>`).join('')}</tr></thead><tbody>${equipos().map((eq) => {
     const g = C.grupos[eq];
-    return g.estudiantes.map((s, i) => `<tr>${i ? '' : `<td rowspan="${g.estudiantes.length}">${equipo(eq)}<small class="gris">${esc(g.tema)}</small></td>`}<td>${esc(s.nombre)}</td><td class="n">${num(s.individual)}</td><td class="n">${num(g.partes.canva)}</td><td class="n">${num(g.partes.grupo)}</td><td class="n">${num(g.partes.juego)}</td><td class="n e">${num(s.final)}</td></tr>`).join('');
-  }).join('')}</tbody></table></div><p class="gris">La nota final aparece cuando están todas las partes.</p>
+    return g.estudiantes.map((s, i) => `<tr>${i ? '' : `<td rowspan="${g.estudiantes.length}">${equipo(eq)}<small class="gris">${esc(g.tema)}</small></td>`}<td>${esc(s.nombre)}</td><td class="n">${num(s.individual)}</td><td class="n">${num(g.partes.canva)}</td><td class="n">${num(g.partes.grupo)}</td><td class="n">${num(g.partes.juego)}</td><td class="n">${num(s.prueba)}</td><td class="n e">${num(s.final)}</td></tr>`).join('');
+  }).join('')}</tbody></table></div><p class="gris">La nota final aparece cuando están todas las partes que tienen peso.${C.pesos.prueba ? '' : ' La prueba se muestra aparte: para que cuente, dale un peso acá abajo.'}</p>
     <div class="columnas"><div class="panel"><h2>Jugar con esta clase</h2><p>Los equipos entran con sus nombres ya cargados y la energía pasa sola a la nota.</p><button class="sol grande" id="jugar">Crear la partida</button></div>
     <div class="panel"><h2>Guardar las notas</h2><button id="pdf">Descargar en PDF</button><button id="csv">Descargar para Excel</button></div>
     <div class="panel"><h2>Rúbrica para corregir</h2><p>Los cinco niveles de cada criterio, en dos hojas.</p><button id="rubrica">Descargar la rúbrica en PDF</button></div>

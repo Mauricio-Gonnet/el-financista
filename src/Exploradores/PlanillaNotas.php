@@ -33,6 +33,9 @@ final class PlanillaNotas extends Hoja
         $this->titulo('Notas de ' . $v['nombre']);
         $pesos = [];
         foreach ($v['pesos'] as $k => $p) {
+            if ($p === 0) {
+                continue;
+            }
             $pesos[] = Clase::CRITERIOS[$k]['nombre'] . " $p %";
         }
         $this->nota("Exploradores del Sistema Solar · {$this->fecha} · Notas del 1 al 10. " . implode(', ', $pesos) . '.');
@@ -41,11 +44,11 @@ final class PlanillaNotas extends Hoja
                 $this->AddPage();
             }
             $this->sub($this->juego->nombre($eq) . ($g['tema'] !== '' ? ": {$g['tema']}" : ''));
-            $this->fila([[46, 'Estudiante', 'L', 'B'], [15, 'Dominio', 'R', 'B'], [15, 'Claridad', 'R', 'B'], [18, 'Particip.', 'R', 'B'], [19, 'Respuestas', 'R', 'B'], [19, 'Exposición', 'R', 'B'], [13, 'Canva', 'R', 'B'], [13, 'Grupo', 'R', 'B'], [12, 'Juego', 'R', 'B'], [10, 'Final', 'R', 'B']], 8.5);
+            $this->fila([[34, 'Estudiante', 'L', 'B'], [15, 'Dominio', 'R', 'B'], [15, 'Claridad', 'R', 'B'], [18, 'Particip.', 'R', 'B'], [19, 'Respuestas', 'R', 'B'], [19, 'Exposición', 'R', 'B'], [13, 'Canva', 'R', 'B'], [13, 'Grupo', 'R', 'B'], [12, 'Juego', 'R', 'B'], [12, 'Prueba', 'R', 'B'], [10, 'Final', 'R', 'B']], 8.5);
             foreach ($g['estudiantes'] as $s) {
                 $t = (array)$s['notas'];
-                $this->fila([[46, $s['nombre']], [15, self::n($t['dominio'] ?? null), 'R'], [15, self::n($t['claridad'] ?? null), 'R'], [18, self::n($t['participacion'] ?? null), 'R'], [19, self::n($t['respuestas'] ?? null), 'R'],
-                    [19, self::n($s['individual']), 'R'], [13, self::n($g['partes']['canva']), 'R'], [13, self::n($g['partes']['grupo']), 'R'], [12, self::n($g['partes']['juego']), 'R'], [10, self::n($s['final']), 'R', 'B']]);
+                $this->fila([[34, $s['nombre']], [15, self::n($t['dominio'] ?? null), 'R'], [15, self::n($t['claridad'] ?? null), 'R'], [18, self::n($t['participacion'] ?? null), 'R'], [19, self::n($t['respuestas'] ?? null), 'R'],
+                    [19, self::n($s['individual']), 'R'], [13, self::n($g['partes']['canva']), 'R'], [13, self::n($g['partes']['grupo']), 'R'], [12, self::n($g['partes']['juego']), 'R'], [12, self::n($s['prueba']), 'R'], [10, self::n($s['final']), 'R', 'B']]);
             }
             if ($g['obs'] !== '') {
                 $this->nota('Observaciones: ' . $g['obs']);
@@ -58,7 +61,7 @@ final class PlanillaNotas extends Hoja
     {
         $v = Clase::vista($clase);
         $f = fopen('php://temp', 'r+');
-        fputcsv($f, ['Equipo', 'Tema', 'Estudiante', 'Dominio del tema', 'Claridad al exponer', 'Participación equitativa', 'Respuesta a preguntas', 'Exposición oral', 'Canva', 'Trabajo del grupo', 'Juego', 'Nota final'], ';', '"', '');
+        fputcsv($f, ['Equipo', 'Tema', 'Estudiante', 'Dominio del tema', 'Claridad al exponer', 'Participación equitativa', 'Respuesta a preguntas', 'Exposición oral', 'Canva', 'Trabajo del grupo', 'Juego', 'Prueba individual', 'Nota final'], ';', '"', '');
         // Un texto que empieza como fórmula no se debe ejecutar al abrir la planilla.
         $txt = static fn (string $s): string => preg_match('/^[=+\-@]/', $s) ? "'$s" : $s;
         $num = static fn (int|float|null $n): string => $n === null ? '' : self::n($n);
@@ -66,7 +69,7 @@ final class PlanillaNotas extends Hoja
             foreach ($g['estudiantes'] as $s) {
                 $t = (array)$s['notas'];
                 fputcsv($f, [$juego->nombre($eq), $txt($g['tema']), $txt($s['nombre']), $num($t['dominio'] ?? null), $num($t['claridad'] ?? null), $num($t['participacion'] ?? null), $num($t['respuestas'] ?? null),
-                    $num($s['individual']), $num($g['partes']['canva']), $num($g['partes']['grupo']), $num($g['partes']['juego']), $num($s['final'])], ';', '"', '');
+                    $num($s['individual']), $num($g['partes']['canva']), $num($g['partes']['grupo']), $num($g['partes']['juego']), $num($s['prueba']), $num($s['final'])], ';', '"', '');
             }
         }
         rewind($f);

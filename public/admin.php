@@ -216,8 +216,8 @@ $openGroup = (string)($_POST['group'] ?? $_GET['g'] ?? '');
       </section>
       <section class="panel">
         <h3>Exploradores del Sistema Solar</h3>
-        <p><a href="?ir=clases" target="_blank"><b>Grupos y calificaciones</b></a> · <a href="?ir=docente" target="_blank">Crear y dirigir partidas</a> · <a href="?pdf=preguntas">Descargar las preguntas y respuestas (PDF)</a></p>
-        <p class="muted">En Grupos y calificaciones cargás los estudiantes, ponés las notas de las presentaciones y ves el promedio final. Solo se ve con tu usuario y contraseña.</p>
+        <p><a href="?ir=clases" target="_blank"><b>Grupos, calificaciones y prueba individual</b></a> · <a href="?ir=docente" target="_blank">Crear y dirigir partidas</a> · <a href="?pdf=preguntas">Descargar las preguntas y respuestas (PDF)</a></p>
+        <p class="muted">En Grupos y calificaciones cargás los estudiantes, ponés las notas de las presentaciones y ves el promedio final. En la pestaña Prueba imprimís una prueba distinta para cada estudiante y la corregís con la cámara. Solo se ve con tu usuario y contraseña.</p>
         <p class="muted">El PDF tiene todas las preguntas por categoría, con las opciones y la respuesta correcta. Solo se descarga con la sesión de administración iniciada.</p>
       </section>
       <section class="panel">

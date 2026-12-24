@@ -7,7 +7,7 @@ use PDO;
 
 /**
  * Partidas y clases de Exploradores. Usa la misma base que El Financista, pero con sus propias
- * tablas (exp_partidas y exp_clases): nunca lee ni escribe las tablas fin_*.
+ * tablas (exp_partidas, exp_clases y exp_pruebas): nunca lee ni escribe las tablas fin_*.
  */
 final class Almacen
 {
@@ -46,6 +46,16 @@ final class Almacen
                 datos MEDIUMTEXT NOT NULL,
                 creada DATETIME NOT NULL,
                 cambiada DATETIME NOT NULL
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
+        $this->db->exec($this->sqlite
+            ? 'CREATE TABLE IF NOT EXISTS exp_pruebas (id INTEGER PRIMARY KEY AUTOINCREMENT, clase INTEGER NOT NULL, datos TEXT NOT NULL, creada TEXT NOT NULL, cambiada TEXT NOT NULL)'
+            : 'CREATE TABLE IF NOT EXISTS exp_pruebas (
+                id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                clase INT UNSIGNED NOT NULL,
+                datos MEDIUMTEXT NOT NULL,
+                creada DATETIME NOT NULL,
+                cambiada DATETIME NOT NULL,
+                KEY clase (clase)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
     }
 
@@ -188,7 +198,69 @@ final class Almacen
 
     public function borrarClase(int $id): void
     {
-        $this->db->prepare('DELETE FROM exp_clases WHERE id = ?')->execute([$id]);
+        $this->enTransaccion(function () use ($id): void {
+            $this->db->prepare('DELETE FROM exp_pruebas WHERE clase = ?')->execute([$id]);
+            $this->db->prepare('DELETE FROM exp_clases WHERE id = ?')->execute([$id]);
+        });
+    }
+
+    // -------------------------------------------------------- pruebas individuales
+
+    public function crearPrueba(array $p): int
+    {
+        $ya = date('Y-m-d H:i:s');
+        $this->db->prepare('INSERT INTO exp_pruebas (clase, datos, creada, cambiada) VALUES (?, ?, ?, ?)')->execute([$p['clase'], self::json($p), $ya, $ya]);
+        return (int)$this->db->lastInsertId();
+    }
+
+    public function leerPrueba(int $id): ?array
+    {
+        $st = $this->db->prepare('SELECT datos FROM exp_pruebas WHERE id = ?');
+        $st->execute([$id]);
+        $f = $st->fetch();
+        return $f ? json_decode($f['datos'], true) : null;
+    }
+
+    /** @return array<int,array> las pruebas de una clase, la más nueva primero */
+    public function pruebasDe(int $clase): array
+    {
+        $st = $this->db->prepare('SELECT id, datos FROM exp_pruebas WHERE clase = ? ORDER BY id DESC');
+        $st->execute([$clase]);
+        $out = [];
+        foreach ($st as $f) {
+            $out[(int)$f['id']] = json_decode($f['datos'], true);
+        }
+        return $out;
+    }
+
+    /** Cambia una prueba y su clase juntas, con las dos filas bloqueadas. $fn recibe la prueba y la clase. */
+    public function cambiarPrueba(int $id, callable $fn): array
+    {
+        $p = null;
+        $this->enTransaccion(function () use ($id, $fn, &$p): void {
+            $st = $this->db->prepare('SELECT datos FROM exp_pruebas WHERE id = ?' . ($this->sqlite ? '' : ' FOR UPDATE'));
+            $st->execute([$id]);
+            $f = $st->fetch();
+            if (!$f) {
+                throw new Error('Esa prueba ya no existe.');
+            }
+            $p = json_decode($f['datos'], true);
+            $this->guardarClase($p['clase'], function (array &$c) use ($fn, &$p): void {
+                $fn($p, $c);
+            }) ?? throw new Error('Esa clase ya no existe.');
+            $this->db->prepare('UPDATE exp_pruebas SET datos = ?, cambiada = ? WHERE id = ?')->execute([self::json($p), date('Y-m-d H:i:s'), $id]);
+        });
+        return $p;
+    }
+
+    public function borrarPrueba(int $id): void
+    {
+        $this->cambiarPrueba($id, function (array &$p, array &$c) use ($id): void {
+            foreach ($p['hojas'] as $h) {
+                Clase::recibirPrueba($c, $id, $h['estudiante'], null);
+            }
+        });
+        $this->db->prepare('DELETE FROM exp_pruebas WHERE id = ?')->execute([$id]);
     }
 
     public function listarClases(): array

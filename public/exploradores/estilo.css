@@ -263,3 +263,28 @@ dialog.niveles { width: min(94vw, 640px); }
 .piezas figure { margin: 0; text-align: center; font-size: 17px; font-weight: 700; }
 .piezas span { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; border-radius: 10px; border: 1px solid #C9D2E4; }
 .piezas img { width: 92%; height: 92%; object-fit: contain; }
+
+/* ------------------------------------------------ prueba individual */
+#pruebas { display: flex; flex-direction: column; gap: 18px; }
+input[type=number], input[type=date] { width: 100%; min-height: 54px; border: 2px solid var(--tinta); border-radius: 10px; background: #fff; padding: 0 14px; font: inherit; font-weight: 500; font-size: 24px; color: var(--tinta); }
+.planilla td.nombre { font-size: 21px; font-weight: 700; }
+dialog.hoja, dialog.escaner { width: min(96vw, 760px); max-height: 94vh; overflow-y: auto; }
+dialog .caja { display: flex; flex-direction: column; gap: 14px; }
+.titulo b.nota { font-size: 64px; }
+.caja canvas { display: block; width: 100%; height: auto; border: 2px solid var(--linea); border-radius: 8px; }
+.renglon { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--linea); }
+.renglon > span { flex: 1; min-width: 74px; }
+.renglon small { display: block; color: var(--gris); font-size: 17px; }
+.renglon > div { display: grid; grid-template-columns: repeat(4, 46px) 62px 72px; gap: 5px; }
+.renglon button { padding: 0; min-height: 46px; border-width: 2px; border-radius: 9px; font-size: 19px; }
+.renglon button[aria-pressed=true] { background: var(--tinta); color: #fff; }
+summary { cursor: pointer; font-weight: 700; padding: 10px 0; }
+.visor { position: relative; }
+.visor video { display: block; width: 100%; max-height: 72vh; min-height: 200px; object-fit: contain; background: var(--tinta); border-radius: 10px; }
+.visor .guia { position: absolute; left: 10px; right: 10px; bottom: 10px; background: #fff; border-radius: 10px; padding: 10px 14px; font-weight: 700; text-align: center; }
+.acciones { margin-top: 14px; }
+.acciones > * { flex: 1; }
+label.boton { position: relative; display: flex; align-items: center; justify-content: center; border: 3px solid var(--tinta); border-radius: 12px; background: #fff; color: var(--tinta); font-weight: 700; font-size: 20px; min-height: 48px; padding: 6px 16px; cursor: pointer; }
+label.boton:focus-within { outline: 4px solid #0B6FA8; outline-offset: 2px; }
+@media (max-width: 520px) { dialog.hoja, dialog.escaner { padding: 14px; } .renglon { flex-wrap: wrap; } .renglon > div { width: 100%; grid-template-columns: repeat(4, 1fr) 1.3fr 1.5fr; } }
+#pruebas .planilla td:nth-child(3) { white-space: nowrap; }

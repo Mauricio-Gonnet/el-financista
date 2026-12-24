@@ -6,9 +6,11 @@ use Exploradores\Almacen;
 use Exploradores\Clase;
 use Exploradores\Cuestionario;
 use Exploradores\Error;
+use Exploradores\HojaPrueba;
 use Exploradores\Informe;
 use Exploradores\Juego;
 use Exploradores\PlanillaNotas;
+use Exploradores\Prueba;
 use Exploradores\Rubrica;
 use Exploradores\Sesion;
 
@@ -93,7 +95,7 @@ try {
     $codigo = strtoupper((string)preg_replace('/[^A-Za-z]/', '', $texto('g')));
     $clave = $texto('t');
 
-    $lecturas = ['datos', 'estado', 'sesion', 'listar', 'informe', 'preguntas', 'clase', 'clase_pdf', 'clase_csv', 'rubrica_pdf'];
+    $lecturas = ['datos', 'estado', 'sesion', 'listar', 'informe', 'preguntas', 'clase', 'clase_pdf', 'clase_csv', 'rubrica_pdf', 'pruebas', 'prueba', 'prueba_pdf'];
     if (!$post && !in_array($a, $lecturas, true)) {
         salir(['error' => 'Pedido no válido.'], 405);
     }
@@ -277,6 +279,69 @@ try {
             header('Content-Type: text/csv; charset=utf-8');
             header("Content-Disposition: attachment; filename=\"$archivo.csv\"");
             echo PlanillaNotas::csv($juego, $c);
+            exit;
+
+        // ------------------------------------------------ pruebas individuales
+        case 'pruebas':
+        case 'prueba':
+        case 'prueba_pdf':
+        case 'prueba_crear':
+        case 'prueba_completar':
+        case 'prueba_corregir':
+        case 'prueba_borrar':
+            $almacen->preparar();
+            require "$raiz/src/Exploradores/HojaPrueba.php";
+            $id = (int)$texto('id');
+            if ($a === 'pruebas') {
+                $lista = [];
+                foreach ($almacen->pruebasDe($id) as $n => $p) {
+                    $lista[] = Prueba::vista($n, $p);
+                }
+                salir(['pruebas' => $lista, 'cuadro' => Prueba::CUADRO, 'puntaje' => Prueba::PUNTAJE, 'min' => Prueba::MIN, 'max' => Prueba::MAX, 'hoy' => date('Y-m-d')]);
+            }
+            $entra = [new HojaPrueba(), 'entra'];
+            if ($a === 'prueba_crear') {
+                $c = $almacen->leerClase($id) ?? throw new Error('Esa clase ya no existe.');
+                $p = Prueba::nueva($juego, $id, $c, is_array($in['cfg'] ?? null) ? $in['cfg'] : [], $entra);
+                salir(['prueba' => Prueba::vista($almacen->crearPrueba($p), $p)]);
+            }
+            if ($a === 'prueba_borrar') {
+                $almacen->borrarPrueba($id);
+                salir(['ok' => true]);
+            }
+            if ($a === 'prueba_completar') {
+                $nuevas = 0;
+                $p = $almacen->cambiarPrueba($id, function (array &$p, array $c) use ($juego, $entra, &$nuevas): void {
+                    $nuevas = Prueba::completar($juego, $p, $c, $entra);
+                });
+                salir(['prueba' => Prueba::vista($id, $p), 'nuevas' => $nuevas]);
+            }
+            if ($a === 'prueba_corregir') {
+                $marcas = is_string($in['marcas'] ?? null) ? $in['marcas'] : null;
+                $enClase = true;
+                $p = $almacen->cambiarPrueba($id, function (array &$p, array &$c) use ($id, $texto, $marcas, &$enClase): void {
+                    $hoja = (int)$texto('hoja');
+                    Prueba::corregir($p, $hoja, $marcas, date('Y-m-d'));
+                    $enClase = Clase::recibirPrueba($c, $id, $p['hojas'][$hoja]['estudiante'], Prueba::resultado($p, $hoja)['nota'] ?? null);
+                });
+                salir(['prueba' => Prueba::vista($id, $p), 'enClase' => $enClase]);
+            }
+            $p = $almacen->leerPrueba($id);
+            if ($p === null) {
+                salir(['error' => 'Esa prueba ya no existe.', 'falta' => true], 404);
+            }
+            $c = $almacen->leerClase($p['clase']);
+            if ($a === 'prueba') {
+                salir(['prueba' => Prueba::vista($id, $p), 'clase' => $c['nombre'] ?? '']);
+            }
+            $hojas = array_keys($p['hojas']);
+            if ($texto('hojas') !== '') {
+                $hojas = array_values(array_intersect($hojas, array_map('intval', explode(',', $texto('hojas')))));
+            }
+            if (!$hojas) {
+                salir(['error' => 'Esa hoja no es de esta prueba.'], 404);
+            }
+            (new HojaPrueba($p['titulo']))->crear($id, $p, $c['nombre'] ?? '', $hojas)->Output('D', 'prueba-' . $id . (count($hojas) === 1 ? "-hoja-{$hojas[0]}" : '') . '.pdf');
             exit;
 
         case 'informe':

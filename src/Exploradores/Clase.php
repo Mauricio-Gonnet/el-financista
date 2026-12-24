@@ -14,8 +14,9 @@ final class Clase
         'canva' => ['nombre' => 'Presentación en Canva', 'criterios' => ['contenido' => 'Contenido', 'diseno' => 'Diseño']],
         'grupo' => ['nombre' => 'Trabajo del grupo', 'criterios' => ['orden' => 'Orden y coordinación', 'tiempo' => 'Uso del tiempo']],
         'juego' => ['nombre' => 'Energía en el juego', 'criterios' => []],
+        'prueba' => ['nombre' => 'Prueba individual', 'criterios' => []],
     ];
-    public const PESOS = ['individual' => 50, 'canva' => 20, 'grupo' => 15, 'juego' => 15];
+    public const PESOS = ['individual' => 50, 'canva' => 20, 'grupo' => 15, 'juego' => 15, 'prueba' => 0];
     public const MAX_ESTUDIANTES = 8;
 
     public static function nueva(string $nombre): array
@@ -60,7 +61,7 @@ final class Clase
                     continue;
                 }
                 $id = is_string($s['id'] ?? null) && isset($antes['estudiantes'][$s['id']]) && !isset($est[$s['id']]) ? $s['id'] : 'e' . bin2hex(random_bytes(5));
-                $est[$id] = ['nombre' => $nombre, 'notas' => $antes['estudiantes'][$id]['notas'] ?? []];
+                $est[$id] = ['nombre' => $nombre, 'notas' => $antes['estudiantes'][$id]['notas'] ?? [], 'pruebas' => $antes['estudiantes'][$id]['pruebas'] ?? []];
             }
             if (count($est) > self::MAX_ESTUDIANTES) {
                 throw new Error('Pueden ser hasta ' . self::MAX_ESTUDIANTES . ' estudiantes por grupo.');
@@ -84,7 +85,7 @@ final class Clase
     {
         $p = [];
         foreach (array_keys(self::PESOS) as $k) {
-            $v = $pesos[$k] ?? null;
+            $v = $pesos[$k] ?? ($k === 'prueba' ? 0 : null);
             if (!is_int($v) || $v < 0 || $v > 100) {
                 throw new Error('Los pesos tienen que ser números enteros entre 0 y 100.');
             }
@@ -165,6 +166,22 @@ final class Clase
         }
     }
 
+    /** Copia la nota de una prueba individual; con null la saca. Devuelve false si el estudiante ya no está en la clase. */
+    public static function recibirPrueba(array &$c, int $prueba, string $estudiante, ?float $nota): bool
+    {
+        foreach ($c['grupos'] as &$g) {
+            if (isset($g['estudiantes'][$estudiante])) {
+                if ($nota === null) {
+                    unset($g['estudiantes'][$estudiante]['pruebas'][$prueba]);
+                } else {
+                    $g['estudiantes'][$estudiante]['pruebas'][$prueba] = $nota;
+                }
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** El equipo con más energía recibe 10 y los demás, en proporción; el mínimo es 1. */
     public static function notaEnergia(?array $juego): ?float
     {
@@ -190,6 +207,7 @@ final class Clase
     public static function vista(array $c): array
     {
         $grupos = [];
+        $c['pesos'] += self::PESOS; // clases creadas antes de que existiera la prueba individual
         foreach ($c['grupos'] as $eq => $g) {
             $comun = [
                 'canva' => self::promedio('canva', $g['notas']),
@@ -198,7 +216,8 @@ final class Clase
             ];
             $est = [];
             foreach ($g['estudiantes'] as $id => $s) {
-                $partes = ['individual' => self::promedio('individual', $s['notas'])] + $comun;
+                $pruebas = $s['pruebas'] ?? [];
+                $partes = ['individual' => self::promedio('individual', $s['notas']), 'prueba' => $pruebas ? array_sum($pruebas) / count($pruebas) : null] + $comun;
                 $final = 0.0;
                 $falta = [];
                 foreach ($c['pesos'] as $k => $peso) {
@@ -207,7 +226,7 @@ final class Clase
                     }
                     $final += $peso * ($partes[$k] ?? 0) / 100;
                 }
-                $est[] = ['id' => $id, 'nombre' => $s['nombre'], 'notas' => (object)$s['notas'], 'individual' => self::redondear($partes['individual']),
+                $est[] = ['id' => $id, 'nombre' => $s['nombre'], 'notas' => (object)$s['notas'], 'individual' => self::redondear($partes['individual']), 'prueba' => self::redondear($partes['prueba']),
                     'final' => $falta ? null : self::redondear($final), 'falta' => $falta];
             }
             $grupos[$eq] = ['tema' => $g['tema'], 'estudiantes' => $est, 'notas' => (object)$g['notas'], 'obs' => $g['obs'], 'juego' => $g['juego'],
