@@ -32,7 +32,7 @@ Juego de aula aparte, en `/exploradores`. Se instala con el mismo botón **Actua
 - Teléfonos de los equipos: `/exploradores`
 - Docente: `/exploradores/docente.html` (el mismo usuario y contraseña de administración)
 - Proyector: `/exploradores/proyector.html`
-- Grupos y calificaciones: `/exploradores/clases.html`, o el enlace en `admin.php`. Los nombres y las notas están solo en la base de datos y solo se ven con la sesión de administración.
+- Grupos y calificaciones: `/exploradores/clases.html`. Los nombres y las notas están solo en la base de datos y solo se ven con la sesión de administración.
 
 Para usar una dirección propia (`exploradores.tudominio.com`), creá en cPanel el subdominio con la raíz del documento en `financista/public/exploradores`, dentro de la carpeta donde está instalado. Usa los mismos archivos, la misma base y se actualiza junto con El Financista; las direcciones de arriba siguen funcionando.
 

@@ -1,7 +1,7 @@
 // Utilidades compartidas por el teléfono, el proyector y la planilla del docente.
 'use strict';
 
-const VERSION = '1.9';
+const VERSION = '1.10';
 const app = document.getElementById('app');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const quieto = matchMedia('(prefers-reduced-motion: reduce)');
@@ -117,7 +117,7 @@ function qr(texto) {
 
 /** Pide el usuario del docente y sigue con lo que se estaba haciendo. */
 function pedirClave(alEntrar) {
-  app.innerHTML = `<header class="barra"><h1>Exploradores del Sistema Solar</h1></header><form class="panel angosto"><h2>Entrar como docente</h2><p class="gris">Es el mismo usuario y contraseña de la administración de El Financista.</p>
+  app.innerHTML = `<header class="barra"><h1>Exploradores del Sistema Solar</h1></header><form class="panel angosto"><h2>Entrar como docente</h2><p class="gris">Con tu usuario y contraseña de siempre.</p>
     <label>Usuario<input type="text" name="usuario" autocomplete="username" autocapitalize="none" required></label><label>Contraseña<input type="password" name="clave" autocomplete="current-password" required></label><button class="sol grande">Entrar</button></form>`;
   const f = app.querySelector('form');
   f.onsubmit = (ev) => {
@@ -129,8 +129,6 @@ function pedirClave(alEntrar) {
 const direccion = (codigo) => new URL(codigo ? `./?g=${codigo}` : './', location.href).href;
 const corta = () => (location.host + new URL('./', location.href).pathname).replace(/\/$/, '');
 const manual = (clase = '', texto = 'Manual del juego') => (D.manual ? `<a class="${clase}" href="${esc(D.manual)}" target="_blank" rel="noopener">${texto}</a>` : '');
-/** El juego puede abrirse en financista.…/exploradores o en su propio subdominio exploradores.…, que apunta a esta misma carpeta. */
-const financista = () => (location.hostname.startsWith('exploradores.') ? `https://${location.hostname.replace('exploradores.', 'financista.')}/admin.php` : '../admin.php');
 /** Secciones de la administración de Exploradores. */
-const menu = (aca) => `<nav class="menu" aria-label="Administración">${[['admin/', 'Inicio'], ['docente.html', 'Partidas'], ['clases.html', 'Grupos y notas'], [financista(), 'El Financista']].map(([d, t]) => `<a href="${d}" ${d === aca ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
+const menu = (aca) => `<nav class="menu" aria-label="Administración">${[['admin/', 'Inicio'], ['docente.html', 'Partidas'], ['clases.html', 'Grupos y notas']].map(([d, t]) => `<a href="${d}" ${d === aca ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
 const pantallaCompleta = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {});

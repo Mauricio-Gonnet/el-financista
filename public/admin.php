@@ -10,7 +10,6 @@ require __DIR__ . '/../src/Updater.php';
 require __DIR__ . '/../src/Engine.php';
 require __DIR__ . '/../src/Store.php';
 require __DIR__ . '/../src/Images.php';
-require __DIR__ . '/../src/Exploradores/Sesion.php';
 
 use Financista\Images;
 
@@ -28,8 +27,6 @@ function h(?string $s): string
 {
     return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
 }
-
-$explorers = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/') . '/exploradores/';
 
 $msg = (string)($_SESSION['msg'] ?? '');
 unset($_SESSION['msg']);
@@ -55,7 +52,6 @@ if ($configured && ($_POST['do'] ?? '') === 'login' && $csrfOk) {
 if (($_POST['do'] ?? '') === 'logout' && $csrfOk) {
     $_SESSION = [];
     session_destroy();
-    \Exploradores\Sesion::cerrar($explorers);
     header('Location: admin.php');
     exit;
 }
@@ -63,14 +59,6 @@ if (($_POST['do'] ?? '') === 'logout' && $csrfOk) {
 $logged = !empty($_SESSION['admin']);
 $updater = new Updater($root, (string)($config['github_repo'] ?? 'Mauricio-Gonnet/el-financista'), (string)($config['github_token'] ?? ''));
 $latest = null;
-
-// Las páginas del docente de Exploradores se abren con esta misma sesión, sin volver a pedir la contraseña.
-$go = ['admin' => 'admin/', 'clases' => 'clases.html', 'docente' => 'docente.html'][(string)($_GET['ir'] ?? '')] ?? null;
-if ($logged && $go !== null) {
-    \Exploradores\Sesion::abrir($config, $explorers);
-    header("Location: exploradores/$go");
-    exit;
-}
 
 if ($logged && $csrfOk && ($_POST['do'] ?? '') === 'update') {
     try {
@@ -170,7 +158,6 @@ $openGroup = (string)($_POST['group'] ?? $_GET['g'] ?? '');
 <body class="phone admin">
   <header class="topbar"><div class="brand">Administración</div><?php if ($logged): ?><form method="post" class="adm-logout"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="do" value="logout"><button class="ghost">Salir</button></form><?php endif; ?></header>
   <main>
-    <nav class="adm-juegos" aria-label="Juegos"><b aria-current="page">El Financista</b><a href="<?= $logged ? '?ir=admin' : 'exploradores/admin/' ?>">🪐 Exploradores del Sistema Solar</a></nav>
     <?php if ($msg): ?><div class="adm-msg ok"><?= h($msg) ?></div><?php endif; ?>
     <?php if ($err): ?><div class="adm-msg neg"><?= h($err) ?></div><?php endif; ?>
 
