@@ -122,6 +122,9 @@ textarea { width: 100%; margin-top: 4px; border: 2px solid var(--tinta); border-
 .grupos button[aria-pressed=true] { background: var(--tinta); color: #fff; }
 .titulo { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
 .titulo b { font-size: 34px; font-weight: 800; line-height: 1; }
+.individual { display: flex; justify-content: space-between; align-items: center; gap: 14px; background: var(--claro); border-radius: 10px; padding: 10px 14px; font-weight: 700; }
+.individual small { display: block; font-size: 18px; font-weight: 500; color: var(--gris); }
+.individual b { font-size: 40px; font-weight: 800; line-height: 1; }
 .cabeza { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .cabeza span { font-weight: 700; color: var(--gris); }
 .cabeza button.enlace { font-size: 18px; flex: none; }

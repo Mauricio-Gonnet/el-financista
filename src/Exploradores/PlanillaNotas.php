@@ -44,7 +44,7 @@ final class PlanillaNotas extends Hoja
                 $this->AddPage();
             }
             $this->sub($this->juego->nombre($eq) . ($g['tema'] !== '' ? ": {$g['tema']}" : ''));
-            $this->fila([[34, 'Estudiante', 'L', 'B'], [15, 'Dominio', 'R', 'B'], [15, 'Claridad', 'R', 'B'], [18, 'Particip.', 'R', 'B'], [19, 'Respuestas', 'R', 'B'], [19, 'Exposición', 'R', 'B'], [13, 'Canva', 'R', 'B'], [13, 'Grupo', 'R', 'B'], [12, 'Juego', 'R', 'B'], [12, 'Prueba', 'R', 'B'], [10, 'Final', 'R', 'B']], 8.5);
+            $this->fila([[34, 'Estudiante', 'L', 'B'], [15, 'Dominio', 'R', 'B'], [15, 'Claridad', 'R', 'B'], [18, 'Particip.', 'R', 'B'], [19, 'Respuestas', 'R', 'B'], [19, 'Individual', 'R', 'B'], [13, 'Canva', 'R', 'B'], [13, 'Grupo', 'R', 'B'], [12, 'Juego', 'R', 'B'], [12, 'Prueba', 'R', 'B'], [10, 'Final', 'R', 'B']], 8.5);
             foreach ($g['estudiantes'] as $s) {
                 $t = (array)$s['notas'];
                 $this->fila([[34, $s['nombre']], [15, self::n($t['dominio'] ?? null), 'R'], [15, self::n($t['claridad'] ?? null), 'R'], [18, self::n($t['participacion'] ?? null), 'R'], [19, self::n($t['respuestas'] ?? null), 'R'],
@@ -61,7 +61,7 @@ final class PlanillaNotas extends Hoja
     {
         $v = Clase::vista($clase);
         $f = fopen('php://temp', 'r+');
-        fputcsv($f, ['Equipo', 'Tema', 'Estudiante', 'Dominio del tema', 'Claridad al exponer', 'Participación equitativa', 'Respuesta a preguntas', 'Exposición oral', 'Canva', 'Trabajo del grupo', 'Juego', 'Prueba individual', 'Nota final'], ';', '"', '');
+        fputcsv($f, ['Equipo', 'Tema', 'Estudiante', 'Dominio del tema', 'Claridad al exponer', 'Participación equitativa', 'Respuesta a preguntas', 'Nota individual', 'Canva', 'Trabajo del grupo', 'Juego', 'Prueba individual', 'Nota final'], ';', '"', '');
         // Un texto que empieza como fórmula no se debe ejecutar al abrir la planilla.
         $txt = static fn (string $s): string => preg_match('/^[=+\-@]/', $s) ? "'$s" : $s;
         $num = static fn (int|float|null $n): string => $n === null ? '' : self::n($n);

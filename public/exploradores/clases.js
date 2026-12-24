@@ -7,7 +7,7 @@ let vista = ['grupos', 'calificar', 'prueba', 'notas'].includes(donde.get('v')) 
 let C = null, K = null, R = null; // clase, criterios y rúbrica
 let elegido = null; // equipo que se está calificando
 let editado = false; // hay cambios sin guardar en la lista de grupos
-const FALTA = { individual: 'la exposición', canva: 'el Canva', grupo: 'el trabajo del grupo', juego: 'el juego', prueba: 'la prueba' };
+const FALTA = { individual: 'la nota individual', canva: 'el Canva', grupo: 'el trabajo del grupo', juego: 'el juego', prueba: 'la prueba' };
 
 const num = (n) => (n == null ? '–' : String(n).replace('.', ','));
 const cuantos = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
@@ -205,7 +205,8 @@ function calificar() {
   const g = C.grupos[elegido];
   return `<div class="grupos" role="group" aria-label="Grupos">${equipos().map((eq) => `<button data-grupo="${eq}" aria-pressed="${eq === elegido}">${nave(eq)}<span>${nombreCorto(eq)}<small data-avance="${eq}"></small></span></button>`).join('')}</div>
     <h2>${nombreCorto(elegido)}${g.tema ? `: ${esc(g.tema)}` : ''}</h2><p class="gris">Tocá una nota para ponerla. Tocala otra vez para borrarla.</p>
-    <div class="columnas anchas">${g.estudiantes.map((s) => `<section class="panel"><div class="titulo"><h2>${esc(s.nombre)}</h2><b data-parte="${s.id}"></b></div>${criterios('individual', s.id, s.nombre)}<p class="gris" data-final="${s.id}"></p></section>`).join('')}</div>
+    <h2>Nota individual de cada estudiante</h2><p>Es el promedio de sus ${cuenta('individual')} criterios${C.pesos.individual ? ` y vale el ${C.pesos.individual} % de la nota final` : ''}.</p>
+    <div class="columnas anchas">${g.estudiantes.map((s) => `<section class="panel"><h2>${esc(s.nombre)}</h2><div class="individual"><span>Nota individual<small data-faltan="${s.id}"></small></span><b data-parte="${s.id}"></b></div>${criterios('individual', s.id, s.nombre)}<p class="gris" data-final="${s.id}"></p></section>`).join('')}</div>
     <h2>Notas de todo el grupo</h2>
     <div class="columnas anchas">${['canva', 'grupo'].map((b) => `<section class="panel"><div class="titulo"><h2>${K[b].nombre}</h2><b data-parte="${b}"></b></div>${criterios(b)}</section>`).join('')}
       <section class="panel"><div class="titulo"><h2>${K.juego.nombre}</h2><b data-parte="juego"></b></div><p id="energia"></p><label>Corregir la nota a mano<input type="text" inputmode="decimal" id="corregir" autocomplete="off" placeholder="Del 1 al 10"></label><p class="gris">Dejala vacía para usar la que sale de la energía.</p></section>
@@ -253,7 +254,9 @@ function refrescar() {
     p.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', n === Number(b.dataset.n)));
   });
   for (const s of g.estudiantes) {
-    poner(`[data-parte="${s.id}"]`, num(s.individual));
+    const faltan = cuenta('individual') - Object.keys(s.notas).length;
+    poner(`[data-parte="${s.id}"]`, faltan ? '–' : num(s.individual));
+    poner(`[data-faltan="${s.id}"]`, faltan ? `${faltan === 1 ? 'Falta' : 'Faltan'} ${cuantos(faltan, 'criterio', 'criterios')} para calcularla` : `Promedio de los ${cuenta('individual')} criterios`);
     poner(`[data-final="${s.id}"]`, s.final == null ? `Para la nota final falta ${lista(s.falta.map((k) => FALTA[k]))}.` : `Nota final: ${num(s.final)}`);
   }
   for (const k of ['canva', 'grupo', 'juego']) poner(`[data-parte="${k}"]`, num(g.partes[k]));
@@ -282,7 +285,7 @@ function conectarCalificar() {
 
 // ---------------------------------------------------------------- notas
 function notas() {
-  const cab = ['Equipo', 'Estudiante', 'Exposición', 'Canva', 'Grupo', 'Juego', 'Prueba', 'Final'];
+  const cab = ['Equipo', 'Estudiante', 'Individual', 'Canva', 'Grupo', 'Juego', 'Prueba', 'Final'];
   return `<div class="planilla notas" tabindex="0"><table><thead><tr>${cab.map((c, i) => `<th class="${i > 1 ? 'n' : ''}">${c}</th>`).join('')}</tr></thead><tbody>${equipos().map((eq) => {
     const g = C.grupos[eq];
     return g.estudiantes.map((s, i) => `<tr>${i ? '' : `<td rowspan="${g.estudiantes.length}">${equipo(eq)}<small class="gris">${esc(g.tema)}</small></td>`}<td>${esc(s.nombre)}</td><td class="n">${num(s.individual)}</td><td class="n">${num(g.partes.canva)}</td><td class="n">${num(g.partes.grupo)}</td><td class="n">${num(g.partes.juego)}</td><td class="n">${num(s.prueba)}</td><td class="n e">${num(s.final)}</td></tr>`).join('');
