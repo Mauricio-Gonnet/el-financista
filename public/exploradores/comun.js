@@ -1,7 +1,7 @@
 // Utilidades compartidas por el teléfono, el proyector y la planilla del docente.
 'use strict';
 
-const VERSION = '1.6';
+const VERSION = '1.7';
 const app = document.getElementById('app');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const quieto = matchMedia('(prefers-reduced-motion: reduce)');

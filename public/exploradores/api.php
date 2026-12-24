@@ -49,7 +49,8 @@ function piezas(Juego $juego): array
 function imagenes(Juego $juego): array
 {
     $out = [];
-    foreach (array_merge(...array_values(piezas($juego))) as $n) {
+    $planetas = array_map(static fn ($n) => "planeta-$n", range(1, 8));
+    foreach (array_merge($planetas, ...array_values(piezas($juego))) as $n) {
         foreach (['subidas', 'img'] as $dir) {
             if (is_file(__DIR__ . "/$dir/$n.png")) {
                 $out[$n] = "$dir/$n.png?t=" . filemtime(__DIR__ . "/$dir/$n.png");

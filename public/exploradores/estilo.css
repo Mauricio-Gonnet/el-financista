@@ -215,7 +215,7 @@ dialog.niveles { width: min(94vw, 640px); }
 .cas .f span { color: #fff; padding: 0 7px; border-radius: 4px; font-size: 16px; line-height: 20px; }
 .cas .nom { flex: 1; display: flex; align-items: flex-start; padding: 6px 6px 0 8px; font-size: 21px; font-weight: 700; line-height: .98; }
 .cas .nom small { display: block; font-size: 18px; font-weight: 500; }
-.cas .obras { position: absolute; left: 7px; bottom: 3px; display: flex; gap: 2px; }
+.cas .obras { position: absolute; left: 6px; bottom: 2px; display: flex; gap: 1px; }
 .cas .obras svg { width: 27px; height: 27px; }
 .centro { grid-row: 2 / 9; grid-column: 2 / 9; background: var(--tinta); color: #fff; border-radius: 12px; display: flex; overflow: hidden; }
 .centro .lado { flex: 1; display: flex; flex-direction: column; padding: 20px 26px 12px 10px; min-width: 0; }
@@ -227,7 +227,7 @@ dialog.niveles { width: min(94vw, 640px); }
 .centro .leyenda { display: flex; gap: 20px; font-size: 20px; padding-top: 10px; align-items: center; }
 .centro .leyenda svg { width: 24px; height: 24px; vertical-align: -5px; }
 .ren .va { margin-left: auto; font-size: 22px; font-weight: 500; text-align: right; line-height: 1; }
-.astro { flex: none; align-self: center; }
+.astro { overflow: visible; flex: none; align-self: center; }
 .astro text { font-family: inherit; }
 .ficha-nave { position: absolute; left: 0; top: 0; transition: transform .26s ease-in-out; z-index: 3; }
 .ficha-nave .nave { box-shadow: 0 0 0 2px var(--tinta); width: 34px; height: 34px; font-size: 17px; }
@@ -246,10 +246,11 @@ dialog.niveles { width: min(94vw, 640px); }
 
 /* Naves y construcciones ilustradas */
 .nave.foto { position: relative; }
-.nave.foto img { width: 92%; height: 92%; object-fit: contain; }
+.nave.foto img { width: 96%; height: 96%; object-fit: contain; }
 .nave.foto i { display: none; }
+.ficha-nave.derecha img { transform: scaleX(-1); }
 .obra { width: 40px; height: 40px; object-fit: contain; }
-.cas .obra { width: 34px; height: 34px; }
+.cas .obra { width: 39px; height: 39px; margin: 0 -1px -2px 0; }
 .ficha-nave .nave.foto { width: 44px; height: 44px; }
 .ficha-nave .nave.foto i { display: block; position: absolute; left: -9px; bottom: -4px; padding: 1px 4px; border-radius: 5px; background: var(--tinta); font-size: 14px; font-style: normal; }
 .barra .nave.foto { width: 54px; height: 54px; }

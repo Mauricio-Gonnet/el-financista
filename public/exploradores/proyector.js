@@ -28,7 +28,8 @@ function sistema() {
   const r = [95, 140, 190, 245, 330, 425, 510, 590], t = [8, 13, 14, 11, 34, 28, 20, 20], a = [-38, 24, -14, 40, -20, 17, -33, 4];
   return `<svg class="astro" role="img" aria-label="El Sol y los ocho planetas en orden" width="690" height="600" viewBox="0 0 690 600"><circle cx="-10" cy="300" r="66" fill="#FFC247"/>${D.planetas.map((p, i) => {
     const x = -10 + r[i] * Math.cos(a[i] * Math.PI / 180), y = 300 + r[i] * Math.sin(a[i] * Math.PI / 180);
-    return `<circle cx="-10" cy="300" r="${r[i]}" fill="none" stroke="#54609A" stroke-width="1.5"/>${p.nombre === 'Saturno' ? `<ellipse cx="${x}" cy="${y}" rx="50" ry="13" fill="none" stroke="${p.color}" stroke-width="5" transform="rotate(-18 ${x} ${y})"/>` : ''}<circle cx="${x}" cy="${y}" r="${t[i]}" fill="${p.color}"/><text x="${x}" y="${i ? y + t[i] + 22 : y - 18}" text-anchor="middle" fill="#fff" font-size="19" font-weight="700" stroke="#131A3A" stroke-width="6" paint-order="stroke">${p.nombre}</text>`;
+    const foto = D.imagenes[`planeta-${i + 1}`], lado = [24, 34, 38, 29, 92, 116, 58, 56][i];
+    return `<circle cx="-10" cy="300" r="${r[i]}" fill="none" stroke="#54609A" stroke-width="1.5"/>${p.nombre === 'Saturno' && !foto ? `<ellipse cx="${x}" cy="${y}" rx="50" ry="13" fill="none" stroke="${p.color}" stroke-width="5" transform="rotate(-18 ${x} ${y})"/>` : ''}${foto ? `<image href="${esc(foto)}" x="${x - lado / 2}" y="${y - lado / 2}" width="${lado}" height="${lado}"/>` : `<circle cx="${x}" cy="${y}" r="${t[i]}" fill="${p.color}"/>`}<text x="${x}" y="${i ? (foto ? y + (p.nombre === 'Saturno' ? 30 : lado / 2) : y + t[i]) + 22 : y - 18}" text-anchor="middle" fill="#fff" font-size="19" font-weight="700" stroke="#131A3A" stroke-width="6" paint-order="stroke">${p.nombre}</text>`;
   }).join('')}</svg>`;
 }
 
@@ -87,7 +88,9 @@ function ubicar() {
     ids.forEach((id, n) => {
       const lado = D.imagenes[`nave-${id}`] ? 48 : 38;
       const x = 16 + k * (w + 7) + w - lado - n * salto, y = 16 + f * (h + 7) + h - lado + 1;
-      capa.querySelector(`[data-n="${id}"]`).style.transform = `translate(${x}px, ${y}px)`;
+      const ficha = capa.querySelector(`[data-n="${id}"]`);
+      ficha.style.transform = `translate(${x}px, ${y}px)`;
+      ficha.classList.toggle('derecha', i >= 16); // la nave mira hacia donde avanza
     });
   }
 }
