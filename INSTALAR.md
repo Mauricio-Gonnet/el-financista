@@ -24,7 +24,19 @@ Entrá a `https://financista.materialesdefisica.com/admin.php` con tu usuario y 
 
 Las fotos de los lotes van en `public/img/` con nombres `lote-NN-vacio.jpg`, `lote-NN-1casa.jpg`, `lote-NN-2casas.jpg`, `lote-NN-3casas.jpg`, `lote-NN-4casas.jpg` y `lote-NN-palacio.jpg` (NN con dos cifras). Si se suben al repositorio, el botón Actualizar las instala.
 
+## Exploradores del Sistema Solar
+
+Juego de aula aparte, en `/exploradores`. Se instala con el mismo botón **Actualizar ahora** y usa la misma base, con su propia tabla (`exp_partidas`).
+
+- Teléfonos de los equipos: `/exploradores`
+- Docente: `/exploradores/docente.html` (el mismo usuario y contraseña de administración)
+- Proyector: `/exploradores/proyector.html`
+
+El video de introducción se sube desde la página del docente y las actualizaciones no lo tocan. Las preguntas están en `data/exploradores/preguntas.json`.
+
 ## Para desarrolladores
+
+- Pruebas de Exploradores: `php tests/ExploradoresTest.php`.
 
 - Pruebas del motor: `php tests/EngineTest.php`.
 - Servidor local: `php -S 127.0.0.1:8099 -t public` con un `config.php` que use `'db_dsn' => 'sqlite:' . __DIR__ . '/dev.sqlite'`.

@@ -1,0 +1,308 @@
+{
+ "casilleros": [
+  {
+   "nombre": "El Sol",
+   "tipo": "especial",
+   "tema": "General"
+  },
+  {
+   "nombre": "Cuenca Caloris",
+   "tipo": "lugar",
+   "tema": "Mercurio",
+   "lugar": 0,
+   "precio": 20
+  },
+  {
+   "nombre": "Cráteres polares",
+   "tipo": "lugar",
+   "tema": "Mercurio",
+   "lugar": 1,
+   "precio": 20
+  },
+  {
+   "nombre": "Escarpe Discovery",
+   "tipo": "lugar",
+   "tema": "Mercurio",
+   "lugar": 2,
+   "precio": 20
+  },
+  {
+   "nombre": "Viento solar",
+   "tipo": "especial",
+   "tema": "General"
+  },
+  {
+   "nombre": "Montes Maxwell",
+   "tipo": "lugar",
+   "tema": "Venus",
+   "lugar": 0,
+   "precio": 25
+  },
+  {
+   "nombre": "Aphrodite Terra",
+   "tipo": "lugar",
+   "tema": "Venus",
+   "lugar": 1,
+   "precio": 25
+  },
+  {
+   "nombre": "Venera 13",
+   "tipo": "lugar",
+   "tema": "Venus",
+   "lugar": 2,
+   "precio": 25
+  },
+  {
+   "nombre": "Eclipse",
+   "tipo": "especial",
+   "tema": "General"
+  },
+  {
+   "nombre": "Los Molinos",
+   "tipo": "lugar",
+   "tema": "Tierra",
+   "lugar": 0,
+   "precio": 30
+  },
+  {
+   "nombre": "Estación Espacial",
+   "tipo": "lugar",
+   "tema": "Tierra",
+   "lugar": 1,
+   "precio": 30
+  },
+  {
+   "nombre": "Mar de la Tranquilidad",
+   "tipo": "lugar",
+   "tema": "Tierra",
+   "lugar": 2,
+   "precio": 30
+  },
+  {
+   "nombre": "Lluvia de meteoros",
+   "tipo": "especial",
+   "tema": "General"
+  },
+  {
+   "nombre": "Monte Olimpo",
+   "tipo": "lugar",
+   "tema": "Marte",
+   "lugar": 0,
+   "precio": 35
+  },
+  {
+   "nombre": "Valles Marineris",
+   "tipo": "lugar",
+   "tema": "Marte",
+   "lugar": 1,
+   "precio": 35
+  },
+  {
+   "nombre": "Cráter Jezero",
+   "tipo": "lugar",
+   "tema": "Marte",
+   "lugar": 2,
+   "precio": 35
+  },
+  {
+   "nombre": "Cinturón de asteroides",
+   "tipo": "especial",
+   "tema": "General"
+  },
+  {
+   "nombre": "Ío",
+   "tipo": "lugar",
+   "tema": "Júpiter",
+   "lugar": 0,
+   "precio": 45
+  },
+  {
+   "nombre": "Europa",
+   "tipo": "lugar",
+   "tema": "Júpiter",
+   "lugar": 1,
+   "precio": 45
+  },
+  {
+   "nombre": "Ganímedes",
+   "tipo": "lugar",
+   "tema": "Júpiter",
+   "lugar": 2,
+   "precio": 45
+  },
+  {
+   "nombre": "Cometa",
+   "tipo": "especial",
+   "tema": "General"
+  },
+  {
+   "nombre": "Los anillos",
+   "tipo": "lugar",
+   "tema": "Saturno",
+   "lugar": 0,
+   "precio": 55
+  },
+  {
+   "nombre": "Titán",
+   "tipo": "lugar",
+   "tema": "Saturno",
+   "lugar": 1,
+   "precio": 55
+  },
+  {
+   "nombre": "Encélado",
+   "tipo": "lugar",
+   "tema": "Saturno",
+   "lugar": 2,
+   "precio": 55
+  },
+  {
+   "nombre": "Telescopio espacial",
+   "tipo": "especial",
+   "tema": "General"
+  },
+  {
+   "nombre": "Miranda",
+   "tipo": "lugar",
+   "tema": "Urano",
+   "lugar": 0,
+   "precio": 65
+  },
+  {
+   "nombre": "Titania",
+   "tipo": "lugar",
+   "tema": "Urano",
+   "lugar": 1,
+   "precio": 65
+  },
+  {
+   "nombre": "Oberón",
+   "tipo": "lugar",
+   "tema": "Urano",
+   "lugar": 2,
+   "precio": 65
+  },
+  {
+   "nombre": "Sonda Voyager",
+   "tipo": "especial",
+   "tema": "General"
+  },
+  {
+   "nombre": "Tritón",
+   "tipo": "lugar",
+   "tema": "Neptuno",
+   "lugar": 0,
+   "precio": 75
+  },
+  {
+   "nombre": "Proteo",
+   "tipo": "lugar",
+   "tema": "Neptuno",
+   "lugar": 1,
+   "precio": 75
+  },
+  {
+   "nombre": "Nereida",
+   "tipo": "lugar",
+   "tema": "Neptuno",
+   "lugar": 2,
+   "precio": 75
+  }
+ ],
+ "planetas": [
+  {
+   "nombre": "Mercurio",
+   "color": "#A3A8B3"
+  },
+  {
+   "nombre": "Venus",
+   "color": "#EBB64A"
+  },
+  {
+   "nombre": "Tierra",
+   "color": "#5FA8E0"
+  },
+  {
+   "nombre": "Marte",
+   "color": "#EE8361"
+  },
+  {
+   "nombre": "Júpiter",
+   "color": "#DDA873"
+  },
+  {
+   "nombre": "Saturno",
+   "color": "#E6CD84"
+  },
+  {
+   "nombre": "Urano",
+   "color": "#8AD0D7"
+  },
+  {
+   "nombre": "Neptuno",
+   "color": "#8CA4F0"
+  }
+ ],
+ "equipos": {
+  "Ca": {
+   "nombre": "Cassini",
+   "color": "#0F766E"
+  },
+  "An": {
+   "nombre": "Andrómeda",
+   "color": "#7E22CE"
+  },
+  "Or": {
+   "nombre": "Orión",
+   "color": "#B93A0A"
+  },
+  "Ke": {
+   "nombre": "Kepler",
+   "color": "#3F6212"
+  },
+  "Ve": {
+   "nombre": "Vega",
+   "color": "#BE185D"
+  },
+  "Ha": {
+   "nombre": "Halley",
+   "color": "#1D4ED8"
+  },
+  "Si": {
+   "nombre": "Sirio",
+   "color": "#334155"
+  },
+  "Ap": {
+   "nombre": "Apolo",
+   "color": "#7A4B12"
+  }
+ },
+ "etapas": [
+  "Explorado",
+  "Sonda",
+  "Robot",
+  "Base"
+ ],
+ "reglas": {
+  "inicio": 200,
+  "acierto": 10,
+  "vuelta": 40,
+  "especial": 15,
+  "alquiler": 0.4,
+  "porEtapa": [
+   1,
+   1.5,
+   2,
+   3
+  ],
+  "costoEtapa": [
+   0,
+   20,
+   30,
+   40
+  ],
+  "recargaSi": 15,
+  "recarga": 25,
+  "baseCompleta": 10
+ }
+}

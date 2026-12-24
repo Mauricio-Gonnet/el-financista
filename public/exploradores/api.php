@@ -1,0 +1,274 @@
+<?php
+declare(strict_types=1);
+
+// Servidor de Exploradores del Sistema Solar.
+use Exploradores\Almacen;
+use Exploradores\Error;
+use Exploradores\Informe;
+use Exploradores\Juego;
+
+$raiz = dirname(__DIR__, 2);
+require "$raiz/src/Exploradores/Juego.php";
+require "$raiz/src/Exploradores/Almacen.php";
+
+header('Cache-Control: no-store');
+header('X-Content-Type-Options: nosniff');
+
+function salir(array $d, int $codigo = 200): never
+{
+    http_response_code($codigo);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode($d, JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+$config = is_file("$raiz/config.php") ? require "$raiz/config.php" : null;
+if (!is_array($config)) {
+    salir(['error' => 'Falta config.php.'], 500);
+}
+date_default_timezone_set($config['timezone'] ?? 'America/Montevideo');
+
+const SUBIDAS = __DIR__ . '/subidas';
+const TIPOS_VIDEO = ['video/mp4' => 'mp4', 'video/webm' => 'webm', 'video/quicktime' => 'mp4', 'video/x-m4v' => 'mp4'];
+const MAX_VIDEO = 500 * 1024 * 1024;
+
+function ahora(): int
+{
+    return (int)(microtime(true) * 1000);
+}
+
+function video(): ?string
+{
+    foreach (['mp4', 'webm'] as $x) {
+        if (is_file(SUBIDAS . "/intro.$x")) {
+            return "subidas/intro.$x?t=" . filemtime(SUBIDAS . "/intro.$x");
+        }
+    }
+    return null;
+}
+
+/** La sesión del docente es una cookie firmada con la clave de administración: dura 12 horas y no se guarda nada. */
+function firma(array $config, string $vence): string
+{
+    return hash_hmac('sha256', "exploradores|{$config['admin_user']}|$vence", (string)$config['admin_pass_hash']);
+}
+
+function esDocente(array $config): bool
+{
+    if (empty($config['admin_user']) || empty($config['admin_pass_hash'])) {
+        return false;
+    }
+    [$vence, $f] = explode('.', (string)($_COOKIE['exploradores_docente'] ?? ''), 2) + ['', ''];
+    return ctype_digit($vence) && (int)$vence > time() && hash_equals(firma($config, $vence), $f);
+}
+
+function cookie(string $valor, int $vence): void
+{
+    setcookie('exploradores_docente', $valor, [
+        'expires' => $vence, 'path' => rtrim(dirname($_SERVER['SCRIPT_NAME']), '/') . '/',
+        'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off', 'httponly' => true, 'samesite' => 'Strict',
+    ]);
+}
+
+try {
+    $post = $_SERVER['REQUEST_METHOD'] === 'POST';
+    $a = (string)($_GET['a'] ?? '');
+    $in = $_GET;
+    if ($post && $a !== 'video_parte') {
+        $cuerpo = json_decode((string)file_get_contents('php://input'), true);
+        $in = array_merge($in, is_array($cuerpo) ? $cuerpo : []);
+    }
+    $texto = static fn (string $k): string => is_scalar($in[$k] ?? null) ? (string)$in[$k] : '';
+    $codigo = strtoupper((string)preg_replace('/[^A-Za-z]/', '', $texto('g')));
+    $clave = $texto('t');
+
+    $lecturas = ['datos', 'estado', 'sesion', 'listar', 'informe'];
+    if (!$post && !in_array($a, $lecturas, true)) {
+        salir(['error' => 'Pedido no válido.'], 405);
+    }
+    $juego = Juego::cargar($raiz);
+    $docente = esDocente($config);
+
+    if ($a === 'datos') {
+        salir(['version' => Juego::VERSION] + $juego->tablero);
+    }
+    if ($a === 'sesion') {
+        salir(['docente' => $docente, 'video' => video()]);
+    }
+    if ($a === 'entrar') {
+        if (empty($config['admin_pass_hash'])) {
+            salir(['error' => 'Falta configurar el usuario de administración en config.php.'], 400);
+        }
+        $bien = hash_equals((string)$config['admin_user'], $texto('usuario')) & (int)password_verify($texto('clave'), (string)$config['admin_pass_hash']);
+        if (!$bien) {
+            sleep(2);
+            salir(['error' => 'Usuario o contraseña incorrectos.'], 403);
+        }
+        $vence = time() + 12 * 3600;
+        cookie("$vence." . firma($config, (string)$vence), $vence);
+        salir(['ok' => true]);
+    }
+
+    $almacen = new Almacen($config, $juego);
+
+    switch ($a) {
+        // -------------------------------------------------- equipos y proyector
+        case 'estado':
+            $m = $almacen->marca($codigo);
+            if ($m === null) {
+                salir(['error' => 'No existe una partida con ese código.', 'falta' => true], 404);
+            }
+            if ($m['vence'] !== null && ahora() >= $m['vence']) {
+                $almacen->cambiar($codigo, fn (array &$e) => $juego->avanzar($e, ahora()));
+                $m = $almacen->marca($codigo);
+            }
+            if ($m !== null && $m['version'] === (int)($in['v'] ?? 0)) {
+                salir(['v' => $m['version'], 'ahora' => ahora(), 'igual' => true]);
+            }
+            $p = $almacen->leer($codigo);
+            if ($p === null) {
+                salir(['error' => 'No existe una partida con ese código.', 'falta' => true], 404);
+            }
+            $rol = $p['estado']['claves'][$clave] ?? 'proyector';
+            if ($texto('rol') === 'docente') {
+                if (!$docente) {
+                    salir(['error' => 'Entrá como docente.', 'sesion' => true], 403);
+                }
+                $rol = 'docente';
+            }
+            salir(['v' => $p['version'], 'ahora' => ahora(), 'app' => Juego::VERSION, 'yo' => $rol, 'docente' => $docente, 'video' => video(), 'partida' => $juego->vista($p['estado'], $rol)]);
+
+        case 'unir':
+            $nueva = bin2hex(random_bytes(16));
+            $almacen->cambiar($codigo, function (array &$e) use ($juego, $in, $texto, $nueva): void {
+                $juego->unir($e, $texto('equipo'), is_array($in['nombres'] ?? null) ? $in['nombres'] : [], $nueva);
+            });
+            salir(['ok' => true, 'clave' => $nueva]);
+
+        case 'jugar':
+            $almacen->cambiar($codigo, function (array &$e) use ($juego, $clave, $texto, $in): void {
+                $eq = $e['claves'][$clave] ?? null;
+                if ($eq === null) {
+                    throw new Error('Este teléfono ya no está en la partida.');
+                }
+                match ($texto('que')) {
+                    'tirar' => $juego->tirar($e, $eq, ahora()),
+                    'responder' => $juego->responder($e, $eq, (int)$texto('opcion'), ahora()),
+                    'decidir' => $juego->decidir($e, $eq, ($in['si'] ?? null) === true),
+                    default => throw new Error('Pedido desconocido.'),
+                };
+            });
+            salir(['ok' => true]);
+    }
+
+    // -------------------------------------------------------------- docente
+    if (!$docente) {
+        salir(['error' => 'Entrá como docente.', 'sesion' => true], 403);
+    }
+    switch ($a) {
+        case 'salir':
+            cookie('', 1);
+            salir(['ok' => true]);
+
+        case 'listar':
+            $almacen->preparar();
+            salir(['partidas' => $almacen->listar(), 'video' => video()]);
+
+        case 'crear':
+            $almacen->preparar();
+            salir(['codigo' => $almacen->crear(is_array($in['cfg'] ?? null) ? $in['cfg'] : [])]);
+
+        case 'borrar':
+            $almacen->borrar($codigo);
+            salir(['ok' => true]);
+
+        case 'control':
+            $almacen->cambiar($codigo, function (array &$e) use ($juego, $texto, $in): void {
+                $eq = $texto('equipo');
+                if ($eq !== '' && !isset($e['equipos'][$eq])) {
+                    throw new Error('Ese equipo no está en la partida.');
+                }
+                match ($texto('que')) {
+                    'ronda' => $juego->abrirRonda($e, ahora()),
+                    'cerrar' => $juego->cerrarRespuestas($e),
+                    'pausa' => $juego->pausar($e, ahora()),
+                    'terminar' => $juego->terminar($e),
+                    'mostrar' => $juego->mostrar($e, $texto('pantalla'), ahora()),
+                    'destacar' => $juego->destacar($e, $eq),
+                    'quitar' => $juego->quitarEquipo($e, $eq),
+                    'liberar' => $e['equipos'][$eq]['liberado'] = true,
+                    'nombres' => $e['equipos'][$eq]['integrantes'] = Juego::limpiarNombres(is_array($in['nombres'] ?? null) ? $in['nombres'] : []),
+                    default => throw new Error('Pedido desconocido.'),
+                };
+            });
+            salir(['ok' => true]);
+
+        case 'informe':
+            $p = $almacen->leer($codigo);
+            if ($p === null || !$p['estado']['ronda']) {
+                salir(['error' => 'Todavía no hay resultados.'], 404);
+            }
+            require "$raiz/src/Exploradores/Informe.php";
+            $e = $p['estado'];
+            $eq = $texto('equipo');
+            $pdf = new Informe($juego, $e, date('d/m/Y'));
+            if ($eq !== '') {
+                if (!isset($e['equipos'][$eq])) {
+                    salir(['error' => 'Ese equipo no está en la partida.'], 404);
+                }
+                $pdf->equipo($eq);
+                $archivo = 'exploradores-' . strtolower((string)preg_replace('/[^A-Za-z]/', '', strtr($juego->nombre($eq), ['ó' => 'o'])));
+            } else {
+                $pdf->clase();
+                foreach ($juego->ranking($e) as $id) {
+                    $pdf->equipo($id);
+                }
+                $archivo = 'exploradores-todos';
+            }
+            $pdf->Output('D', "$archivo-$codigo.pdf");
+            exit;
+
+        case 'video_parte':
+            // El video llega en partes chicas, para no depender del límite de subida del hosting.
+            $desde = (int)$texto('desde');
+            $f = SUBIDAS . '/intro.parte';
+            if ($desde === 0) {
+                @unlink($f);
+            }
+            clearstatcache();
+            if ((is_file($f) ? filesize($f) : 0) !== $desde) {
+                throw new Error('La subida se cortó. Probá de nuevo.');
+            }
+            $datos = (string)file_get_contents('php://input');
+            if ($desde + strlen($datos) > MAX_VIDEO) {
+                @unlink($f);
+                throw new Error('El video pesa más de 500 MB.');
+            }
+            if ($datos === '' || file_put_contents($f, $datos, FILE_APPEND | LOCK_EX) === false) {
+                throw new Error('No se pudo guardar el video en el servidor.');
+            }
+            if ($texto('fin') === '1') {
+                $tipo = (new finfo(FILEINFO_MIME_TYPE))->file($f);
+                if (!isset(TIPOS_VIDEO[$tipo])) {
+                    @unlink($f);
+                    throw new Error('El archivo tiene que ser un video MP4 o WebM.');
+                }
+                @unlink(SUBIDAS . '/intro.mp4');
+                @unlink(SUBIDAS . '/intro.webm');
+                rename($f, SUBIDAS . '/intro.' . TIPOS_VIDEO[$tipo]);
+            }
+            salir(['ok' => true, 'video' => video()]);
+
+        case 'video_quitar':
+            foreach (['mp4', 'webm', 'parte'] as $x) {
+                @unlink(SUBIDAS . "/intro.$x");
+            }
+            salir(['ok' => true]);
+    }
+    salir(['error' => 'Pedido desconocido.'], 400);
+} catch (Error $x) {
+    salir(['error' => $x->getMessage()], 400);
+} catch (Throwable $x) {
+    error_log('[exploradores] ' . $x);
+    salir(['error' => 'Error del servidor. Probá de nuevo.'], 500);
+}

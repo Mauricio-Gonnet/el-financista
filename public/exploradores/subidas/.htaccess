@@ -1,0 +1,4 @@
+# Acá solo se guarda el video de introducción: no se ejecuta nada.
+<FilesMatch "\.(?!mp4$|webm$)[^.]*$">
+  Require all denied
+</FilesMatch>

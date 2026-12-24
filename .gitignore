@@ -4,3 +4,5 @@ config.php
 .update.zip
 .install.zip
 public/img/subidas/*.jpg
+public/exploradores/subidas/*
+!public/exploradores/subidas/.htaccess

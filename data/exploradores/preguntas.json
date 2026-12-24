@@ -1,0 +1,4386 @@
+[
+{
+"id": "mer01",
+"tema": "Mercurio",
+"lugar": null,
+"nivel": 1,
+"texto": "Mercurio es el planeta más caliente del Sistema Solar porque es el más cercano al Sol.",
+"explica": "El más caliente es Venus, con unos 464 °C de promedio. Mercurio no tiene una atmósfera que retenga el calor.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 1,
+"tipo": "vf"
+},
+{
+"id": "mer02",
+"tema": "Mercurio",
+"lugar": null,
+"nivel": 1,
+"texto": "¿Qué lugar ocupa Mercurio contando desde el Sol?",
+"explica": "Es el planeta más cercano al Sol: está a unos 58 millones de kilómetros en promedio.",
+"op": [
+"El primero",
+"El segundo",
+"El tercero",
+"El último"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mer03",
+"tema": "Mercurio",
+"lugar": null,
+"nivel": 1,
+"texto": "Mercurio es el planeta más pequeño del Sistema Solar.",
+"explica": "Su ancho es poco más de un tercio del de la Tierra.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "mer04",
+"tema": "Mercurio",
+"lugar": null,
+"nivel": 1,
+"texto": "¿Cuántas lunas tiene Mercurio?",
+"explica": "Mercurio y Venus son los únicos planetas sin lunas.",
+"op": [
+"Ninguna",
+"Una",
+"Dos",
+"Más de diez"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mer05",
+"tema": "Mercurio",
+"lugar": null,
+"nivel": 1,
+"texto": "¿A qué se parece más la superficie de Mercurio?",
+"explica": "Casi no tiene atmósfera ni actividad que borre los impactos, por eso conserva sus cráteres.",
+"op": [
+"A la de la Luna, llena de cráteres",
+"A un desierto con dunas y ríos",
+"A un océano congelado",
+"A las nubes de Júpiter"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mer06",
+"tema": "Mercurio",
+"lugar": null,
+"nivel": 1,
+"texto": "Mercurio es un planeta gaseoso.",
+"explica": "Es rocoso, como Venus, la Tierra y Marte.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 1,
+"tipo": "vf"
+},
+{
+"id": "mer07",
+"tema": "Mercurio",
+"lugar": null,
+"nivel": 1,
+"texto": "¿Cuánto tarda Mercurio en dar una vuelta al Sol?",
+"explica": "Es el año más corto de todos los planetas.",
+"op": [
+"88 días terrestres",
+"365 días terrestres",
+"30 días terrestres",
+"12 años terrestres"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mer08",
+"tema": "Mercurio",
+"lugar": 0,
+"nivel": 1,
+"texto": "¿Qué formó la Cuenca Caloris de Mercurio?",
+"explica": "Es una de las cuencas de impacto más grandes del Sistema Solar: mide unos 1.550 km.",
+"op": [
+"El impacto de un cuerpo enorme",
+"La erupción de un volcán gigante",
+"La erosión de un río antiguo",
+"El choque de dos placas"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mer09",
+"tema": "Mercurio",
+"lugar": 1,
+"nivel": 1,
+"texto": "En los polos de Mercurio hay cráteres donde nunca llega la luz del Sol.",
+"explica": "Como su eje casi no está inclinado, el fondo de esos cráteres queda siempre en sombra.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "mer10",
+"tema": "Mercurio",
+"lugar": null,
+"nivel": 2,
+"texto": "¿Por qué en Mercurio puede haber 430 °C de día y −180 °C de noche?",
+"explica": "Sin una atmósfera que retenga el calor, la superficie se enfría muchísimo de noche.",
+"op": [
+"Porque no tiene una atmósfera que conserve el calor",
+"Porque de noche se aleja muchísimo más del Sol",
+"Porque sus nubes tapan el Sol durante la noche",
+"Porque gira tan rápido que el calor se escapa"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mer11",
+"tema": "Mercurio",
+"lugar": null,
+"nivel": 2,
+"texto": "¿Por qué Mercurio casi no tiene estaciones?",
+"explica": "Las estaciones dependen de la inclinación del eje, y la de Mercurio es de apenas unos 2°.",
+"op": [
+"Porque su eje casi no está inclinado",
+"Porque está lejos del Sol",
+"Porque no gira",
+"Porque su órbita es un círculo perfecto"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mer12",
+"tema": "Mercurio",
+"lugar": null,
+"nivel": 2,
+"texto": "¿Qué ocupa la mayor parte del interior de Mercurio?",
+"explica": "El radio de su núcleo es cerca del 85 % del radio del planeta.",
+"op": [
+"Un núcleo metálico enorme",
+"Un océano de agua salada",
+"Una capa de gas comprimido",
+"Hielo de agua y metano"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mer13",
+"tema": "Mercurio",
+"lugar": null,
+"nivel": 2,
+"texto": "¿Por qué es difícil observar Mercurio desde la Tierra?",
+"explica": "Solo se ve cerca del horizonte, poco después del atardecer o poco antes del amanecer.",
+"op": [
+"Porque siempre se ve cerca del Sol",
+"Porque no refleja luz",
+"Porque está detrás de Júpiter",
+"Porque solo se ve desde los polos"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mer14",
+"tema": "Mercurio",
+"lugar": null,
+"nivel": 2,
+"texto": "Mercurio es el planeta que se mueve más rápido alrededor del Sol.",
+"explica": "Cuanto más cerca del Sol está un planeta, mayor es su velocidad: Mercurio va a unos 47 km/s.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "mer15",
+"tema": "Mercurio",
+"lugar": 0,
+"nivel": 2,
+"texto": "La Cuenca Caloris mide más de 1.000 km de ancho.",
+"explica": "Mide unos 1.550 km, más del doble del largo de Uruguay de norte a sur.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "mer16",
+"tema": "Mercurio",
+"lugar": 1,
+"nivel": 2,
+"texto": "¿Cómo puede haber hielo en Mercurio, tan cerca del Sol?",
+"explica": "El fondo de algunos cráteres polares está siempre a la sombra y muy frío.",
+"op": [
+"Está en cráteres donde nunca da el Sol",
+"Lo trae el viento solar cada noche",
+"Las nubes lo protegen",
+"Está flotando sobre un océano"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mer17",
+"tema": "Mercurio",
+"lugar": 2,
+"nivel": 2,
+"texto": "¿Qué es el Escarpe Discovery de Mercurio?",
+"explica": "Es una pared de roca de cientos de kilómetros de largo.",
+"op": [
+"Un acantilado larguísimo",
+"Un volcán que sigue activo",
+"Un cráter lleno de hielo",
+"Una nube de polvo muy densa"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mer18",
+"tema": "Mercurio",
+"lugar": 2,
+"nivel": 2,
+"texto": "Mercurio se achicó un poco a medida que su interior se enfriaba.",
+"explica": "Al enfriarse se contrajo, y la corteza se quebró formando grandes escarpes.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "mer19",
+"tema": "Mercurio",
+"lugar": 1,
+"nivel": 2,
+"texto": "¿Con qué se detectaron desde la Tierra los posibles depósitos de hielo en los polos de Mercurio?",
+"explica": "El radar rebotó con mucho brillo en los cráteres polares, y la sonda MESSENGER lo respaldó después.",
+"op": [
+"Con señales de radar",
+"Con un termómetro",
+"Con muestras traídas por astronautas",
+"A simple vista"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mer20",
+"tema": "Mercurio",
+"lugar": null,
+"nivel": 2,
+"texto": "¿Qué tiene Mercurio en lugar de una atmósfera densa?",
+"explica": "Es una capa finísima de átomos arrancados de la superficie por el viento solar y los impactos.",
+"op": [
+"Una exosfera muy tenue",
+"Un anillo de gas y polvo",
+"Nubes de ácido sulfúrico",
+"Una capa de ozono fina"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mer21",
+"tema": "Mercurio",
+"lugar": null,
+"nivel": 3,
+"texto": "Un día completo en Mercurio, de un amanecer al siguiente, dura unos 176 días terrestres. ¿Cuántos años de Mercurio son?",
+"explica": "Su año dura 88 días: entre un amanecer y el siguiente da dos vueltas al Sol.",
+"op": [
+"Dos",
+"Medio",
+"Uno",
+"Diez"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mer22",
+"tema": "Mercurio",
+"lugar": null,
+"nivel": 3,
+"texto": "Mercurio es, en promedio, casi tan denso como la Tierra.",
+"explica": "Tiene 5.429 kg/m³ y la Tierra 5.514 kg/m³, por su gran núcleo metálico.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "mer23",
+"tema": "Mercurio",
+"lugar": 2,
+"nivel": 3,
+"texto": "¿Qué indican los escarpes como Discovery sobre la historia de Mercurio?",
+"explica": "La corteza se comprimió y unas rocas se montaron sobre otras.",
+"op": [
+"Que el planeta se contrajo al enfriarse",
+"Que tuvo océanos",
+"Que sus placas se separan como en la Tierra",
+"Que hubo glaciares"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mer24",
+"tema": "Mercurio",
+"lugar": 0,
+"nivel": 3,
+"texto": "¿Por qué los científicos usan la cantidad de cráteres dentro de Caloris?",
+"explica": "Cuantos más cráteres acumula una superficie, más antigua es.",
+"op": [
+"Para estimar la edad de su superficie",
+"Para medir la temperatura",
+"Para saber si hay vida",
+"Para calcular la duración del día"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mer25",
+"tema": "Mercurio",
+"lugar": null,
+"nivel": 3,
+"texto": "¿Qué sonda orbitó Mercurio por primera vez, entre 2011 y 2015?",
+"explica": "La sonda de la NASA hizo mapas de todo el planeta. Antes, Mariner 10 solo lo había sobrevolado.",
+"op": [
+"MESSENGER",
+"Voyager 2",
+"Cassini",
+"Juno"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mer26",
+"tema": "Mercurio",
+"lugar": null,
+"nivel": 3,
+"texto": "Mercurio no tiene campo magnético.",
+"explica": "Tiene uno débil, cerca del 1 % del terrestre, señal de que parte de su núcleo está fundida.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 1,
+"tipo": "vf"
+},
+{
+"id": "mer27",
+"tema": "Mercurio",
+"lugar": 1,
+"nivel": 3,
+"texto": "En algunos cráteres polares de Mercurio la temperatura se mantiene siempre muy por debajo de 0 °C.",
+"explica": "Al no recibir luz solar directa, son trampas de frío que conservan hielo.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "mer28",
+"tema": "Mercurio",
+"lugar": 2,
+"nivel": 3,
+"texto": "¿Qué edad relativa tiene un escarpe que corta un cráter por la mitad?",
+"explica": "Para cortar el cráter, el cráter ya tenía que estar ahí.",
+"op": [
+"Es más nuevo que el cráter",
+"Es más viejo que el cráter",
+"Tienen que ser de la misma edad",
+"No se puede saber"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ven01",
+"tema": "Venus",
+"lugar": null,
+"nivel": 1,
+"texto": "¿Cuál es el planeta más caliente del Sistema Solar?",
+"explica": "Su superficie está a unos 464 °C.",
+"op": [
+"Venus",
+"Mercurio",
+"Marte",
+"Júpiter"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ven02",
+"tema": "Venus",
+"lugar": null,
+"nivel": 1,
+"texto": "Venus es casi del mismo tamaño que la Tierra.",
+"explica": "Mide 12.104 km de diámetro y la Tierra 12.756 km.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "ven03",
+"tema": "Venus",
+"lugar": null,
+"nivel": 1,
+"texto": "¿Qué gas forma la mayor parte de la atmósfera de Venus?",
+"explica": "Ese gas atrapa el calor y produce un efecto invernadero extremo.",
+"op": [
+"Dióxido de carbono",
+"Vapor de agua",
+"Oxígeno molecular",
+"Hidrógeno y helio"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ven04",
+"tema": "Venus",
+"lugar": null,
+"nivel": 1,
+"texto": "¿Con qué nombre popular se conoce a Venus cuando se ve al amanecer o al anochecer?",
+"explica": "Después del Sol y la Luna, es el objeto natural más brillante del cielo.",
+"op": [
+"El lucero",
+"La estrella polar",
+"La Cruz del Sur",
+"El cometa del alba"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ven05",
+"tema": "Venus",
+"lugar": null,
+"nivel": 1,
+"texto": "Venus es una estrella, por eso brilla tanto.",
+"explica": "Es un planeta: brilla porque sus nubes reflejan mucha luz del Sol.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 1,
+"tipo": "vf"
+},
+{
+"id": "ven06",
+"tema": "Venus",
+"lugar": null,
+"nivel": 1,
+"texto": "Venus tiene dos lunas.",
+"explica": "No tiene ninguna, igual que Mercurio.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 1,
+"tipo": "vf"
+},
+{
+"id": "ven07",
+"tema": "Venus",
+"lugar": null,
+"nivel": 1,
+"texto": "¿Entre qué planetas está la órbita de Venus?",
+"explica": "Es el segundo planeta desde el Sol.",
+"op": [
+"Mercurio y la Tierra",
+"La Tierra y Marte",
+"Marte y Júpiter",
+"Saturno y Urano"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ven08",
+"tema": "Venus",
+"lugar": 0,
+"nivel": 1,
+"texto": "¿Qué son los Montes Maxwell?",
+"explica": "Se elevan unos 11 km sobre el nivel medio del planeta.",
+"op": [
+"Las montañas más altas de Venus",
+"Un grupo de cráteres de la Luna",
+"Nubes de Venus",
+"Volcanes de Marte"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ven09",
+"tema": "Venus",
+"lugar": 2,
+"nivel": 1,
+"texto": "¿Qué hizo la sonda Venera 13 en 1982?",
+"explica": "Envió imágenes en color de la superficie.",
+"op": [
+"Se posó en Venus y envió fotos",
+"Trajo rocas de Venus a la Tierra",
+"Orbitó Júpiter",
+"Llevó astronautas a Venus"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ven10",
+"tema": "Venus",
+"lugar": null,
+"nivel": 2,
+"texto": "¿Por qué Venus es más caliente que Mercurio?",
+"explica": "Su atmósfera de dióxido de carbono produce un efecto invernadero extremo.",
+"op": [
+"Porque su atmósfera densa retiene el calor",
+"Porque está más cerca del Sol que Mercurio",
+"Porque su día dura mucho menos tiempo",
+"Porque tiene volcanes que calientan el aire"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ven11",
+"tema": "Venus",
+"lugar": null,
+"nivel": 2,
+"texto": "¿De qué son las nubes de Venus?",
+"explica": "Cubren todo el planeta y no dejan ver la superficie desde afuera.",
+"op": [
+"De ácido sulfúrico",
+"De agua",
+"De metano",
+"De polvo de hierro"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ven12",
+"tema": "Venus",
+"lugar": null,
+"nivel": 2,
+"texto": "Si pudieras ver el Sol desde Venus, ¿por dónde saldría?",
+"explica": "Venus gira en sentido contrario al de la mayoría de los planetas.",
+"op": [
+"Por el oeste",
+"Por el este",
+"Por el norte",
+"No se movería nunca"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ven13",
+"tema": "Venus",
+"lugar": null,
+"nivel": 2,
+"texto": "La presión en la superficie de Venus es unas 90 veces la de la Tierra.",
+"explica": "Equivale a la que hay a unos 900 metros de profundidad en el mar.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "ven14",
+"tema": "Venus",
+"lugar": null,
+"nivel": 2,
+"texto": "¿Por qué a Venus se lo llama a veces gemelo de la Tierra?",
+"explica": "Se parecen por fuera, pero sus condiciones son muy distintas.",
+"op": [
+"Porque su tamaño y su densidad son parecidos",
+"Porque tiene océanos y continentes parecidos",
+"Porque se formó del mismo choque que la Luna",
+"Porque los dos tienen una sola luna"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ven15",
+"tema": "Venus",
+"lugar": null,
+"nivel": 2,
+"texto": "Venus, igual que la Luna, muestra fases vistas con telescopio.",
+"explica": "Galileo las observó en 1610, y apoyaron la idea de que los planetas giran alrededor del Sol.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "ven16",
+"tema": "Venus",
+"lugar": 0,
+"nivel": 2,
+"texto": "¿Cómo se logró hacer el mapa de las montañas de Venus si las nubes lo tapan todo?",
+"explica": "Las ondas de radar atraviesan las nubes. Así trabajó la sonda Magellan.",
+"op": [
+"Con radar desde una sonda",
+"Con fotos comunes",
+"Con astronautas",
+"Con globos aerostáticos"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ven17",
+"tema": "Venus",
+"lugar": 1,
+"nivel": 2,
+"texto": "¿Qué es Aphrodite Terra?",
+"explica": "Está cerca del ecuador y tiene un tamaño parecido al de América del Sur.",
+"op": [
+"Una gran región elevada de Venus",
+"Un antiguo océano ya seco de Venus",
+"Una luna pequeña que orbita Venus",
+"Una sonda soviética que llegó a Venus"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ven18",
+"tema": "Venus",
+"lugar": 2,
+"nivel": 2,
+"texto": "¿Por qué Venera 13 dejó de funcionar después de unas dos horas?",
+"explica": "Resistió 127 minutos, mucho más de los 30 para los que estaba diseñada.",
+"op": [
+"Por el calor y la presión de la superficie",
+"Porque se hundió en un lago de lava",
+"Porque chocó contra una gran montaña",
+"Porque se quedó sin luz del Sol"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ven19",
+"tema": "Venus",
+"lugar": 1,
+"nivel": 2,
+"texto": "La superficie de Venus tiene miles de volcanes.",
+"explica": "También tiene extensas llanuras de lava.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "ven20",
+"tema": "Venus",
+"lugar": 2,
+"nivel": 2,
+"texto": "¿Qué país envió las sondas Venera a Venus?",
+"explica": "Entre 1961 y 1984 el programa Venera logró posar diez sondas en Venus.",
+"op": [
+"La Unión Soviética",
+"Estados Unidos",
+"Japón",
+"China"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ven21",
+"tema": "Venus",
+"lugar": null,
+"nivel": 3,
+"texto": "Venus tarda más en girar una vez sobre sí mismo que en dar una vuelta al Sol.",
+"explica": "Tarda 243 días terrestres en girar y 225 en completar su órbita.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "ven22",
+"tema": "Venus",
+"lugar": null,
+"nivel": 3,
+"texto": "¿Por qué Venus tiene pocos cráteres de impacto pequeños?",
+"explica": "Los cuerpos pequeños se deshacen antes de llegar al suelo.",
+"op": [
+"Porque su atmósfera densa destruye los cuerpos chicos",
+"Porque las lluvias de agua los borran enseguida",
+"Porque sus dos lunas lo protegen de los impactos",
+"Porque está lejos del camino de los asteroides"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ven23",
+"tema": "Venus",
+"lugar": 1,
+"nivel": 3,
+"texto": "¿Qué sugiere que la superficie de Venus tenga pocos cráteres en general?",
+"explica": "El vulcanismo la renovó, y borró los cráteres más antiguos.",
+"op": [
+"Que es relativamente joven",
+"Que es la más vieja del Sistema Solar",
+"Que es de hielo",
+"Que nunca tuvo volcanes"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ven24",
+"tema": "Venus",
+"lugar": 0,
+"nivel": 3,
+"texto": "¿Qué tiene de raro el nombre de los Montes Maxwell?",
+"explica": "Homenajea al físico James Clerk Maxwell. Casi todo lo demás recuerda a mujeres y diosas.",
+"op": [
+"Lleva el nombre de un hombre, y casi todo en Venus lleva nombres femeninos",
+"Es el único nombre de Venus elegido por Galileo, que los vio con su telescopio",
+"Es el nombre de una ciudad, y casi todo en Venus lleva nombres de países",
+"No tiene nada de raro: todas las montañas de Venus llevan nombres de científicos"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ven25",
+"tema": "Venus",
+"lugar": null,
+"nivel": 3,
+"texto": "Venus tiene un campo magnético propio tan fuerte como el de la Tierra.",
+"explica": "No genera uno en su interior. Solo tiene uno débil, creado por el viento solar.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 1,
+"tipo": "vf"
+},
+{
+"id": "ven26",
+"tema": "Venus",
+"lugar": null,
+"nivel": 3,
+"texto": "¿Qué nos ayuda a entender el estudio de Venus sobre la Tierra?",
+"explica": "Son planetas parecidos en tamaño que evolucionaron de forma muy distinta.",
+"op": [
+"Cómo un efecto invernadero puede volverse extremo",
+"Cómo se forman los anillos de un planeta",
+"Cómo las lunas producen mareas en el mar",
+"Cómo nacen las estrellas dentro de nubes"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ven27",
+"tema": "Venus",
+"lugar": 2,
+"nivel": 3,
+"texto": "¿Qué analizó Venera 13 en la superficie, además de tomar fotos?",
+"explica": "Perforó el suelo y encontró material parecido a rocas volcánicas.",
+"op": [
+"Una muestra del suelo",
+"El agua de un río",
+"Restos de fósiles",
+"El hielo de un polo"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ven28",
+"tema": "Venus",
+"lugar": 0,
+"nivel": 3,
+"texto": "Las cumbres de Venus son un poco menos calientes que sus llanuras.",
+"explica": "Como en la Tierra, la temperatura baja con la altura, aunque sigue siendo de cientos de grados.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "tie01",
+"tema": "Tierra",
+"lugar": null,
+"nivel": 1,
+"texto": "¿Qué lugar ocupa la Tierra contando desde el Sol?",
+"explica": "Está después de Mercurio y Venus.",
+"op": [
+"El tercero",
+"El primero",
+"El segundo",
+"El cuarto"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "tie02",
+"tema": "Tierra",
+"lugar": null,
+"nivel": 1,
+"texto": "¿Qué parte de la superficie de la Tierra está cubierta por agua, aproximadamente?",
+"explica": "Es el único planeta conocido con océanos líquidos en su superficie.",
+"op": [
+"El 70 %",
+"El 10 %",
+"El 30 %",
+"El 95 %"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "tie03",
+"tema": "Tierra",
+"lugar": 2,
+"nivel": 1,
+"texto": "La Luna tiene una cara a la que nunca le llega la luz del Sol.",
+"explica": "Vemos siempre la misma cara, pero la otra recibe tanta luz del Sol como esta.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 1,
+"tipo": "vf"
+},
+{
+"id": "tie04",
+"tema": "Tierra",
+"lugar": 2,
+"nivel": 1,
+"texto": "¿Qué es el Mar de la Tranquilidad?",
+"explica": "Los mares lunares son zonas oscuras que se llenaron de lava hace miles de millones de años.",
+"op": [
+"Una llanura de lava en la Luna",
+"Un océano muy calmo de la Tierra",
+"Un lago congelado de Marte",
+"Un cráter con agua en la Luna"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "tie05",
+"tema": "Tierra",
+"lugar": 2,
+"nivel": 1,
+"texto": "¿En qué año llegaron las primeras personas a la Luna?",
+"explica": "Fue la misión Apolo 11, que descendió en el Mar de la Tranquilidad.",
+"op": [
+"1969",
+"1957",
+"1981",
+"2001"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "tie06",
+"tema": "Tierra",
+"lugar": 1,
+"nivel": 1,
+"texto": "¿Dónde está la Estación Espacial Internacional?",
+"explica": "Vuela a unos 400 km de altura.",
+"op": [
+"En órbita alrededor de la Tierra",
+"En la Luna",
+"En órbita alrededor de Marte",
+"Fija en el Polo Sur"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "tie07",
+"tema": "Tierra",
+"lugar": 0,
+"nivel": 1,
+"texto": "¿Qué es Los Molinos?",
+"explica": "Está en Montevideo, cerca de Las Piedras, y depende del Ministerio de Educación y Cultura.",
+"op": [
+"Un observatorio astronómico en Uruguay",
+"Una base científica en la Antártida",
+"Un telescopio espacial de Uruguay",
+"Un cráter de la Luna con nombre uruguayo"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "tie08",
+"tema": "Tierra",
+"lugar": null,
+"nivel": 1,
+"texto": "¿Cuánto tarda la Tierra en dar una vuelta alrededor del Sol?",
+"explica": "Son 365 días y casi 6 horas. Por eso hay años bisiestos.",
+"op": [
+"Unos 365 días",
+"24 horas",
+"Unos 30 días",
+"10 años"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "tie09",
+"tema": "Tierra",
+"lugar": null,
+"nivel": 1,
+"texto": "La Tierra es el planeta más grande del Sistema Solar.",
+"explica": "Es el quinto en tamaño, aunque es el mayor de los rocosos.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 1,
+"tipo": "vf"
+},
+{
+"id": "tie10",
+"tema": "Tierra",
+"lugar": null,
+"nivel": 2,
+"texto": "¿Por qué en la Tierra se ven muchos menos cráteres que en la Luna?",
+"explica": "La Tierra también fue golpeada, pero su superficie se renueva.",
+"op": [
+"Porque la erosión y el movimiento de las placas los borran",
+"Porque la Luna atrae y desvía a todos los asteroides",
+"Porque la Tierra es mucho más nueva que la Luna",
+"Porque la atmósfera destruye a todos los asteroides"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "tie11",
+"tema": "Tierra",
+"lugar": null,
+"nivel": 2,
+"texto": "¿Qué gas es el más abundante en la atmósfera de la Tierra?",
+"explica": "El nitrógeno es el 78 %. El oxígeno, cerca del 21 %.",
+"op": [
+"Nitrógeno",
+"Oxígeno",
+"Dióxido de carbono",
+"Hidrógeno"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "tie12",
+"tema": "Tierra",
+"lugar": null,
+"nivel": 2,
+"texto": "¿Qué causa las estaciones del año en la Tierra?",
+"explica": "Según la época del año, cada hemisferio recibe la luz más directa o más inclinada.",
+"op": [
+"La inclinación de su eje",
+"La distancia al Sol",
+"Las fases de la Luna",
+"Los cambios de brillo del Sol"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "tie13",
+"tema": "Tierra",
+"lugar": 2,
+"nivel": 2,
+"texto": "¿Por qué vemos siempre la misma cara de la Luna?",
+"explica": "Las dos vueltas duran unos 27 días.",
+"op": [
+"Porque tarda lo mismo en girar que en orbitar la Tierra",
+"Porque la Luna no gira sobre su propio eje",
+"Porque la otra cara nunca recibe luz del Sol",
+"Porque la Tierra y la Luna giran a la misma velocidad"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "tie14",
+"tema": "Tierra",
+"lugar": 2,
+"nivel": 2,
+"texto": "¿Cuál es la explicación más aceptada del origen de la Luna?",
+"explica": "Los restos del choque con un cuerpo del tamaño de Marte se juntaron y formaron la Luna.",
+"op": [
+"Un gran choque contra la Tierra joven",
+"Es un cometa capturado",
+"Se desprendió del Sol",
+"Se formó en el cinturón de asteroides"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "tie15",
+"tema": "Tierra",
+"lugar": 1,
+"nivel": 2,
+"texto": "¿Cuántas vueltas a la Tierra da la Estación Espacial Internacional por día?",
+"explica": "Tarda unos 90 minutos en cada vuelta, a casi 8 km por segundo.",
+"op": [
+"Unas 16",
+"1",
+"4",
+"100"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "tie16",
+"tema": "Tierra",
+"lugar": 1,
+"nivel": 2,
+"texto": "Los astronautas flotan en la Estación Espacial porque allí no hay gravedad.",
+"explica": "A esa altura la gravedad es cerca del 90 % de la del suelo. Flotan porque están en caída libre junto con la estación.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 1,
+"tipo": "vf"
+},
+{
+"id": "tie17",
+"tema": "Tierra",
+"lugar": 0,
+"nivel": 2,
+"texto": "¿Qué objetos sigue el Observatorio Los Molinos?",
+"explica": "Sigue asteroides cercanos a la Tierra y observa la actividad de cometas.",
+"op": [
+"Asteroides y cometas",
+"Satélites de televisión",
+"Huracanes",
+"Aviones"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "tie18",
+"tema": "Tierra",
+"lugar": 0,
+"nivel": 2,
+"texto": "¿Por qué conviene instalar los observatorios lejos de las ciudades?",
+"explica": "La contaminación lumínica tapa los objetos más débiles.",
+"op": [
+"Porque la luz artificial dificulta ver el cielo",
+"Porque en la ciudad hay menos estrellas en el cielo",
+"Porque el ruido hace temblar la imagen del cielo",
+"Porque lejos de la ciudad hay menos gravedad"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "tie19",
+"tema": "Tierra",
+"lugar": null,
+"nivel": 2,
+"texto": "En la Tierra pesamos unas seis veces más que en la Luna.",
+"explica": "La gravedad lunar es cerca de un sexto de la terrestre.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "tie20",
+"tema": "Tierra",
+"lugar": 0,
+"nivel": 2,
+"texto": "¿Para qué se vigilan los asteroides que pasan cerca de la Tierra?",
+"explica": "Con muchas observaciones se calcula por dónde van a pasar.",
+"op": [
+"Para conocer su órbita y saber si hay riesgo de impacto",
+"Para elegir en cuáles se puede construir una ciudad",
+"Para desviarlos y convertirlos en lunas de la Tierra",
+"Para saber cuáles se van a transformar en cometas"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "tie21",
+"tema": "Tierra",
+"lugar": null,
+"nivel": 3,
+"texto": "¿Qué nos protege de gran parte de las partículas del viento solar?",
+"explica": "Se genera en el núcleo externo, que es de hierro líquido en movimiento.",
+"op": [
+"El campo magnético terrestre",
+"La gravedad de la Luna",
+"El vapor de agua de las nubes",
+"El calor del núcleo terrestre"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "tie22",
+"tema": "Tierra",
+"lugar": null,
+"nivel": 3,
+"texto": "La distancia media entre la Tierra y el Sol se usa como unidad. ¿Cómo se llama?",
+"explica": "Equivale a unos 150 millones de kilómetros.",
+"op": [
+"Unidad astronómica",
+"Año luz",
+"Pársec",
+"Kilómetro solar"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "tie23",
+"tema": "Tierra",
+"lugar": null,
+"nivel": 3,
+"texto": "¿Cuánto tarda la luz del Sol en llegar a la Tierra?",
+"explica": "Recorre 150 millones de kilómetros a 300.000 km por segundo.",
+"op": [
+"Unos 8 minutos",
+"1 segundo",
+"Unas 4 horas",
+"Un año"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "tie24",
+"tema": "Tierra",
+"lugar": 2,
+"nivel": 3,
+"texto": "La Luna se aleja de la Tierra unos centímetros por año.",
+"explica": "Se aleja cerca de 4 cm por año. Se mide con láser y espejos que dejaron las misiones Apolo.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "tie25",
+"tema": "Tierra",
+"lugar": 2,
+"nivel": 3,
+"texto": "¿Por qué los mares lunares se ven más oscuros?",
+"explica": "La lava llenó cuencas de impacto y al enfriarse formó basalto oscuro.",
+"op": [
+"Porque son de basalto, una roca de lava",
+"Porque tienen agua",
+"Porque están siempre a la sombra",
+"Porque tienen plantas"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "tie26",
+"tema": "Tierra",
+"lugar": 0,
+"nivel": 3,
+"texto": "¿Qué ocurre cuando un asteroide pasa delante de una estrella, visto desde un observatorio?",
+"explica": "Se llama ocultación, y sirve para medir el tamaño del asteroide.",
+"op": [
+"La estrella se apaga por un instante",
+"La estrella cambia de lugar en el cielo",
+"La estrella se ve mucho más brillante",
+"El asteroide se enciende y deja una cola"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "tie27",
+"tema": "Tierra",
+"lugar": 1,
+"nivel": 3,
+"texto": "¿Desde cuándo está habitada sin interrupciones la Estación Espacial Internacional?",
+"explica": "La primera tripulación permanente llegó en noviembre de 2000.",
+"op": [
+"Desde el año 2000",
+"Desde el año 1969",
+"Desde el año 1986",
+"Desde el año 2015"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "tie28",
+"tema": "Tierra",
+"lugar": 1,
+"nivel": 3,
+"texto": "En la Estación Espacial se ven unos 16 amaneceres por día. ¿Por qué?",
+"explica": "En cada vuelta pasa por el lado de día y por el lado de noche.",
+"op": [
+"Porque da una vuelta a la Tierra cada 90 minutos",
+"Porque el Sol gira más rápido visto desde el espacio",
+"Porque la Tierra gira más rápido a esa altura",
+"Porque refleja la luz de otros 16 satélites"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mar01",
+"tema": "Marte",
+"lugar": null,
+"nivel": 1,
+"texto": "¿Por qué Marte se ve rojizo?",
+"explica": "Es óxido de hierro, como el de un metal herrumbrado.",
+"op": [
+"Porque el hierro de su superficie está oxidado",
+"Porque su superficie está muy caliente",
+"Porque está cubierto de lava encendida",
+"Porque su atmósfera refleja la luz de Júpiter"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mar02",
+"tema": "Marte",
+"lugar": null,
+"nivel": 1,
+"texto": "¿Cuántas lunas tiene Marte?",
+"explica": "Se llaman Fobos y Deimos, y son pequeñas e irregulares.",
+"op": [
+"Dos",
+"Ninguna",
+"Una",
+"Doce"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mar03",
+"tema": "Marte",
+"lugar": null,
+"nivel": 1,
+"texto": "Marte es más grande que la Tierra.",
+"explica": "Su diámetro es cerca de la mitad del terrestre.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 1,
+"tipo": "vf"
+},
+{
+"id": "mar04",
+"tema": "Marte",
+"lugar": 0,
+"nivel": 1,
+"texto": "¿Qué es el Monte Olimpo de Marte?",
+"explica": "Es un volcán enorme, mucho más alto que el Everest.",
+"op": [
+"El volcán más grande del Sistema Solar",
+"El cráter más grande de la Luna",
+"El glaciar más largo de Venus",
+"El primer robot que llegó a Marte"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mar05",
+"tema": "Marte",
+"lugar": 1,
+"nivel": 1,
+"texto": "¿Qué es Valles Marineris?",
+"explica": "Mide cerca de 4.000 km de largo.",
+"op": [
+"Un sistema de cañones gigante",
+"Un océano que se congeló",
+"Una cadena de volcanes activos",
+"Una de las lunas de Marte"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mar06",
+"tema": "Marte",
+"lugar": 2,
+"nivel": 1,
+"texto": "¿Qué robot explora el cráter Jezero desde 2021?",
+"explica": "Busca señales de vida antigua y junta muestras de roca.",
+"op": [
+"Perseverance",
+"Voyager 2",
+"Curiosity",
+"Opportunity"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mar07",
+"tema": "Marte",
+"lugar": null,
+"nivel": 1,
+"texto": "Marte tiene casquetes de hielo en los polos.",
+"explica": "Tienen hielo de agua y también hielo seco, que es dióxido de carbono congelado.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "mar08",
+"tema": "Marte",
+"lugar": null,
+"nivel": 1,
+"texto": "¿Cuánto dura un día en Marte?",
+"explica": "Gira una vez cada 24,6 horas, casi igual que la Tierra.",
+"op": [
+"Poco más de 24 horas",
+"Casi 10 horas",
+"Unos 88 días terrestres",
+"Poco más de un mes"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mar09",
+"tema": "Marte",
+"lugar": null,
+"nivel": 1,
+"texto": "Ya hubo astronautas caminando en Marte.",
+"explica": "Hasta ahora solo llegaron sondas y robots. Las personas solo caminaron en la Luna.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 1,
+"tipo": "vf"
+},
+{
+"id": "mar10",
+"tema": "Marte",
+"lugar": 2,
+"nivel": 2,
+"texto": "En el cráter Jezero hay un delta antiguo. ¿Qué indica?",
+"explica": "El río depositó barro y arena hace miles de millones de años.",
+"op": [
+"Que un río desembocaba en un lago",
+"Que hubo un glaciar sobre un volcán",
+"Que hoy hay un océano subterráneo",
+"Que el viento amontonó arena"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mar11",
+"tema": "Marte",
+"lugar": null,
+"nivel": 2,
+"texto": "¿Por qué hoy no hay agua líquida estable en la superficie de Marte?",
+"explica": "En esas condiciones el agua se congela o se evapora.",
+"op": [
+"Porque la presión es muy baja y hace mucho frío",
+"Porque el planeta nunca tuvo agua en su historia",
+"Porque los volcanes activos la evaporan enseguida",
+"Porque sus nubes no dejan pasar la lluvia"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mar12",
+"tema": "Marte",
+"lugar": null,
+"nivel": 2,
+"texto": "¿De qué gas es la mayor parte de la atmósfera de Marte?",
+"explica": "Es el mismo gas que en Venus, pero la atmósfera de Marte es muchísimo más fina.",
+"op": [
+"Dióxido de carbono",
+"Oxígeno molecular",
+"Nitrógeno",
+"Vapor de agua"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mar13",
+"tema": "Marte",
+"lugar": null,
+"nivel": 2,
+"texto": "Marte tiene estaciones, igual que la Tierra.",
+"explica": "Su eje está inclinado unos 25°, parecido a los 23,4° de la Tierra.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "mar14",
+"tema": "Marte",
+"lugar": null,
+"nivel": 2,
+"texto": "¿Cuánto dura el año de Marte, aproximadamente?",
+"explica": "Tarda 687 días terrestres en dar una vuelta al Sol.",
+"op": [
+"Casi 2 años terrestres",
+"3 meses",
+"1 año terrestre",
+"12 años terrestres"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mar15",
+"tema": "Marte",
+"lugar": 0,
+"nivel": 2,
+"texto": "¿Qué tipo de volcán es el Monte Olimpo?",
+"explica": "Se formó con muchas coladas de lava fluida, como los volcanes de Hawái.",
+"op": [
+"En escudo, ancho y de pendiente suave",
+"En cono, alto y de laderas muy empinadas",
+"Submarino, cubierto por un océano",
+"De hielo, sin lava ni roca"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mar16",
+"tema": "Marte",
+"lugar": 1,
+"nivel": 2,
+"texto": "Si Valles Marineris estuviera en América del Sur, ¿qué abarcaría, más o menos?",
+"explica": "Mide cerca de 4.000 km de largo.",
+"op": [
+"De Montevideo al norte de Brasil",
+"De Montevideo a Colonia del Sacramento",
+"De Salto a la ciudad de Artigas",
+"De Montevideo a Punta del Este"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mar17",
+"tema": "Marte",
+"lugar": 1,
+"nivel": 2,
+"texto": "Valles Marineris es mucho más largo y profundo que el Gran Cañón de Estados Unidos.",
+"explica": "Mide cerca de 4.000 km y llega a unos 9 km de profundidad en algunos puntos.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "mar18",
+"tema": "Marte",
+"lugar": 2,
+"nivel": 2,
+"texto": "¿Por qué se eligió el cráter Jezero para buscar señales de vida antigua?",
+"explica": "El barro del fondo de un lago puede conservar restos de microbios.",
+"op": [
+"Porque tuvo un lago",
+"Porque es el lugar más caliente",
+"Porque hay árboles fósiles",
+"Porque está cerca de la Tierra"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mar19",
+"tema": "Marte",
+"lugar": null,
+"nivel": 2,
+"texto": "¿Qué puede cubrir casi todo Marte durante semanas o meses?",
+"explica": "El polvo muy fino queda flotando y puede tardar meses en asentarse.",
+"op": [
+"Una tormenta de polvo",
+"Una inundación",
+"Una nevada de agua",
+"Un incendio"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mar20",
+"tema": "Marte",
+"lugar": 0,
+"nivel": 2,
+"texto": "El Monte Olimpo es más alto que el Everest.",
+"explica": "Se eleva más de 20 km sobre el terreno que lo rodea. El Everest mide casi 9 km sobre el nivel del mar.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "mar21",
+"tema": "Marte",
+"lugar": 0,
+"nivel": 3,
+"texto": "¿Por qué los volcanes de Marte pudieron crecer tanto?",
+"explica": "Sin placas que se desplacen, la lava se acumuló siempre en el mismo lugar.",
+"op": [
+"Porque la corteza no se movía sobre el punto caliente",
+"Porque Marte es más grande que la Tierra",
+"Porque la gravedad de sus lunas estiró la lava hacia arriba",
+"Porque el viento acumuló arena sobre ellos"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mar22",
+"tema": "Marte",
+"lugar": null,
+"nivel": 3,
+"texto": "¿Qué perdió Marte hace miles de millones de años, y eso ayudó a que perdiera su atmósfera?",
+"explica": "Sin esa protección, el viento solar fue arrastrando los gases al espacio.",
+"op": [
+"Su campo magnético global",
+"Sus anillos de hielo",
+"Su tercera luna",
+"Su inclinación del eje"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mar23",
+"tema": "Marte",
+"lugar": 1,
+"nivel": 3,
+"texto": "¿Qué originó principalmente Valles Marineris?",
+"explica": "Se abrió con las tensiones de la corteza. Después lo ensancharon derrumbes y erosión.",
+"op": [
+"El estiramiento y la fractura de la corteza",
+"El choque de un cometa contra el planeta",
+"Las mareas producidas por la luna Fobos",
+"El avance de un glaciar que sigue activo"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mar24",
+"tema": "Marte",
+"lugar": null,
+"nivel": 3,
+"texto": "Fobos, una de las lunas de Marte, se acerca lentamente al planeta.",
+"explica": "En unos 50 millones de años podría chocar o deshacerse y formar un anillo.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "mar25",
+"tema": "Marte",
+"lugar": 2,
+"nivel": 3,
+"texto": "¿Por qué hizo historia el helicóptero Ingenuity en Marte?",
+"explica": "Voló por primera vez en abril de 2021, en una atmósfera muy fina.",
+"op": [
+"Hizo el primer vuelo controlado en otro planeta",
+"Fue el primer aparato que llegó a otro planeta",
+"Encontró agua líquida bajo el suelo de Marte",
+"Trajo las primeras rocas de Marte a la Tierra"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mar26",
+"tema": "Marte",
+"lugar": 2,
+"nivel": 3,
+"texto": "El cráter Jezero se formó por la erupción de un volcán.",
+"explica": "Lo formó un impacto. Después el agua lo llenó y formó un lago.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 1,
+"tipo": "vf"
+},
+{
+"id": "mar27",
+"tema": "Marte",
+"lugar": null,
+"nivel": 3,
+"texto": "¿Qué pasaría con tu peso si vivieras en Marte?",
+"explica": "Marte tiene menos masa, y por eso menos gravedad.",
+"op": [
+"Sería cerca del 38 % del que tenés en la Tierra",
+"Sería cerca del doble del que tenés en la Tierra",
+"Sería igual, porque el peso nunca cambia",
+"Sería cero, porque en Marte no hay gravedad"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "mar28",
+"tema": "Marte",
+"lugar": 1,
+"nivel": 3,
+"texto": "¿Por qué se llama Valles Marineris?",
+"explica": "Mariner 9 orbitó Marte en 1971 y fue la primera sonda en orbitar otro planeta.",
+"op": [
+"Por la sonda Mariner 9, que lo descubrió",
+"Por los mares que hoy se ven en su interior",
+"Por un marinero que dibujó el primer mapa",
+"Porque desde lejos tiene forma de barco"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "jup01",
+"tema": "Júpiter",
+"lugar": null,
+"nivel": 1,
+"texto": "¿Cuál es el planeta más grande del Sistema Solar?",
+"explica": "Es unas 11 veces más ancho que la Tierra.",
+"op": [
+"Júpiter",
+"Saturno",
+"La Tierra",
+"Neptuno"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "jup02",
+"tema": "Júpiter",
+"lugar": null,
+"nivel": 1,
+"texto": "¿Qué es la Gran Mancha Roja de Júpiter?",
+"explica": "Es tan grande que la Tierra entraría en ella.",
+"op": [
+"Una tormenta gigante",
+"Un volcán",
+"Un océano de lava",
+"La sombra de una luna"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "jup03",
+"tema": "Júpiter",
+"lugar": null,
+"nivel": 1,
+"texto": "Una nave podría posarse sobre el suelo firme de Júpiter.",
+"explica": "Es un gigante gaseoso: no tiene una superficie sólida donde apoyarse.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 1,
+"tipo": "vf"
+},
+{
+"id": "jup04",
+"tema": "Júpiter",
+"lugar": null,
+"nivel": 1,
+"texto": "¿De qué está hecho Júpiter, principalmente?",
+"explica": "Son los mismos elementos que forman la mayor parte del Sol.",
+"op": [
+"Hidrógeno y helio",
+"Roca y hierro",
+"Agua y sal",
+"Oxígeno y nitrógeno"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "jup05",
+"tema": "Júpiter",
+"lugar": 0,
+"nivel": 1,
+"texto": "¿Por qué es famosa la luna Ío?",
+"explica": "Es el mundo con más actividad volcánica del Sistema Solar.",
+"op": [
+"Por sus volcanes activos",
+"Por sus océanos",
+"Por sus anillos",
+"Por su atmósfera con oxígeno"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "jup06",
+"tema": "Júpiter",
+"lugar": 1,
+"nivel": 1,
+"texto": "¿De qué está cubierta la luna Europa?",
+"explica": "Su superficie de hielo está cruzada por largas grietas.",
+"op": [
+"De hielo",
+"De lava",
+"De arena roja",
+"De nubes de ácido"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "jup07",
+"tema": "Júpiter",
+"lugar": 2,
+"nivel": 1,
+"texto": "¿Qué récord tiene Ganímedes?",
+"explica": "Es más grande que el planeta Mercurio.",
+"op": [
+"Es la luna más grande del Sistema Solar",
+"Es la luna más cercana a su planeta",
+"Es la única luna que tiene vida",
+"Es la luna más brillante del cielo"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "jup08",
+"tema": "Júpiter",
+"lugar": null,
+"nivel": 1,
+"texto": "Galileo Galilei descubrió cuatro lunas de Júpiter en 1610.",
+"explica": "Son Ío, Europa, Ganímedes y Calisto, llamadas lunas galileanas.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "jup09",
+"tema": "Júpiter",
+"lugar": null,
+"nivel": 1,
+"texto": "Saturno es el único planeta con anillos.",
+"explica": "Júpiter, Urano y Neptuno también tienen, aunque son mucho más tenues.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 1,
+"tipo": "vf"
+},
+{
+"id": "jup10",
+"tema": "Júpiter",
+"lugar": 0,
+"nivel": 2,
+"texto": "Ío tiene muy pocos cráteres de impacto porque la lava los tapa.",
+"explica": "Sus volcanes renuevan la superficie todo el tiempo.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "jup11",
+"tema": "Júpiter",
+"lugar": 1,
+"nivel": 2,
+"texto": "Hay indicios fuertes de un océano de agua líquida bajo el hielo de Europa.",
+"explica": "Las mediciones de la sonda Galileo apuntan a un océano salado, aunque todavía falta confirmarlo.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "jup12",
+"tema": "Júpiter",
+"lugar": null,
+"nivel": 2,
+"texto": "¿Cuánto dura un día en Júpiter?",
+"explica": "Es el día más corto de todos los planetas.",
+"op": [
+"Unas 10 horas",
+"24 horas",
+"Una semana",
+"Un mes"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "jup13",
+"tema": "Júpiter",
+"lugar": null,
+"nivel": 2,
+"texto": "¿Por qué Júpiter es un poco achatado en los polos?",
+"explica": "Al girar tan rápido, se ensancha en el ecuador.",
+"op": [
+"Porque gira muy rápido",
+"Porque lo golpeó un cometa",
+"Porque sus lunas lo aplastan",
+"Porque es de hielo"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "jup14",
+"tema": "Júpiter",
+"lugar": null,
+"nivel": 2,
+"texto": "¿Qué son las franjas de colores que se ven en Júpiter?",
+"explica": "Son nubes de amoníaco y agua que se mueven en direcciones opuestas.",
+"op": [
+"Bandas de nubes y vientos",
+"Continentes separados",
+"Anillos vistos de costado",
+"Ríos de lava muy largos"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "jup15",
+"tema": "Júpiter",
+"lugar": null,
+"nivel": 2,
+"texto": "¿Cuánto tarda Júpiter en dar una vuelta al Sol, aproximadamente?",
+"explica": "Está unas cinco veces más lejos del Sol que la Tierra.",
+"op": [
+"12 años terrestres",
+"1 año terrestre",
+"84 años terrestres",
+"165 años terrestres"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "jup16",
+"tema": "Júpiter",
+"lugar": 2,
+"nivel": 2,
+"texto": "Ganímedes es más grande que el planeta Mercurio.",
+"explica": "Mide unos 5.260 km de diámetro y Mercurio unos 4.880 km.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "jup17",
+"tema": "Júpiter",
+"lugar": 2,
+"nivel": 2,
+"texto": "Si Ganímedes es más grande que Mercurio, ¿por qué no es un planeta?",
+"explica": "Un planeta tiene que orbitar directamente alrededor del Sol.",
+"op": [
+"Porque orbita alrededor de Júpiter",
+"Porque está hecha de hielo y roca",
+"Porque no tiene forma redonda",
+"Porque no recibe luz del Sol"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "jup18",
+"tema": "Júpiter",
+"lugar": 0,
+"nivel": 2,
+"texto": "¿Qué elemento da a Ío sus tonos amarillos y anaranjados?",
+"explica": "Los volcanes lo expulsan, y cubre la superficie.",
+"op": [
+"El azufre",
+"El cobre",
+"El oxígeno",
+"El carbón"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "jup19",
+"tema": "Júpiter",
+"lugar": 1,
+"nivel": 2,
+"texto": "¿Qué indica que Europa tenga muy pocos cráteres?",
+"explica": "El hielo se renueva: se calcula que tiene entre 40 y 90 millones de años.",
+"op": [
+"Que su superficie es joven",
+"Que nunca recibió impactos",
+"Que es la luna más vieja",
+"Que es gaseosa"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "jup20",
+"tema": "Júpiter",
+"lugar": 1,
+"nivel": 2,
+"texto": "¿Por qué interesa tanto Europa para buscar vida?",
+"explica": "Reúne condiciones que la vida, tal como la conocemos, necesita.",
+"op": [
+"Porque podría tener agua líquida, energía y elementos químicos",
+"Porque tiene aire respirable, plantas y un clima templado",
+"Porque una sonda encontró fósiles en su superficie helada",
+"Porque está a la misma distancia del Sol que la Tierra"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "jup21",
+"tema": "Júpiter",
+"lugar": 0,
+"nivel": 3,
+"texto": "¿De dónde sale el calor de los volcanes de Ío?",
+"explica": "Su órbita es un poco ovalada, y esa deformación continua calienta su interior.",
+"op": [
+"De la gravedad de Júpiter, que lo estira y lo comprime",
+"De la luz del Sol, que concentra la atmósfera de Júpiter",
+"De los impactos de asteroides que recibe cada día",
+"De la luz y el calor que emite el propio Júpiter"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "jup22",
+"tema": "Júpiter",
+"lugar": 2,
+"nivel": 3,
+"texto": "Ganímedes es la única luna conocida con campo magnético propio.",
+"explica": "Lo descubrió la sonda Galileo en 1996, y produce auroras.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "jup23",
+"tema": "Júpiter",
+"lugar": 2,
+"nivel": 3,
+"texto": "Mientras Ganímedes da una vuelta a Júpiter, ¿cuántas da Ío?",
+"explica": "Ío, Europa y Ganímedes están sincronizadas: por cada vuelta de Ganímedes, Europa da 2 e Ío da 4.",
+"op": [
+"Cuatro",
+"Una",
+"Dos",
+"Diez"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "jup24",
+"tema": "Júpiter",
+"lugar": 1,
+"nivel": 3,
+"texto": "Europa es más chica que la Luna. ¿Cuánta agua podría tener su océano?",
+"explica": "Sería un océano de entre 60 y 150 km de profundidad.",
+"op": [
+"El doble que todos los océanos de la Tierra",
+"La misma que el lago más grande de la Tierra",
+"La mitad que el océano Atlántico",
+"Ninguna, porque es solo de roca"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "jup25",
+"tema": "Júpiter",
+"lugar": null,
+"nivel": 3,
+"texto": "¿Por qué fue tan importante descubrir lunas alrededor de Júpiter?",
+"explica": "Fue una prueba contra la idea de que la Tierra era el centro de todo.",
+"op": [
+"Porque mostró que no todo gira alrededor de la Tierra",
+"Porque probó que hay vida fuera de la Tierra",
+"Porque demostró que Júpiter es una estrella apagada",
+"Porque explicó por qué hay mareas en la Tierra"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "jup26",
+"tema": "Júpiter",
+"lugar": null,
+"nivel": 3,
+"texto": "¿Qué estudia la sonda Juno desde 2016?",
+"explica": "Mostró, entre otras cosas, que su núcleo no tiene un borde definido.",
+"op": [
+"El interior y la atmósfera de Júpiter",
+"Los anillos y las lunas de Saturno",
+"El suelo y los polos de Marte",
+"Las nubes y los volcanes de Venus"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "jup27",
+"tema": "Júpiter",
+"lugar": null,
+"nivel": 3,
+"texto": "Júpiter tiene más masa que el Sol.",
+"explica": "El Sol tiene unas mil veces la masa de Júpiter y más del 99 % de la masa del Sistema Solar.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 1,
+"tipo": "vf"
+},
+{
+"id": "jup28",
+"tema": "Júpiter",
+"lugar": 0,
+"nivel": 3,
+"texto": "¿Qué produce Ío al expulsar material al espacio?",
+"explica": "Pierde cerca de una tonelada por segundo, que alimenta las auroras de Júpiter.",
+"op": [
+"Un anillo de partículas cargadas alrededor de Júpiter",
+"Los anillos de hielo que se ven alrededor de Saturno",
+"El cinturón de asteroides entre Marte y Júpiter",
+"Una lluvia de lava constante sobre la luna Europa"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "sat01",
+"tema": "Saturno",
+"lugar": 0,
+"nivel": 1,
+"texto": "¿De qué están hechos principalmente los anillos de Saturno?",
+"explica": "Son incontables trozos de hielo con algo de roca y polvo.",
+"op": [
+"De hielo de agua",
+"De gas",
+"De lava enfriada",
+"De metal"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "sat02",
+"tema": "Saturno",
+"lugar": null,
+"nivel": 1,
+"texto": "¿Qué lugar ocupa Saturno contando desde el Sol?",
+"explica": "Está entre Júpiter y Urano.",
+"op": [
+"El sexto",
+"El tercero",
+"El cuarto",
+"El octavo"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "sat03",
+"tema": "Saturno",
+"lugar": null,
+"nivel": 1,
+"texto": "Saturno es un gigante gaseoso, como Júpiter.",
+"explica": "Los dos están hechos sobre todo de hidrógeno y helio.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "sat04",
+"tema": "Saturno",
+"lugar": 1,
+"nivel": 1,
+"texto": "¿Cuál es la luna más grande de Saturno?",
+"explica": "Es la segunda más grande del Sistema Solar, después de Ganímedes.",
+"op": [
+"Titán",
+"Europa",
+"Encélado",
+"Tritón"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "sat05",
+"tema": "Saturno",
+"lugar": 2,
+"nivel": 1,
+"texto": "¿Qué sale disparado al espacio desde Encélado?",
+"explica": "Salen por grietas cercanas a su polo sur.",
+"op": [
+"Chorros de agua y hielo",
+"Ríos de lava encendida",
+"Arena y polvo rojo",
+"Nubes de ácido sulfúrico"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "sat06",
+"tema": "Saturno",
+"lugar": 0,
+"nivel": 1,
+"texto": "Los anillos de Saturno son una sola pieza sólida.",
+"explica": "Son millones de trozos sueltos, desde granos de polvo hasta bloques como casas.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 1,
+"tipo": "vf"
+},
+{
+"id": "sat07",
+"tema": "Saturno",
+"lugar": null,
+"nivel": 1,
+"texto": "¿Qué planeta es más grande que Saturno?",
+"explica": "Saturno es el segundo: es unas 9 veces más ancho que la Tierra.",
+"op": [
+"Júpiter",
+"Urano",
+"La Tierra",
+"Neptuno"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "sat08",
+"tema": "Saturno",
+"lugar": null,
+"nivel": 1,
+"texto": "Saturno se puede ver a simple vista desde la Tierra.",
+"explica": "Se ve como un punto brillante amarillento. Para ver los anillos hace falta un telescopio.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "sat09",
+"tema": "Saturno",
+"lugar": 1,
+"nivel": 1,
+"texto": "¿Qué se ve en Titán desde el espacio con una cámara común?",
+"explica": "Tiene una atmósfera espesa que tapa la superficie.",
+"op": [
+"Una neblina anaranjada",
+"Un océano azul",
+"Anillos muy finos",
+"Volcanes con lava"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "sat10",
+"tema": "Saturno",
+"lugar": null,
+"nivel": 2,
+"texto": "Saturno es, en promedio, menos denso que el agua.",
+"explica": "Su densidad media es de 687 kg/m³ y la del agua es de unos 1.000 kg/m³.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "sat11",
+"tema": "Saturno",
+"lugar": 1,
+"nivel": 2,
+"texto": "Titán tiene ríos, lagos y mares. ¿De qué son?",
+"explica": "Es el único lugar conocido, además de la Tierra, con líquidos en la superficie.",
+"op": [
+"De metano y etano líquidos",
+"De agua salada muy fría",
+"De lava que nunca se enfría",
+"De ácido sulfúrico"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "sat12",
+"tema": "Saturno",
+"lugar": null,
+"nivel": 2,
+"texto": "¿Qué sonda estudió Saturno entre 2004 y 2017?",
+"explica": "Al final se la dirigió hacia Saturno para que no contaminara sus lunas.",
+"op": [
+"Cassini",
+"Mariner 10",
+"Perseverance",
+"Magellan"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "sat13",
+"tema": "Saturno",
+"lugar": 0,
+"nivel": 2,
+"texto": "¿Cuánto miden de espesor los anillos principales de Saturno, en general?",
+"explica": "Son anchísimos, pero muy finos.",
+"op": [
+"Unos 10 metros",
+"Unos 1.000 km",
+"Lo mismo que la Tierra",
+"1 centímetro"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "sat14",
+"tema": "Saturno",
+"lugar": 0,
+"nivel": 2,
+"texto": "¿Por qué a veces casi no se ven los anillos de Saturno desde la Tierra?",
+"explica": "Ocurre cada 13 a 15 años, según la inclinación con que vemos el planeta.",
+"op": [
+"Porque quedan de canto hacia nosotros",
+"Porque se derriten",
+"Porque los tapan sus lunas",
+"Porque desaparecen cada invierno"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "sat15",
+"tema": "Saturno",
+"lugar": 1,
+"nivel": 2,
+"texto": "¿Cuál es el gas principal de la atmósfera de Titán?",
+"explica": "En eso se parece a la de la Tierra, pero no tiene oxígeno y es muchísimo más fría.",
+"op": [
+"Nitrógeno",
+"Oxígeno",
+"Hidrógeno",
+"Helio"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "sat16",
+"tema": "Saturno",
+"lugar": 2,
+"nivel": 2,
+"texto": "¿Por qué Encélado se ve tan brillante?",
+"explica": "Es uno de los objetos que más luz reflejan del Sistema Solar.",
+"op": [
+"Porque su hielo refleja casi toda la luz",
+"Porque produce su propia luz, como una estrella",
+"Porque está cubierto de lava encendida",
+"Porque su superficie es de metal pulido"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "sat17",
+"tema": "Saturno",
+"lugar": 2,
+"nivel": 2,
+"texto": "Bajo el hielo de Encélado hay un océano de agua líquida.",
+"explica": "Lo mostraron las mediciones de la sonda Cassini.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "sat18",
+"tema": "Saturno",
+"lugar": null,
+"nivel": 2,
+"texto": "¿Cuánto tarda Saturno en dar una vuelta al Sol, aproximadamente?",
+"explica": "Está unas 9,5 veces más lejos del Sol que la Tierra.",
+"op": [
+"29 años terrestres",
+"1 año terrestre",
+"12 años terrestres",
+"84 años terrestres"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "sat19",
+"tema": "Saturno",
+"lugar": null,
+"nivel": 2,
+"texto": "¿Qué forma tiene la corriente de vientos del polo norte de Saturno?",
+"explica": "Mide unos 30.000 km de ancho. La sonda Cassini lo fotografió de cerca.",
+"op": [
+"Un hexágono",
+"Un triángulo",
+"Una estrella",
+"Un cuadrado"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "sat20",
+"tema": "Saturno",
+"lugar": null,
+"nivel": 3,
+"texto": "Saturno flotaría en una pileta gigante. ¿Qué propiedad lo explica?",
+"explica": "Es solo una comparación, pero muestra lo liviano que es para su tamaño.",
+"op": [
+"Su densidad media es menor que la del agua",
+"Su gravedad es mucho menor que la de la Luna",
+"Sus anillos lo sostienen como un salvavidas",
+"Su temperatura es más baja que la del hielo"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "sat21",
+"tema": "Saturno",
+"lugar": 1,
+"nivel": 3,
+"texto": "¿Qué logró la sonda Huygens en 2005?",
+"explica": "Es el aterrizaje más lejano hecho hasta ahora.",
+"op": [
+"Posarse en Titán",
+"Posarse en Saturno",
+"Traer hielo de los anillos",
+"Orbitar Plutón"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "sat22",
+"tema": "Saturno",
+"lugar": 2,
+"nivel": 3,
+"texto": "¿Qué anillo de Saturno se alimenta con el material que expulsa Encélado?",
+"explica": "Es un anillo ancho y tenue formado por granitos de hielo.",
+"op": [
+"El anillo E",
+"Ninguno",
+"El anillo A",
+"Todos por igual"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "sat23",
+"tema": "Saturno",
+"lugar": 0,
+"nivel": 3,
+"texto": "¿Qué es la División de Cassini?",
+"explica": "Mide unos 4.700 km de ancho y separa los anillos A y B.",
+"op": [
+"Un espacio entre dos anillos de Saturno",
+"Una grieta en el hielo de Encélado",
+"Una de las partes de la sonda Cassini",
+"Un valle muy profundo de Titán"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "sat24",
+"tema": "Saturno",
+"lugar": 2,
+"nivel": 3,
+"texto": "¿Cómo se pudo analizar el océano de Encélado sin perforar el hielo?",
+"explica": "Cassini encontró agua, sales y compuestos con carbono.",
+"op": [
+"La sonda atravesó los chorros que salen al espacio",
+"Un robot se posó y derritió el hielo con calor",
+"Se trajo a la Tierra un trozo de su superficie",
+"Se lo observó con un telescopio desde la Tierra"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "sat25",
+"tema": "Saturno",
+"lugar": 1,
+"nivel": 3,
+"texto": "En Titán llueve agua líquida.",
+"explica": "Llueve metano líquido. Con unos −179 °C, el agua está congelada y dura como roca.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 1,
+"tipo": "vf"
+},
+{
+"id": "sat26",
+"tema": "Saturno",
+"lugar": 0,
+"nivel": 3,
+"texto": "¿Qué mantiene ordenados y con bordes definidos a algunos anillos de Saturno?",
+"explica": "Se las llama lunas pastoras.",
+"op": [
+"La gravedad de pequeñas lunas",
+"El viento que sopla entre ellos",
+"La luz y el calor del Sol",
+"El campo magnético de Titán"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "sat27",
+"tema": "Saturno",
+"lugar": null,
+"nivel": 3,
+"texto": "Saturno tiene estaciones que duran más de siete años cada una.",
+"explica": "Su eje está inclinado unos 27° y su año dura unos 29 años terrestres.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "ura01",
+"tema": "Urano",
+"lugar": null,
+"nivel": 1,
+"texto": "¿Qué tiene de particular la rotación de Urano?",
+"explica": "Su eje está inclinado unos 98°.",
+"op": [
+"Gira casi acostado",
+"No gira",
+"Gira más rápido que todos",
+"Cambia de sentido cada año"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ura02",
+"tema": "Urano",
+"lugar": null,
+"nivel": 1,
+"texto": "¿Qué lugar ocupa Urano contando desde el Sol?",
+"explica": "Está entre Saturno y Neptuno.",
+"op": [
+"El séptimo",
+"El quinto",
+"El sexto",
+"El octavo"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ura03",
+"tema": "Urano",
+"lugar": null,
+"nivel": 1,
+"texto": "¿De qué color se ve Urano?",
+"explica": "El metano de su atmósfera absorbe la luz roja.",
+"op": [
+"Celeste verdoso",
+"Rojo anaranjado",
+"Amarillo pálido",
+"Blanco con franjas"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ura04",
+"tema": "Urano",
+"lugar": null,
+"nivel": 1,
+"texto": "Urano también tiene anillos.",
+"explica": "Tiene 13 anillos conocidos, oscuros y tenues.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "ura05",
+"tema": "Urano",
+"lugar": 1,
+"nivel": 1,
+"texto": "¿Cuál es la luna más grande de Urano?",
+"explica": "Mide unos 1.600 km de diámetro, menos de la mitad que nuestra Luna.",
+"op": [
+"Titania",
+"Titán",
+"Miranda",
+"Fobos"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ura06",
+"tema": "Urano",
+"lugar": 2,
+"nivel": 1,
+"texto": "¿Qué es Oberón?",
+"explica": "Es la segunda luna más grande de Urano.",
+"op": [
+"Una luna de Urano",
+"Un cráter de Marte",
+"Un planeta enano",
+"Una sonda"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ura07",
+"tema": "Urano",
+"lugar": 0,
+"nivel": 1,
+"texto": "¿Qué es Miranda?",
+"explica": "Es la más chica de sus cinco lunas principales.",
+"op": [
+"Una luna de Urano",
+"Un anillo de Saturno",
+"Un cometa",
+"Un volcán de Venus"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ura08",
+"tema": "Urano",
+"lugar": null,
+"nivel": 1,
+"texto": "Urano es un planeta rocoso como la Tierra.",
+"explica": "Es un gigante helado, sin una superficie sólida donde pararse.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 1,
+"tipo": "vf"
+},
+{
+"id": "ura09",
+"tema": "Urano",
+"lugar": null,
+"nivel": 1,
+"texto": "¿Cuántas veces más ancho que la Tierra es Urano, aproximadamente?",
+"explica": "Mide unos 51.100 km de diámetro.",
+"op": [
+"4 veces",
+"Igual",
+"11 veces",
+"100 veces"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ura10",
+"tema": "Urano",
+"lugar": null,
+"nivel": 2,
+"texto": "¿Cómo se clasifica a Urano?",
+"explica": "La mayor parte de su masa es un fluido denso de agua, metano y amoníaco.",
+"op": [
+"Gigante helado",
+"Gigante gaseoso",
+"Planeta rocoso",
+"Planeta enano"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ura11",
+"tema": "Urano",
+"lugar": null,
+"nivel": 2,
+"texto": "¿Qué gas le da a Urano su color?",
+"explica": "Absorbe la luz roja y refleja la azul y la verde.",
+"op": [
+"El metano",
+"El oxígeno",
+"El azufre",
+"El helio"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ura12",
+"tema": "Urano",
+"lugar": null,
+"nivel": 2,
+"texto": "¿Qué consecuencia tiene que Urano gire casi acostado?",
+"explica": "Durante unos 21 años, la mitad del planeta queda en un invierno a oscuras.",
+"op": [
+"Tiene estaciones extremas",
+"Nunca tiene noches",
+"No puede tener lunas",
+"Perdió sus anillos"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ura13",
+"tema": "Urano",
+"lugar": null,
+"nivel": 2,
+"texto": "¿Quién descubrió Urano en 1781?",
+"explica": "Fue el primer planeta descubierto con un telescopio.",
+"op": [
+"William Herschel",
+"Galileo Galilei",
+"Isaac Newton",
+"Albert Einstein"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ura14",
+"tema": "Urano",
+"lugar": null,
+"nivel": 2,
+"texto": "¿Qué sonda visitó Urano?",
+"explica": "Pasó en 1986, y es la única que lo visitó hasta ahora.",
+"op": [
+"Voyager 2",
+"Cassini",
+"Juno",
+"Venera 13"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ura15",
+"tema": "Urano",
+"lugar": 1,
+"nivel": 2,
+"texto": "¿De qué escritor vienen los nombres Titania y Oberón?",
+"explica": "Son la reina y el rey de las hadas de Sueño de una noche de verano.",
+"op": [
+"William Shakespeare",
+"Miguel de Cervantes",
+"Homero",
+"Horacio Quiroga"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ura16",
+"tema": "Urano",
+"lugar": 0,
+"nivel": 2,
+"texto": "¿Qué hay en Miranda que llama tanto la atención?",
+"explica": "Es muy chica, pero tiene cañones hasta 12 veces más profundos que el Gran Cañón.",
+"op": [
+"Acantilados y cañones enormes",
+"Lagos y ríos de metano",
+"Volcanes con lava activa",
+"Anillos de hielo propios"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ura17",
+"tema": "Urano",
+"lugar": 2,
+"nivel": 2,
+"texto": "¿Qué indica que Oberón esté cubierto de cráteres?",
+"explica": "Hubo poca actividad que borrara los impactos.",
+"op": [
+"Que su superficie es antigua",
+"Que es muy joven",
+"Que tiene océanos líquidos en la superficie",
+"Que es gaseoso"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ura18",
+"tema": "Urano",
+"lugar": 1,
+"nivel": 2,
+"texto": "¿Qué muestran las fotos de la superficie de Titania?",
+"explica": "Algunos valles tienen más de 1.000 km de largo.",
+"op": [
+"Grandes valles y fallas",
+"Mares y ríos líquidos",
+"Volcanes con lava activa",
+"Nubes y tormentas"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ura19",
+"tema": "Urano",
+"lugar": 2,
+"nivel": 2,
+"texto": "Titania y Oberón fueron descubiertas por la misma persona que descubrió Urano.",
+"explica": "William Herschel las encontró en 1787, seis años después de descubrir el planeta.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "ura20",
+"tema": "Urano",
+"lugar": null,
+"nivel": 2,
+"texto": "Un año de Urano dura unos 84 años terrestres.",
+"explica": "Casi toda la vida de una persona.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "ura21",
+"tema": "Urano",
+"lugar": null,
+"nivel": 3,
+"texto": "¿Cuál es una explicación posible de la inclinación de Urano?",
+"explica": "Un cuerpo del tamaño de la Tierra pudo haberlo volcado cuando era joven.",
+"op": [
+"Un gran choque en el pasado",
+"El peso de sus anillos",
+"El viento solar",
+"La atracción de la Tierra"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ura22",
+"tema": "Urano",
+"lugar": 0,
+"nivel": 3,
+"texto": "Si dejaras caer una piedra desde el acantilado más alto de Miranda, ¿cuánto tardaría en llegar abajo?",
+"explica": "La gravedad es muy baja y el acantilado mide muchos kilómetros.",
+"op": [
+"Unos 10 minutos",
+"1 segundo",
+"Unos 20 segundos",
+"Un año"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ura23",
+"tema": "Urano",
+"lugar": null,
+"nivel": 3,
+"texto": "Neptuno es siempre más frío que Urano porque está más lejos del Sol.",
+"explica": "La temperatura más baja medida en la atmósfera de un planeta es de Urano: −224 °C. Emite muy poco calor interno.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 1,
+"tipo": "vf"
+},
+{
+"id": "ura24",
+"tema": "Urano",
+"lugar": 1,
+"nivel": 3,
+"texto": "¿De qué están hechas las lunas grandes de Urano, como Titania?",
+"explica": "Se deduce de su densidad, intermedia entre la del hielo y la de la roca.",
+"op": [
+"De hielo y roca en partes parecidas",
+"De hierro y níquel casi puros",
+"De gas, igual que el planeta",
+"De azufre líquido y lava"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ura25",
+"tema": "Urano",
+"lugar": 2,
+"nivel": 3,
+"texto": "¿Qué se vio en Oberón en las imágenes de Voyager 2, además de cráteres?",
+"explica": "Es bastante alta para una luna que mide unos 1.500 km.",
+"op": [
+"Una montaña de unos 6 km de altura",
+"Un río de metano de 6 km de largo",
+"Un volcán activo que lanzaba lava",
+"Un géiser de agua muy alto"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ura26",
+"tema": "Urano",
+"lugar": 0,
+"nivel": 3,
+"texto": "¿Quién descubrió Miranda en 1948?",
+"explica": "También descubrió Nereida, y el cinturón de Kuiper lleva su nombre.",
+"op": [
+"Gerard Kuiper",
+"William Herschel",
+"Edwin Hubble",
+"Carl Sagan"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ura27",
+"tema": "Urano",
+"lugar": null,
+"nivel": 3,
+"texto": "¿Qué tiene de raro el campo magnético de Urano?",
+"explica": "La diferencia es de casi 60°, y además no pasa por el centro del planeta.",
+"op": [
+"Está muy inclinado respecto de su eje de rotación",
+"Es el único planeta que no tiene campo magnético",
+"Apunta siempre hacia el Sol, sin importar la rotación",
+"Lo producen sus lunas y no el planeta"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "ura28",
+"tema": "Urano",
+"lugar": 1,
+"nivel": 3,
+"texto": "Ya hubo sondas que orbitaron Titania.",
+"explica": "Solo la fotografió Voyager 2 al pasar en 1986. Ninguna sonda orbitó Urano ni sus lunas.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 1,
+"tipo": "vf"
+},
+{
+"id": "nep01",
+"tema": "Neptuno",
+"lugar": null,
+"nivel": 1,
+"texto": "¿Cuál es el planeta más lejano del Sol?",
+"explica": "Está unas 30 veces más lejos del Sol que la Tierra.",
+"op": [
+"Neptuno",
+"Urano",
+"Saturno",
+"Marte"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "nep02",
+"tema": "Neptuno",
+"lugar": null,
+"nivel": 1,
+"texto": "Neptuno es de color azul.",
+"explica": "El metano de su atmósfera absorbe la luz roja.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "nep03",
+"tema": "Neptuno",
+"lugar": 0,
+"nivel": 1,
+"texto": "¿Cuál es la luna más grande de Neptuno?",
+"explica": "Mide unos 2.700 km de diámetro.",
+"op": [
+"Tritón",
+"Titán",
+"Europa",
+"Nereida"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "nep04",
+"tema": "Neptuno",
+"lugar": null,
+"nivel": 1,
+"texto": "Neptuno se puede ver a simple vista.",
+"explica": "Es el único de los ocho planetas que no se ve sin telescopio o binoculares.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 1,
+"tipo": "vf"
+},
+{
+"id": "nep05",
+"tema": "Neptuno",
+"lugar": null,
+"nivel": 1,
+"texto": "¿A qué otro planeta se parece más Neptuno en tamaño y composición?",
+"explica": "Los dos son gigantes helados.",
+"op": [
+"A Urano",
+"A Marte",
+"A Mercurio",
+"A Venus"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "nep06",
+"tema": "Neptuno",
+"lugar": 1,
+"nivel": 1,
+"texto": "¿Qué es Proteo?",
+"explica": "Es la segunda luna más grande de Neptuno.",
+"op": [
+"Una luna de Neptuno",
+"Un planeta enano",
+"Un cráter de la Luna",
+"Un telescopio"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "nep07",
+"tema": "Neptuno",
+"lugar": 2,
+"nivel": 1,
+"texto": "¿Qué es Nereida?",
+"explica": "Su nombre viene de las ninfas del mar de la mitología griega.",
+"op": [
+"Una luna de Neptuno",
+"Una sonda",
+"Un anillo de Urano",
+"Una estrella"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "nep08",
+"tema": "Neptuno",
+"lugar": 0,
+"nivel": 1,
+"texto": "¿Cómo es la superficie de Tritón?",
+"explica": "Está a unos −235 °C: es una de las superficies más frías que se conocen.",
+"op": [
+"Helada y muy fría",
+"Cubierta de lava",
+"Un océano tibio",
+"Un desierto caliente"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "nep09",
+"tema": "Neptuno",
+"lugar": null,
+"nivel": 1,
+"texto": "¿A qué dios debe su nombre Neptuno?",
+"explica": "Sus lunas también tienen nombres relacionados con el mar.",
+"op": [
+"Al dios romano del mar",
+"Al dios de la guerra",
+"Al dios del Sol",
+"Al dios del vino"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "nep10",
+"tema": "Neptuno",
+"lugar": null,
+"nivel": 2,
+"texto": "Neptuno recorre su órbita más lentamente que la Tierra.",
+"explica": "Cuanto más lejos del Sol, más lento avanza un planeta. Neptuno va a unos 5 km/s y la Tierra a unos 30.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "nep11",
+"tema": "Neptuno",
+"lugar": null,
+"nivel": 2,
+"texto": "Urano y Neptuno son gigantes gaseosos iguales a Júpiter.",
+"explica": "Son gigantes helados: la mayor parte de su masa es un fluido denso de agua, metano y amoníaco.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 1,
+"tipo": "vf"
+},
+{
+"id": "nep12",
+"tema": "Neptuno",
+"lugar": null,
+"nivel": 2,
+"texto": "¿Cómo se descubrió Neptuno?",
+"explica": "Su gravedad alteraba la órbita de Urano, y se calculó dónde buscarlo.",
+"op": [
+"Con cálculos, antes de verlo",
+"Mirando a simple vista",
+"Con fotos de una sonda",
+"Al estudiar sus anillos"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "nep13",
+"tema": "Neptuno",
+"lugar": null,
+"nivel": 2,
+"texto": "¿Cuánto dura el año de Neptuno, aproximadamente?",
+"explica": "Se lo descubrió en 1846, y recién en 2011 completó su primera vuelta desde entonces.",
+"op": [
+"165 años terrestres",
+"12 años terrestres",
+"29 años terrestres",
+"1.000 años terrestres"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "nep14",
+"tema": "Neptuno",
+"lugar": null,
+"nivel": 2,
+"texto": "¿Qué récord tiene la atmósfera de Neptuno?",
+"explica": "Superan los 2.000 km por hora.",
+"op": [
+"Los vientos más rápidos",
+"El aire más limpio",
+"La mayor cantidad de oxígeno",
+"La temperatura más alta"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "nep15",
+"tema": "Neptuno",
+"lugar": 0,
+"nivel": 2,
+"texto": "¿Qué tiene de raro la órbita de Tritón?",
+"explica": "Es la única luna grande del Sistema Solar que orbita así.",
+"op": [
+"Va en sentido contrario a la rotación de Neptuno",
+"Pasa muy cerca de Urano en cada vuelta",
+"Cruza los anillos en cada vuelta",
+"Cambia de sentido cada diez años"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "nep16",
+"tema": "Neptuno",
+"lugar": 0,
+"nivel": 2,
+"texto": "¿Qué vio Voyager 2 en Tritón en 1989?",
+"explica": "Es una de las pocas lunas con actividad geológica.",
+"op": [
+"Géiseres activos",
+"Ríos de lava",
+"Un lago de agua",
+"Huellas de vida"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "nep17",
+"tema": "Neptuno",
+"lugar": 1,
+"nivel": 2,
+"texto": "¿Por qué Proteo no se descubrió antes de 1989?",
+"explica": "Refleja solo cerca del 6 % de la luz que recibe. Lo encontró Voyager 2.",
+"op": [
+"Porque es muy oscuro y está cerca de Neptuno",
+"Porque se formó después de esa fecha",
+"Porque siempre estaba detrás del Sol",
+"Porque lo tapaban los anillos de Neptuno"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "nep18",
+"tema": "Neptuno",
+"lugar": 1,
+"nivel": 2,
+"texto": "¿Qué forma tiene Proteo?",
+"explica": "Es casi lo más grande que puede ser un cuerpo sin volverse redondo.",
+"op": [
+"Irregular, parecida a una caja",
+"Esférica, casi perfecta",
+"Plana, parecida a un disco",
+"Alargada, con dos puntas"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "nep19",
+"tema": "Neptuno",
+"lugar": 2,
+"nivel": 2,
+"texto": "¿Cómo es la órbita de Nereida?",
+"explica": "Es una de las más alargadas entre todas las lunas conocidas.",
+"op": [
+"Muy alargada",
+"Un círculo perfecto",
+"Pegada al planeta",
+"Alrededor de Urano"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "nep20",
+"tema": "Neptuno",
+"lugar": 2,
+"nivel": 2,
+"texto": "Nereida tarda casi un año terrestre en dar una vuelta a Neptuno.",
+"explica": "Tarda unos 360 días. Tritón tarda menos de 6.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "nep21",
+"tema": "Neptuno",
+"lugar": 0,
+"nivel": 3,
+"texto": "Tritón orbita al revés que la rotación de Neptuno. ¿Qué sugiere esto?",
+"explica": "Se cree que antes era un objeto del cinturón de Kuiper, parecido a Plutón.",
+"op": [
+"Que Neptuno lo capturó",
+"Que se formó de un pedazo de Neptuno",
+"Que está por salir del Sistema Solar",
+"Que es más grande que Neptuno"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "nep22",
+"tema": "Neptuno",
+"lugar": 0,
+"nivel": 3,
+"texto": "¿De qué está cubierta principalmente la superficie de Tritón?",
+"explica": "Hace tanto frío que el gas principal de nuestra atmósfera allí es hielo.",
+"op": [
+"De nitrógeno congelado",
+"De agua líquida salada",
+"De azufre y lava fría",
+"De polvo rojo de hierro"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "nep23",
+"tema": "Neptuno",
+"lugar": 2,
+"nivel": 3,
+"texto": "¿Qué pudo haber alterado la órbita de Nereida?",
+"explica": "Otra posibilidad es que Nereida también sea un cuerpo capturado.",
+"op": [
+"La captura de Tritón",
+"Un eclipse",
+"El viento de Neptuno",
+"La sonda Voyager 2"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "nep24",
+"tema": "Neptuno",
+"lugar": 1,
+"nivel": 3,
+"texto": "¿Por qué Proteo no es redondo si es tan grande?",
+"explica": "Con un poco más de masa, su propia gravedad lo redondearía.",
+"op": [
+"Porque su gravedad no alcanza para darle forma esférica",
+"Porque está hecho de gas y cambia de forma todo el tiempo",
+"Porque los vientos de Neptuno lo fueron desgastando",
+"Porque gira tan rápido que se estiró"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "nep25",
+"tema": "Neptuno",
+"lugar": null,
+"nivel": 3,
+"texto": "¿Cuánto tarda la luz del Sol en llegar a Neptuno?",
+"explica": "A la Tierra llega en unos 8 minutos.",
+"op": [
+"Unas 4 horas",
+"8 minutos",
+"1 segundo",
+"Un año"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "nep26",
+"tema": "Neptuno",
+"lugar": null,
+"nivel": 3,
+"texto": "La Gran Mancha Oscura que se vio en Neptuno en 1989 ya desapareció.",
+"explica": "Era una tormenta. Cuando el telescopio Hubble miró años después, ya no estaba.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "nep27",
+"tema": "Neptuno",
+"lugar": 1,
+"nivel": 3,
+"texto": "Las lunas de Neptuno se descubrieron todas con sondas espaciales.",
+"explica": "Tritón y Nereida se descubrieron con telescopios desde la Tierra, en 1846 y 1949.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 1,
+"tipo": "vf"
+},
+{
+"id": "nep28",
+"tema": "Neptuno",
+"lugar": 2,
+"nivel": 3,
+"texto": "La distancia entre Nereida y Neptuno cambia muchísimo durante su órbita. ¿Cuándo se mueve más rápido?",
+"explica": "Lo explica la segunda ley de Kepler, que también vale para los planetas.",
+"op": [
+"Cuando está más cerca de Neptuno",
+"Cuando está más lejos de Neptuno",
+"Cuando está a mitad de camino",
+"Siempre se mueve a la misma velocidad"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen01",
+"tema": "General",
+"lugar": null,
+"nivel": 1,
+"texto": "¿Cuántos planetas tiene el Sistema Solar?",
+"explica": "Son Mercurio, Venus, la Tierra, Marte, Júpiter, Saturno, Urano y Neptuno.",
+"op": [
+"Ocho",
+"Siete",
+"Nueve",
+"Doce"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen02",
+"tema": "General",
+"lugar": null,
+"nivel": 1,
+"texto": "¿Cuáles son los planetas rocosos?",
+"explica": "Son los cuatro más cercanos al Sol.",
+"op": [
+"Mercurio, Venus, la Tierra y Marte",
+"Júpiter, Saturno, Urano y Neptuno",
+"Solo la Tierra y Marte",
+"Venus, Júpiter y Neptuno"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen03",
+"tema": "General",
+"lugar": null,
+"nivel": 1,
+"texto": "¿Qué es el Sol?",
+"explica": "Produce energía en su núcleo al convertir hidrógeno en helio.",
+"op": [
+"Una estrella",
+"Un planeta",
+"Un cometa",
+"Una galaxia"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen04",
+"tema": "General",
+"lugar": null,
+"nivel": 1,
+"texto": "Los planetas no tienen luz propia: reflejan la del Sol.",
+"explica": "Por eso los vemos brillar en el cielo.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "gen05",
+"tema": "General",
+"lugar": 16,
+"nivel": 1,
+"texto": "¿Dónde está el cinturón principal de asteroides?",
+"explica": "Allí están la mayoría de los asteroides conocidos.",
+"op": [
+"Entre Marte y Júpiter",
+"Entre la Tierra y la Luna",
+"Después de Neptuno",
+"Alrededor de Saturno"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen06",
+"tema": "General",
+"lugar": 20,
+"nivel": 1,
+"texto": "¿De qué está hecho el núcleo de un cometa?",
+"explica": "Al acercarse al Sol, el hielo se convierte en gas y aparece la cola.",
+"op": [
+"De hielo, polvo y roca",
+"De lava, humo y cenizas",
+"De metal líquido y gas",
+"De fuego y roca fundida"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen07",
+"tema": "General",
+"lugar": 12,
+"nivel": 1,
+"texto": "Una estrella fugaz es una estrella que se cae.",
+"explica": "Es un trocito de roca o polvo que entra en la atmósfera y se pone brillante.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 1,
+"tipo": "vf"
+},
+{
+"id": "gen08",
+"tema": "General",
+"lugar": null,
+"nivel": 1,
+"texto": "¿Dónde está Plutón?",
+"explica": "Es uno de los planetas enanos conocidos.",
+"op": [
+"En el cinturón de Kuiper, más allá de Neptuno",
+"En el cinturón de asteroides, antes de Júpiter",
+"Entre las órbitas de Saturno y de Urano",
+"En la nube de Oort, rodeando otra estrella"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen09",
+"tema": "General",
+"lugar": 8,
+"nivel": 1,
+"texto": "En un eclipse de Sol, ¿qué cuerpo queda en el medio?",
+"explica": "La Luna tapa el Sol y su sombra cae sobre una parte de la Tierra.",
+"op": [
+"La Luna",
+"La Tierra",
+"El Sol",
+"Venus"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen10",
+"tema": "General",
+"lugar": 24,
+"nivel": 1,
+"texto": "¿Para qué se ponen telescopios en el espacio?",
+"explica": "La atmósfera deforma las imágenes y bloquea parte de la luz.",
+"op": [
+"Para evitar que la atmósfera dificulte la observación",
+"Para estar mucho más cerca de las estrellas",
+"Para que la gravedad no mueva las imágenes",
+"Para poder usarlos también cuando es de noche"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen11",
+"tema": "General",
+"lugar": 28,
+"nivel": 1,
+"texto": "¿Qué son Voyager 1 y Voyager 2?",
+"explica": "Se lanzaron en 1977 para estudiar los planetas gigantes.",
+"op": [
+"Sondas espaciales",
+"Planetas enanos",
+"Telescopios de Uruguay",
+"Lunas de Urano"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen12",
+"tema": "General",
+"lugar": 0,
+"nivel": 1,
+"texto": "El Sol tiene más del 99 % de la masa del Sistema Solar.",
+"explica": "Por eso su gravedad mantiene en órbita a los planetas.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "gen13",
+"tema": "General",
+"lugar": null,
+"nivel": 1,
+"texto": "¿Qué fuerza mantiene a los planetas en órbita alrededor del Sol?",
+"explica": "El Sol los atrae, y su movimiento hace que no caigan hacia él.",
+"op": [
+"La gravedad",
+"El magnetismo",
+"El viento",
+"El sonido"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen14",
+"tema": "General",
+"lugar": null,
+"nivel": 1,
+"texto": "¿Cuál es el orden correcto desde el Sol?",
+"explica": "El orden completo empieza en Mercurio y termina en Neptuno.",
+"op": [
+"Venus, la Tierra, Marte, Júpiter",
+"Marte, la Tierra, Venus, Júpiter",
+"Júpiter, Marte, Venus, la Tierra",
+"La Tierra, Venus, Júpiter, Marte"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen15",
+"tema": "General",
+"lugar": null,
+"nivel": 1,
+"texto": "El Sistema Solar está formado solo por el Sol y los planetas.",
+"explica": "También tiene lunas, planetas enanos, asteroides, cometas y polvo.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 1,
+"tipo": "vf"
+},
+{
+"id": "gen16",
+"tema": "General",
+"lugar": 4,
+"nivel": 1,
+"texto": "¿Qué es el viento solar?",
+"explica": "Son partículas con carga eléctrica que recorren todo el Sistema Solar.",
+"op": [
+"Partículas que el Sol lanza al espacio",
+"Aire caliente que sale de la Tierra",
+"Una tormenta de polvo de Marte",
+"Gas y polvo que deja un cometa"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen17",
+"tema": "General",
+"lugar": null,
+"nivel": 1,
+"texto": "¿Cuál es el planeta más grande y cuál el más chico?",
+"explica": "Júpiter mide unas 29 veces lo que mide Mercurio de ancho.",
+"op": [
+"Júpiter y Mercurio",
+"Saturno y Marte",
+"Júpiter y Plutón",
+"La Tierra y Venus"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen18",
+"tema": "General",
+"lugar": null,
+"nivel": 1,
+"texto": "¿Cuáles son los dos gigantes gaseosos?",
+"explica": "Urano y Neptuno son gigantes helados.",
+"op": [
+"Júpiter y Saturno",
+"Urano y Neptuno",
+"Venus y la Tierra",
+"Marte y Mercurio"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen19",
+"tema": "General",
+"lugar": null,
+"nivel": 2,
+"texto": "¿Qué condición no cumple Plutón para ser considerado planeta?",
+"explica": "Desde 2006 se lo clasifica como planeta enano. Tener lunas no es un requisito.",
+"op": [
+"Haber despejado la zona de su órbita",
+"Tener forma casi redonda",
+"Orbitar alrededor del Sol",
+"Tener por lo menos una luna propia"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen20",
+"tema": "General",
+"lugar": null,
+"nivel": 2,
+"texto": "¿Cuál de estos es un planeta enano?",
+"explica": "Los otros tres son lunas. Ceres está en el cinturón de asteroides.",
+"op": [
+"Ceres",
+"Titán",
+"La Luna",
+"Ío"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen21",
+"tema": "General",
+"lugar": 16,
+"nivel": 2,
+"texto": "¿Qué es Ceres?",
+"explica": "También es un planeta enano. Lo visitó la sonda Dawn.",
+"op": [
+"El objeto más grande del cinturón de asteroides",
+"La luna más grande que tiene Marte",
+"El cometa más brillante que se conoce",
+"El planeta más chico del Sistema Solar"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen22",
+"tema": "General",
+"lugar": 16,
+"nivel": 2,
+"texto": "Los asteroides son restos de la formación del Sistema Solar.",
+"explica": "La gravedad de Júpiter impidió que se juntaran para formar un planeta.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "gen23",
+"tema": "General",
+"lugar": 20,
+"nivel": 2,
+"texto": "¿Hacia dónde apunta la cola de un cometa?",
+"explica": "La luz y el viento solar empujan el gas y el polvo.",
+"op": [
+"En dirección contraria al Sol",
+"Siempre hacia la Tierra",
+"Hacia el Sol",
+"Siempre hacia atrás de su recorrido"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen24",
+"tema": "General",
+"lugar": 12,
+"nivel": 2,
+"texto": "¿Cómo se llama la roca espacial que llega a tocar el suelo?",
+"explica": "El meteoro es el destello que se ve mientras atraviesa la atmósfera.",
+"op": [
+"Meteorito",
+"Meteoro",
+"Cometa",
+"Satélite"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen25",
+"tema": "General",
+"lugar": 12,
+"nivel": 2,
+"texto": "¿Qué produce una lluvia de meteoros?",
+"explica": "Por eso cada lluvia se repite en la misma época del año.",
+"op": [
+"La Tierra atraviesa restos dejados por un cometa",
+"La Luna pierde rocas que caen a la Tierra",
+"Una estrella cercana explota y lanza polvo",
+"El Sol expulsa trozos de su superficie"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen26",
+"tema": "General",
+"lugar": 8,
+"nivel": 2,
+"texto": "¿Qué ocurre en un eclipse de Luna?",
+"explica": "Solo puede ocurrir con luna llena.",
+"op": [
+"La Tierra proyecta su sombra sobre la Luna",
+"La Luna pasa por delante del Sol",
+"La Luna deja de girar unos minutos",
+"Venus pasa justo delante de la Luna"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen27",
+"tema": "General",
+"lugar": 8,
+"nivel": 2,
+"texto": "Nunca hay que mirar un eclipse de Sol sin protección especial.",
+"explica": "La luz del Sol puede dañar los ojos de forma permanente, aunque esté casi tapado.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "gen28",
+"tema": "General",
+"lugar": 8,
+"nivel": 2,
+"texto": "¿Por qué no hay un eclipse de Sol todos los meses?",
+"explica": "Casi siempre la Luna pasa un poco por encima o por debajo del Sol.",
+"op": [
+"Porque la órbita de la Luna está un poco inclinada",
+"Porque la Luna cambia de tamaño cada mes",
+"Porque la Luna da una sola vuelta por año",
+"Porque el Sol se mueve más rápido que la Luna"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen29",
+"tema": "General",
+"lugar": 4,
+"nivel": 2,
+"texto": "¿Qué producen las partículas del viento solar al llegar a las zonas polares de la Tierra?",
+"explica": "Chocan con los gases de la atmósfera, que brillan en el cielo.",
+"op": [
+"Auroras",
+"Eclipses",
+"Mareas",
+"Terremotos"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen30",
+"tema": "General",
+"lugar": 24,
+"nivel": 2,
+"texto": "¿Qué telescopio espacial se lanzó en 2021 y observa sobre todo en infrarrojo?",
+"explica": "Puede ver a través del polvo y estudiar objetos muy lejanos.",
+"op": [
+"James Webb",
+"Hubble",
+"ALMA",
+"Voyager"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen31",
+"tema": "General",
+"lugar": 24,
+"nivel": 2,
+"texto": "¿Qué telescopio espacial está en órbita desde 1990?",
+"explica": "Tomó miles de imágenes de planetas, nebulosas y galaxias.",
+"op": [
+"Hubble",
+"James Webb",
+"Juno",
+"Los Molinos"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen32",
+"tema": "General",
+"lugar": 28,
+"nivel": 2,
+"texto": "¿Qué sonda visitó los cuatro planetas gigantes?",
+"explica": "Pasó por Júpiter, Saturno, Urano y Neptuno entre 1979 y 1989.",
+"op": [
+"Voyager 2",
+"Voyager 1",
+"Cassini",
+"Galileo"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen33",
+"tema": "General",
+"lugar": 28,
+"nivel": 2,
+"texto": "Las dos sondas Voyager ya salieron al espacio interestelar.",
+"explica": "Voyager 1 lo hizo en 2012 y Voyager 2 en 2018.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "gen34",
+"tema": "General",
+"lugar": 0,
+"nivel": 2,
+"texto": "¿Hace cuánto se formó el Sistema Solar?",
+"explica": "Se formó a partir de una nube de gas y polvo.",
+"op": [
+"Unos 4.600 millones de años",
+"Unos 65 millones de años",
+"Unos 10.000 años",
+"Unos 100 millones de años"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen35",
+"tema": "General",
+"lugar": 0,
+"nivel": 2,
+"texto": "¿De qué está hecho principalmente el Sol?",
+"explica": "En su núcleo el hidrógeno se transforma en helio y libera energía.",
+"op": [
+"Hidrógeno y helio",
+"Oxígeno y hierro",
+"Roca fundida",
+"Agua hirviendo"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen36",
+"tema": "General",
+"lugar": 0,
+"nivel": 2,
+"texto": "El Sol es una bola de fuego que se quema como una fogata.",
+"explica": "No hay combustión: su energía viene de la fusión nuclear en el núcleo.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 1,
+"tipo": "vf"
+},
+{
+"id": "gen37",
+"tema": "General",
+"lugar": null,
+"nivel": 2,
+"texto": "En las películas se oyen explosiones en el espacio, y en la realidad también se oirían.",
+"explica": "El sonido necesita un medio, como el aire, para viajar. En el vacío no se propaga.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 1,
+"tipo": "vf"
+},
+{
+"id": "gen38",
+"tema": "General",
+"lugar": null,
+"nivel": 2,
+"texto": "¿Qué diferencia principal hay entre los planetas interiores y los exteriores?",
+"explica": "Los separa el cinturón de asteroides.",
+"op": [
+"Los interiores son rocosos y los exteriores, gigantes de gas o hielo",
+"Los interiores son gigantes de gas y los exteriores, chicos y rocosos",
+"Los interiores tienen muchas lunas y los exteriores no tienen ninguna",
+"Los interiores giran alrededor del Sol y los exteriores están quietos"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen39",
+"tema": "General",
+"lugar": null,
+"nivel": 2,
+"texto": "¿Qué es una luna?",
+"explica": "También se la llama satélite natural.",
+"op": [
+"Un cuerpo que orbita un planeta u otro cuerpo menor",
+"Una estrella chica que ya se apagó",
+"Un planeta que perdió toda su atmósfera",
+"Un cometa que dejó de tener cola"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen40",
+"tema": "General",
+"lugar": null,
+"nivel": 2,
+"texto": "¿Qué planetas no tienen lunas?",
+"explica": "Los otros seis planetas tienen al menos una.",
+"op": [
+"Mercurio y Venus",
+"La Tierra y Marte",
+"Urano y Neptuno",
+"Venus y Marte"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen41",
+"tema": "General",
+"lugar": null,
+"nivel": 2,
+"texto": "¿Cómo es la órbita de los planetas, según la primera ley de Kepler?",
+"explica": "En casi todos los planetas la elipse es muy parecida a un círculo.",
+"op": [
+"Una elipse con el Sol en un foco",
+"Un círculo con el Sol en el centro",
+"Un cuadrado",
+"Una espiral"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen42",
+"tema": "General",
+"lugar": null,
+"nivel": 2,
+"texto": "¿Qué hay más allá de la órbita de Neptuno?",
+"explica": "Es una región de cuerpos helados, donde está Plutón.",
+"op": [
+"El cinturón de Kuiper",
+"El cinturón de asteroides principal",
+"Otro Sol",
+"Nada"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen43",
+"tema": "General",
+"lugar": 20,
+"nivel": 2,
+"texto": "Los cometas tienen cola solo cuando están relativamente cerca del Sol.",
+"explica": "Lejos del Sol son bolas de hielo y polvo sin cola.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "gen44",
+"tema": "General",
+"lugar": 4,
+"nivel": 2,
+"texto": "El Sol tiene períodos de mayor y menor actividad que se repiten cada unos 11 años.",
+"explica": "En los de mayor actividad hay más manchas y tormentas solares.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 0,
+"tipo": "vf"
+},
+{
+"id": "gen45",
+"tema": "General",
+"lugar": null,
+"nivel": 3,
+"texto": "¿Por qué los planetas más cercanos al Sol son rocosos?",
+"explica": "El gas y los hielos quedaron en las zonas más frías y alejadas.",
+"op": [
+"Porque cerca del Sol solo el material rocoso resistía el calor",
+"Porque el Sol los fue formando con trozos de su propia roca",
+"Porque son los más nuevos y todavía no juntaron gas",
+"Porque los cometas les quitaron el gas al chocar"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen46",
+"tema": "General",
+"lugar": null,
+"nivel": 3,
+"texto": "Según la tercera ley de Kepler, ¿qué pasa cuanto más lejos del Sol está un planeta?",
+"explica": "El recorrido es más largo, y además el planeta va más lento.",
+"op": [
+"Tarda más en dar una vuelta",
+"Tarda menos en dar una vuelta",
+"Gira más rápido sobre sí mismo",
+"Se hace más grande"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen47",
+"tema": "General",
+"lugar": null,
+"nivel": 3,
+"texto": "¿Qué es la zona habitable de una estrella?",
+"explica": "Que un planeta esté allí no significa que tenga vida.",
+"op": [
+"La región donde puede haber agua líquida en la superficie de un planeta",
+"La región alrededor de una estrella donde ya se encontró vida",
+"La parte de la superficie de una estrella que es menos caliente",
+"La región donde todos los planetas tienen aire respirable"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen48",
+"tema": "General",
+"lugar": null,
+"nivel": 3,
+"texto": "¿Qué es un exoplaneta?",
+"explica": "Ya se confirmaron miles.",
+"op": [
+"Un planeta que orbita otra estrella",
+"Un planeta que ya no existe",
+"Una luna más grande que Mercurio",
+"Un planeta enano como Plutón"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen49",
+"tema": "General",
+"lugar": 24,
+"nivel": 3,
+"texto": "¿Cómo detecta un telescopio un exoplaneta por el método del tránsito?",
+"explica": "El planeta pasa por delante de su estrella y tapa un poco de luz.",
+"op": [
+"Ve bajar un poco el brillo de la estrella",
+"Escucha los sonidos que emite el planeta",
+"Ve la sombra del planeta sobre la Tierra",
+"Le saca una foto en color a su superficie"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen50",
+"tema": "General",
+"lugar": null,
+"nivel": 3,
+"texto": "¿Qué es la nube de Oort?",
+"explica": "Nunca se observó directamente. Se deduce del recorrido de algunos cometas.",
+"op": [
+"Una región lejanísima de cuerpos helados que rodearía al Sistema Solar",
+"Una tormenta gigante que rodea a Júpiter desde hace siglos",
+"La nube de gas que quedó alrededor del Sol tras una explosión",
+"El conjunto de anillos y lunas que rodea a Saturno"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen51",
+"tema": "General",
+"lugar": 28,
+"nivel": 3,
+"texto": "¿Qué llevan las sondas Voyager por si alguien las encuentra?",
+"explica": "El disco de oro tiene saludos en 55 idiomas, música y sonidos de la naturaleza.",
+"op": [
+"Un disco con sonidos e imágenes de la Tierra",
+"Una carta escrita en todos los idiomas",
+"Semillas y muestras de agua de la Tierra",
+"Un robot capaz de hablar con otros seres"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen52",
+"tema": "General",
+"lugar": 28,
+"nivel": 3,
+"texto": "¿Qué es una asistencia gravitatoria?",
+"explica": "Así Voyager 2 pudo visitar cuatro planetas con poco combustible.",
+"op": [
+"Usar la gravedad de un planeta para acelerar o desviar una sonda",
+"Usar la luz del Sol para empujar una nave con velas muy grandes",
+"Frenar una nave con paracaídas al llegar a un planeta",
+"Crear gravedad artificial haciendo girar una nave"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen53",
+"tema": "General",
+"lugar": 16,
+"nivel": 3,
+"texto": "En el cinturón de asteroides las naves tienen que esquivar rocas todo el tiempo.",
+"explica": "En las películas parece así, pero están separados por distancias enormes. Muchas sondas lo cruzaron sin problemas.",
+"op": [
+"Verdadero",
+"Falso"
+],
+"ok": 1,
+"tipo": "vf"
+},
+{
+"id": "gen54",
+"tema": "General",
+"lugar": 20,
+"nivel": 3,
+"texto": "¿Cada cuántos años, aproximadamente, se ve el cometa Halley?",
+"explica": "Se vio en 1986 y vuelve en 2061.",
+"op": [
+"76 años",
+"1 año",
+"11 años",
+"1.000 años"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen55",
+"tema": "General",
+"lugar": 0,
+"nivel": 3,
+"texto": "¿A qué galaxia pertenece el Sistema Solar?",
+"explica": "El Sol tarda unos 230 millones de años en dar una vuelta alrededor de su centro.",
+"op": [
+"La Vía Láctea",
+"Andrómeda",
+"El Sistema Solar es una galaxia",
+"La Nube de Magallanes"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen56",
+"tema": "General",
+"lugar": 4,
+"nivel": 3,
+"texto": "¿Qué puede afectar en la Tierra una tormenta solar fuerte?",
+"explica": "Por eso se vigila la actividad del Sol.",
+"op": [
+"Satélites, comunicaciones y redes eléctricas",
+"Las mareas y las corrientes del mar",
+"La duración de los días y las noches",
+"La fuerza de gravedad del planeta"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen57",
+"tema": "General",
+"lugar": 12,
+"nivel": 3,
+"texto": "¿Qué sucedió hace unos 66 millones de años con el impacto de Chicxulub?",
+"explica": "El cráter está en México y mide cerca de 180 km.",
+"op": [
+"Una extinción masiva que incluyó a los grandes dinosaurios",
+"La formación de la Luna a partir de trozos de la Tierra",
+"La aparición de los primeros seres vivos en el océano",
+"La separación de América y África en dos continentes"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen58",
+"tema": "General",
+"lugar": null,
+"nivel": 3,
+"texto": "En una película, un planeta tiene dos soles. ¿Puede existir algo así?",
+"explica": "Kepler-16b es uno de ellos.",
+"op": [
+"Sí, se conocen planetas que orbitan dos estrellas",
+"No, porque los dos soles chocarían enseguida",
+"No, porque el planeta no podría girar",
+"Sí, pero solo dentro del Sistema Solar"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen59",
+"tema": "General",
+"lugar": 8,
+"nivel": 3,
+"texto": "El Sol es unas 400 veces más ancho que la Luna. ¿Por qué la Luna puede taparlo?",
+"explica": "Por esa coincidencia se ven casi del mismo tamaño en el cielo.",
+"op": [
+"Porque el Sol está unas 400 veces más lejos",
+"Porque la Luna se acerca mucho durante el eclipse",
+"Porque el Sol se achica durante el eclipse",
+"Porque la sombra de la Tierra tapa el resto"
+],
+"ok": 0,
+"tipo": "om"
+},
+{
+"id": "gen60",
+"tema": "General",
+"lugar": null,
+"nivel": 3,
+"texto": "¿Cuántos planetas enanos reconoce oficialmente la Unión Astronómica Internacional?",
+"explica": "Son Ceres, Plutón, Haumea, Makemake y Eris.",
+"op": [
+"Cinco",
+"Uno",
+"Ocho",
+"Cien"
+],
+"ok": 0,
+"tipo": "om"
+}
+]
