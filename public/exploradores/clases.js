@@ -80,12 +80,11 @@ const inicio = conSesion(async () => {
   id = C = vista = elegido = null;
   editado = false;
   history.replaceState(null, '', 'clases.html');
-  app.innerHTML = `<header class="barra"><h1>Grupos y calificaciones</h1><button id="partidas">Partidas</button><button id="salir">Salir</button></header><div class="cuerpo"><div class="columnas">
+  app.innerHTML = `<header class="barra"><h1>Grupos y calificaciones</h1><button id="salir">Salir</button></header>${menu('clases.html')}<div class="cuerpo"><div class="columnas">
     <div class="panel"><h2>Clases</h2>${clases.length ? `<ul class="partidas">${clases.map((c) => `<li><span><b>${esc(c.nombre)}</b><br><small class="gris">${cuantos(c.grupos, 'grupo', 'grupos')}, ${cuantos(c.estudiantes, 'estudiante', 'estudiantes')}</small></span><button data-abrir="${c.id}">Abrir</button><button class="vacio" data-borrar="${c.id}" aria-label="Borrar ${esc(c.nombre)}">Borrar</button></li>`).join('')}</ul>` : '<p>Todavía no hay clases. Creá la primera y después cargá sus grupos.</p>'}</div>
     <form class="panel"><h2>Clase nueva</h2><label>Nombre<input type="text" name="nombre" maxlength="60" placeholder="Por ejemplo, 1º 3" autocomplete="off" required></label><button class="sol grande">Crear clase</button><p class="gris">Los nombres y las notas solo se ven con tu usuario y contraseña.</p></form></div></div>`;
   const f = app.querySelector('form');
   f.onsubmit = (ev) => { ev.preventDefault(); hacer(f.querySelector('button'), conSesion(async () => { const r = await api('clase_crear', { nombre: f.nombre.value }); await abrir(r.id, 'grupos'); })); };
-  document.getElementById('partidas').onclick = () => { location.href = 'docente.html'; };
   document.getElementById('salir').onclick = (ev) => hacer(ev.target, async () => { await api('salir', {}); pedirClave(retomar); });
   app.querySelectorAll('[data-abrir]').forEach((b) => { b.onclick = () => hacer(b, () => abrir(Number(b.dataset.abrir))); });
   app.querySelectorAll('[data-borrar]').forEach((b) => {

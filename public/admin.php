@@ -31,7 +31,8 @@ function h(?string $s): string
 
 $explorers = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/') . '/exploradores/';
 
-$msg = '';
+$msg = (string)($_SESSION['msg'] ?? '');
+unset($_SESSION['msg']);
 $err = '';
 $configured = !empty($config['admin_user']) && !empty($config['admin_pass_hash']);
 
@@ -64,17 +65,10 @@ $updater = new Updater($root, (string)($config['github_repo'] ?? 'Mauricio-Gonne
 $latest = null;
 
 // Las páginas del docente de Exploradores se abren con esta misma sesión, sin volver a pedir la contraseña.
-$go = ['clases' => 'clases.html', 'docente' => 'docente.html'][(string)($_GET['ir'] ?? '')] ?? null;
+$go = ['admin' => 'admin/', 'clases' => 'clases.html', 'docente' => 'docente.html'][(string)($_GET['ir'] ?? '')] ?? null;
 if ($logged && $go !== null) {
     \Exploradores\Sesion::abrir($config, $explorers);
     header("Location: exploradores/$go");
-    exit;
-}
-
-if ($logged && ($_GET['pdf'] ?? '') === 'preguntas') {
-    require $root . '/src/Exploradores/Juego.php';
-    require $root . '/src/Exploradores/Cuestionario.php';
-    \Exploradores\Cuestionario::crear(\Exploradores\Juego::cargar($root))->Output('D', \Exploradores\Cuestionario::ARCHIVO);
     exit;
 }
 
@@ -82,7 +76,10 @@ if ($logged && $csrfOk && ($_POST['do'] ?? '') === 'update') {
     try {
         @set_time_limit(180);
         $n = $updater->update();
-        $msg = "Listo: se actualizaron $n archivos. Recargá el juego en los teléfonos y en la tele.";
+        // Se vuelve a pedir la página para que ya se vea la administración nueva, no la que estaba cargada.
+        $_SESSION['msg'] = "Listo: se actualizaron $n archivos. Recargá el juego en los teléfonos y en la tele.";
+        header('Location: admin.php');
+        exit;
     } catch (Throwable $e) {
         $err = 'No se pudo actualizar: ' . $e->getMessage();
     }
@@ -173,6 +170,7 @@ $openGroup = (string)($_POST['group'] ?? $_GET['g'] ?? '');
 <body class="phone admin">
   <header class="topbar"><div class="brand">Administración</div><?php if ($logged): ?><form method="post" class="adm-logout"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="do" value="logout"><button class="ghost">Salir</button></form><?php endif; ?></header>
   <main>
+    <nav class="adm-juegos" aria-label="Juegos"><b aria-current="page">El Financista</b><a href="<?= $logged ? '?ir=admin' : 'exploradores/admin/' ?>">🪐 Exploradores del Sistema Solar</a></nav>
     <?php if ($msg): ?><div class="adm-msg ok"><?= h($msg) ?></div><?php endif; ?>
     <?php if ($err): ?><div class="adm-msg neg"><?= h($err) ?></div><?php endif; ?>
 
@@ -213,12 +211,6 @@ $openGroup = (string)($_POST['group'] ?? $_GET['g'] ?? '');
           <button class="primary big">Actualizar ahora</button>
         </form>
         <p class="muted">Baja la última versión desde GitHub. No toca <code>config.php</code>, la base de datos, las partidas ni las imágenes que subas acá.</p>
-      </section>
-      <section class="panel">
-        <h3>Exploradores del Sistema Solar</h3>
-        <p><a href="?ir=clases" target="_blank"><b>Grupos, calificaciones y prueba individual</b></a> · <a href="?ir=docente" target="_blank">Crear y dirigir partidas</a> · <a href="?pdf=preguntas">Descargar las preguntas y respuestas (PDF)</a></p>
-        <p class="muted">En Grupos y calificaciones cargás los estudiantes, ponés las notas de las presentaciones y ves el promedio final. En la pestaña Prueba imprimís una prueba distinta para cada estudiante y la corregís con la cámara. Solo se ve con tu usuario y contraseña.</p>
-        <p class="muted">El PDF tiene todas las preguntas por categoría, con las opciones y la respuesta correcta. Solo se descarga con la sesión de administración iniciada.</p>
       </section>
       <section class="panel">
         <h3>Accesos</h3>

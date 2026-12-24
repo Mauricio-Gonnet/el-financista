@@ -386,6 +386,10 @@ input, select { border-radius: 12px; border-color: #d8d1bf; background: #fff; }
 
 /* ---- administración */
 .admin .topbar .brand { font-size: 19px; }
+.adm-juegos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+.adm-juegos > * { display: grid; place-items: center; text-align: center; padding: 12px 8px; border-radius: 14px; font-weight: 700; font-size: 16px; line-height: 1.2; }
+.adm-juegos b { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 2px var(--green2); }
+.adm-juegos a { background: #131a3a; color: #fff; text-decoration: none; }
 .adm-logout { margin: 0; }
 .adm-logout button { color: #fff; margin: 0; padding: 6px 10px; }
 .admin main { max-width: 900px; }

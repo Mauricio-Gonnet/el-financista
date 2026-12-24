@@ -1,7 +1,7 @@
 // Utilidades compartidas por el teléfono, el proyector y la planilla del docente.
 'use strict';
 
-const VERSION = '1.8';
+const VERSION = '1.9';
 const app = document.getElementById('app');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const quieto = matchMedia('(prefers-reduced-motion: reduce)');
@@ -129,4 +129,8 @@ function pedirClave(alEntrar) {
 const direccion = (codigo) => new URL(codigo ? `./?g=${codigo}` : './', location.href).href;
 const corta = () => (location.host + new URL('./', location.href).pathname).replace(/\/$/, '');
 const manual = (clase = '', texto = 'Manual del juego') => (D.manual ? `<a class="${clase}" href="${esc(D.manual)}" target="_blank" rel="noopener">${texto}</a>` : '');
+/** El juego puede abrirse en financista.…/exploradores o en su propio subdominio exploradores.…, que apunta a esta misma carpeta. */
+const financista = () => (location.hostname.startsWith('exploradores.') ? `https://${location.hostname.replace('exploradores.', 'financista.')}/admin.php` : '../admin.php');
+/** Secciones de la administración de Exploradores. */
+const menu = (aca) => `<nav class="menu" aria-label="Administración">${[['admin/', 'Inicio'], ['docente.html', 'Partidas'], ['clases.html', 'Grupos y notas'], [financista(), 'El Financista']].map(([d, t]) => `<a href="${d}" ${d === aca ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
 const pantallaCompleta = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {});

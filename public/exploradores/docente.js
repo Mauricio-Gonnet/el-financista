@@ -28,7 +28,7 @@ const inicio = conSesion(async () => {
   const propuesta = conGrupos.find((c) => c.id === claseElegida)?.id ?? conGrupos[0]?.id ?? 0;
   const propio = video?.startsWith('subidas/');
   const sel = (n, t, ops, def) => `<label>${t}<select name="${n}">${ops.map(([v, x]) => `<option value="${v}" ${v === def ? 'selected' : ''}>${x}</option>`).join('')}</select></label>`;
-  app.innerHTML = `<header class="barra"><h1>Exploradores del Sistema Solar</h1>${manual('', 'Manual para estudiantes')}<button id="salir">Salir</button></header><div class="cuerpo"><div class="columnas">
+  app.innerHTML = `<header class="barra"><h1>Exploradores del Sistema Solar</h1>${manual('', 'Manual para estudiantes')}<button id="salir">Salir</button></header>${menu('docente.html')}<div class="cuerpo"><div class="columnas">
     <form class="panel" id="crear"><h2>Partida nueva</h2>${sel('clase', 'Clase', [...conGrupos.map((c) => [c.id, `${esc(c.nombre)} (${c.grupos} ${c.grupos === 1 ? 'grupo' : 'grupos'})`]), [0, 'Sin clase: cada equipo escribe sus nombres']], propuesta)}<div class="tres">${sel('dados', 'Dados', [[2, '2 dados'], [1, '1 dado']], 2)}${sel('vueltas', 'Vueltas al Sol', [5, 4, 3, 2, 1].map((n) => [n, n]), 5)}${sel('segundos', 'Segundos por pregunta', [30, 45, 60, 90].map((n) => [n, n]), 45)}</div>
       <p class="gris" id="conclase"></p><p class="gris" id="estima"></p><button class="sol grande">Crear partida</button></form>
     <div class="panel"><h2>Grupos y calificaciones</h2><p>Cargá los estudiantes de cada grupo, calificá las presentaciones y mirá las notas finales.</p><button id="clases">Abrir grupos y notas</button></div>

@@ -81,6 +81,16 @@ function video(): ?string
     return is_file(__DIR__ . '/intro.mp4') ? 'intro.mp4?t=' . filemtime(__DIR__ . '/intro.mp4') : null;
 }
 
+/** Hojas de la presentación oral, una por planeta: planetas/1-mercurio.pdf, etc. */
+function hojas(Juego $juego): array
+{
+    $out = [];
+    foreach (glob(__DIR__ . '/planetas/[1-8]-*.pdf') ?: [] as $f) {
+        $out[] = ['nombre' => $juego->tablero['planetas'][(int)basename($f) - 1]['nombre'], 'archivo' => 'planetas/' . basename($f)];
+    }
+    return $out;
+}
+
 $carpeta = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/') . '/';
 
 try {
@@ -184,7 +194,7 @@ try {
 
         case 'listar':
             $almacen->preparar();
-            salir(['partidas' => $almacen->listar(), 'clases' => $almacen->listarClases(), 'video' => video()]);
+            salir(['partidas' => $almacen->listar(), 'clases' => $almacen->listarClases(), 'video' => video(), 'planetas' => hojas($juego)]);
 
         case 'crear':
             $almacen->preparar();

@@ -19,7 +19,7 @@ const barra = (t) => `<header class="barra"><div class="quien">${t}</div></heade
 function pedirCodigo(mensaje = '') {
   app.innerHTML = `${barra('Exploradores del Sistema Solar')}<form class="cuerpo"><h1>Entrar a la partida</h1>${mensaje ? `<p>${esc(mensaje)}</p>` : ''}
     <label>Código que muestra el proyector<input type="text" name="g" maxlength="4" autocomplete="off" autocapitalize="characters" required style="text-transform:uppercase;letter-spacing:.15em;font-weight:700"></label>
-    <div class="abajo"><button class="sol grande">Seguir</button>${D ? manual('gris centrado') : ''}<a class="gris centrado" href="docente.html">Soy docente</a></div></form>`;
+    <div class="abajo"><button class="sol grande">Seguir</button>${D ? manual('gris centrado') : ''}<a class="gris centrado" href="admin/">Soy docente</a></div></form>`;
   app.querySelector('form').onsubmit = (ev) => {
     ev.preventDefault();
     codigo = ev.target.g.value.toUpperCase().replace(/[^A-Z]/g, '');

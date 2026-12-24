@@ -28,10 +28,13 @@ Las fotos de los lotes van en `public/img/` con nombres `lote-NN-vacio.jpg`, `lo
 
 Juego de aula aparte, en `/exploradores`. Se instala con el mismo botón **Actualizar ahora** y usa la misma base, con sus propias tablas (`exp_partidas` y `exp_clases`, que se crean solas).
 
+- Administración: `/exploradores/admin` (el mismo usuario y contraseña que `admin.php`). Reúne todo lo de abajo y los PDF.
 - Teléfonos de los equipos: `/exploradores`
 - Docente: `/exploradores/docente.html` (el mismo usuario y contraseña de administración)
 - Proyector: `/exploradores/proyector.html`
 - Grupos y calificaciones: `/exploradores/clases.html`, o el enlace en `admin.php`. Los nombres y las notas están solo en la base de datos y solo se ven con la sesión de administración.
+
+Para usar una dirección propia (`exploradores.tudominio.com`), creá en cPanel el subdominio con la raíz del documento en `financista/public/exploradores`, dentro de la carpeta donde está instalado. Usa los mismos archivos, la misma base y se actualiza junto con El Financista; las direcciones de arriba siguen funcionando.
 
 El video de introducción viene con el juego (`public/exploradores/intro.mp4`). Desde la página del docente se puede subir otro, que las actualizaciones no tocan. Las naves y las construcciones también se suben desde ahí, como dos láminas que el juego corta solo.
 
