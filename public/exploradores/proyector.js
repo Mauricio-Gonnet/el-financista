@@ -43,7 +43,7 @@ function celda(i) { // fila y columna, de 0 a 8; se avanza en el sentido de las 
 function casillero(c, i) {
   const [f, k] = celda(i), l = P.lugares[i], pos = `grid-row:${f + 1};grid-column:${k + 1}`;
   if (c.tipo !== 'lugar') return `<div class="cas ${i ? 'esp' : 'sol'}" style="${pos}"><div class="nom"><div>${c.nombre}${i ? '' : '<small>Salida</small>'}</div></div></div>`;
-  return `<div class="cas" style="${pos}"><div class="f" style="background:${colorDe(c.tema)}">${c.tema}${l ? `<span style="background:${D.equipos[l.equipo].color}">${D.equipos[l.equipo].nombre}</span>` : ''}</div><div class="nom">${c.nombre}${l ? etapa(l.etapa) : ''}</div></div>`;
+  return `<div class="cas" style="${pos}"><div class="f" style="background:${colorDe(c.tema)}">${c.tema}${l ? `<span style="background:${D.equipos[l.equipo].color}">${D.equipos[l.equipo].nombre}</span>` : ''}</div><div class="nom">${c.nombre}${l?.etapa ? `<span class="obras">${[1, 2, 3].slice(0, l.etapa).map((n) => etapa(n)).join('')}</span>` : ''}</div></div>`;
 }
 
 function lado() {
@@ -85,7 +85,8 @@ function ubicar() {
     const [f, k] = celda(Number(i));
     const salto = Math.min(28, (w - 48) / Math.max(1, ids.length - 1));
     ids.forEach((id, n) => {
-      const x = 16 + k * (w + 7) + w - 38 - n * salto, y = 16 + f * (h + 7) + h - 37;
+      const lado = D.imagenes[`nave-${id}`] ? 48 : 38;
+      const x = 16 + k * (w + 7) + w - lado - n * salto, y = 16 + f * (h + 7) + h - lado + 1;
       capa.querySelector(`[data-n="${id}"]`).style.transform = `translate(${x}px, ${y}px)`;
     });
   }

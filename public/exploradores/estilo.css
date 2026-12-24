@@ -215,7 +215,8 @@ dialog.niveles { width: min(94vw, 640px); }
 .cas .f span { color: #fff; padding: 0 7px; border-radius: 4px; font-size: 16px; line-height: 20px; }
 .cas .nom { flex: 1; display: flex; align-items: flex-start; padding: 6px 6px 0 8px; font-size: 21px; font-weight: 700; line-height: .98; }
 .cas .nom small { display: block; font-size: 18px; font-weight: 500; }
-.cas .nom svg { position: absolute; left: 8px; bottom: 4px; width: 27px; height: 27px; }
+.cas .obras { position: absolute; left: 7px; bottom: 3px; display: flex; gap: 2px; }
+.cas .obras svg { width: 27px; height: 27px; }
 .centro { grid-row: 2 / 9; grid-column: 2 / 9; background: var(--tinta); color: #fff; border-radius: 12px; display: flex; overflow: hidden; }
 .centro .lado { flex: 1; display: flex; flex-direction: column; padding: 20px 26px 12px 10px; min-width: 0; }
 .centro .lado h1 { font-size: 34px; }
@@ -242,3 +243,22 @@ dialog.niveles { width: min(94vw, 640px); }
 
 .centrado { text-align: center; padding: 10px; }
 .doc .barra a { color: #fff; font-size: 20px; }
+
+/* Naves y construcciones ilustradas */
+.nave.foto { position: relative; }
+.nave.foto img { width: 92%; height: 92%; object-fit: contain; }
+.nave.foto i { display: none; }
+.obra { width: 40px; height: 40px; object-fit: contain; }
+.cas .obra { width: 34px; height: 34px; }
+.ficha-nave .nave.foto { width: 44px; height: 44px; }
+.ficha-nave .nave.foto i { display: block; position: absolute; left: -9px; bottom: -4px; padding: 1px 4px; border-radius: 5px; background: var(--tinta); font-size: 14px; font-style: normal; }
+.barra .nave.foto { width: 54px; height: 54px; }
+.elegir .nave.foto { width: 44px; height: 44px; margin-left: -2px; }
+.elegir button { gap: 5px; }
+.ofrece { display: flex; align-items: center; gap: 14px; }
+.ofrece .obra, .ofrece svg { width: 70px; height: 70px; flex: none; }
+.leyenda span { align-items: center; }
+.piezas { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; }
+.piezas figure { margin: 0; text-align: center; font-size: 17px; font-weight: 700; }
+.piezas span { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; border-radius: 10px; border: 1px solid #C9D2E4; }
+.piezas img { width: 92%; height: 92%; object-fit: contain; }

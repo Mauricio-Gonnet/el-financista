@@ -33,7 +33,9 @@ Juego de aula aparte, en `/exploradores`. Se instala con el mismo botón **Actua
 - Proyector: `/exploradores/proyector.html`
 - Grupos y calificaciones: `/exploradores/clases.html`, o el enlace en `admin.php`. Los nombres y las notas están solo en la base de datos y solo se ven con la sesión de administración.
 
-El video de introducción viene con el juego (`public/exploradores/intro.mp4`). Desde la página del docente se puede subir otro, que las actualizaciones no tocan. Las preguntas están en `data/exploradores/preguntas.json`.
+El video de introducción viene con el juego (`public/exploradores/intro.mp4`). Desde la página del docente se puede subir otro, que las actualizaciones no tocan. Las naves y las construcciones también se suben desde ahí, como dos láminas que el juego corta solo.
+
+Las preguntas están en `data/exploradores/preguntas.json`.
 
 ## Para desarrolladores
 

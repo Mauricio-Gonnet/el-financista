@@ -1,4 +1,4 @@
-# Acá solo se guarda el video de introducción: no se ejecuta nada.
-<FilesMatch "\.(?!mp4$|webm$)[^.]*$">
+# Acá solo se guardan el video de introducción y las imágenes del juego: no se ejecuta nada.
+<FilesMatch "\.(?!mp4$|webm$|png$)[^.]*$">
   Require all denied
 </FilesMatch>

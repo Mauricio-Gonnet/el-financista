@@ -1,7 +1,7 @@
 // Utilidades compartidas por el teléfono, el proyector y la planilla del docente.
 'use strict';
 
-const VERSION = '1.5';
+const VERSION = '1.6';
 const app = document.getElementById('app');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const quieto = matchMedia('(prefers-reduced-motion: reduce)');
@@ -81,7 +81,7 @@ function seguir(parametros, alCambiar, alPerder) {
   return { ya: ir, reiniciar() { v = 0; return ir(); }, parar() { vivo = false; clearTimeout(t); } };
 }
 
-const nave = (id) => `<span class="nave" style="background:${D.equipos[id].color}" aria-hidden="true">${id}</span>`;
+const nave = (id) => `<span class="nave ${D.imagenes[`nave-${id}`] ? 'foto' : ''}" style="background:${D.equipos[id].color}" aria-hidden="true">${D.imagenes[`nave-${id}`] ? `<img src="${esc(D.imagenes[`nave-${id}`])}" alt=""><i>${id}</i>` : id}</span>`;
 const equipo = (id) => `<span class="eq">${nave(id)}<span>${esc(D.equipos[id].nombre)}</span></span>`;
 const rayo = (c = 'currentColor') => `<svg class="rayo" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 1.5L4 14h6.5L9 22.5 20 9.5h-7z" fill="${c}"/></svg>`;
 const signo = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
@@ -103,6 +103,7 @@ function dado(n, tam = 110) {
 
 const ETAPAS = ['', 'Sonda', 'Robot', 'Base'];
 function etapa(n, c = '#131A3A') {
+  if (D.imagenes[`etapa-${n}`]) return `<img class="obra" src="${esc(D.imagenes[`etapa-${n}`])}" alt="${ETAPAS[n]}">`;
   const d = ['', '<path d="M9 8h6v8H9zM1 9h6v6H1zM17 9h6v6h-6zM11 3h2v5h-2z"/>', '<path d="M5 9h11v6H5zM15 4h5v4h-5zM17 8h1v2h-1z"/><circle cx="6" cy="18" r="3"/><circle cx="12" cy="18" r="3"/><circle cx="18" cy="18" r="3"/>', '<path d="M2 20a10 10 0 0 1 20 0zM11 3h2v7h-2zM13 3l6 2-6 3z"/>'][n];
   return d ? `<svg viewBox="0 0 24 24" fill="${c}" role="img" aria-label="${ETAPAS[n]}">${d}</svg>` : '';
 }

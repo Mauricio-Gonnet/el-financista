@@ -37,6 +37,29 @@ date_default_timezone_set($config['timezone'] ?? 'America/Montevideo');
 
 const SUBIDAS = __DIR__ . '/subidas';
 const TIPOS_VIDEO = ['video/mp4' => 'mp4', 'video/webm' => 'webm', 'video/quicktime' => 'mp4', 'video/x-m4v' => 'mp4'];
+/** Piezas ilustradas de cada lámina. Las del docente van a subidas/ y tienen prioridad sobre las que trae el juego en img/. */
+function piezas(Juego $juego): array
+{
+    return [
+        'naves' => array_map(static fn ($id) => "nave-$id", array_keys($juego->tablero['equipos'])),
+        'etapas' => ['etapa-1', 'etapa-2', 'etapa-3'],
+    ];
+}
+
+function imagenes(Juego $juego): array
+{
+    $out = [];
+    foreach (array_merge(...array_values(piezas($juego))) as $n) {
+        foreach (['subidas', 'img'] as $dir) {
+            if (is_file(__DIR__ . "/$dir/$n.png")) {
+                $out[$n] = "$dir/$n.png?t=" . filemtime(__DIR__ . "/$dir/$n.png");
+                break;
+            }
+        }
+    }
+    return $out;
+}
+
 const MAX_VIDEO = 500 * 1024 * 1024;
 
 function ahora(): int
@@ -61,7 +84,7 @@ try {
     $post = $_SERVER['REQUEST_METHOD'] === 'POST';
     $a = (string)($_GET['a'] ?? '');
     $in = $_GET;
-    if ($post && $a !== 'video_parte') {
+    if ($post && !in_array($a, ['video_parte', 'imagen'], true)) {
         $cuerpo = json_decode((string)file_get_contents('php://input'), true);
         $in = array_merge($in, is_array($cuerpo) ? $cuerpo : []);
     }
@@ -77,7 +100,7 @@ try {
     $docente = Sesion::vale($config);
 
     if ($a === 'datos') {
-        salir(['version' => Juego::VERSION, 'manual' => is_file(__DIR__ . '/manual.pdf') ? 'manual.pdf?t=' . filemtime(__DIR__ . '/manual.pdf') : null] + $juego->tablero);
+        salir(['version' => Juego::VERSION, 'manual' => is_file(__DIR__ . '/manual.pdf') ? 'manual.pdf?t=' . filemtime(__DIR__ . '/manual.pdf') : null, 'imagenes' => (object)imagenes($juego)] + $juego->tablero);
     }
     if ($a === 'sesion') {
         salir(['docente' => $docente, 'video' => video()]);
@@ -315,6 +338,27 @@ try {
                 rename($f, SUBIDAS . '/intro.' . TIPOS_VIDEO[$tipo]);
             }
             salir(['ok' => true, 'video' => video()]);
+
+        case 'imagen':
+            $nombre = $texto('nombre');
+            if (!in_array($nombre, array_merge(...array_values(piezas($juego))), true)) {
+                throw new Error('Esa imagen no es del juego.');
+            }
+            $datos = (string)file_get_contents('php://input');
+            $info = strlen($datos) <= 2 * 1024 * 1024 ? @getimagesizefromstring($datos) : false;
+            if (!$info || $info[2] !== IMAGETYPE_PNG || $info[0] > 640 || $info[1] > 640) {
+                throw new Error('La imagen no es válida.');
+            }
+            if (file_put_contents(SUBIDAS . "/$nombre.png", $datos, LOCK_EX) === false) {
+                throw new Error('No se pudo guardar la imagen en el servidor.');
+            }
+            salir(['ok' => true]);
+
+        case 'imagen_quitar':
+            foreach (piezas($juego)[$texto('lamina')] ?? [] as $n) {
+                @unlink(SUBIDAS . "/$n.png");
+            }
+            salir(['ok' => true]);
 
         case 'video_quitar':
             foreach (['mp4', 'webm', 'parte'] as $x) {

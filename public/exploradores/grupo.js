@@ -184,7 +184,7 @@ function resultado(q, j) {
   const c = D.casilleros[j.casillero], puesto = P.ranking.indexOf(yo) + 1, o = j.oferta;
   let pie = '<p class="gris" style="text-align:center">Esperen la próxima ronda.</p>';
   if (o?.costo != null) {
-    pie = `<h2>${o.tipo === 'explorar' ? `¿Exploran ${esc(c.nombre)}?` : `¿Construyen ${['', 'una sonda', 'un robot', 'una base'][o.etapa]} en ${esc(c.nombre)}?`}</h2><p class="gris">${o.tipo === 'explorar' ? 'Los equipos que caigan ahí les van a pagar energía.' : 'Los demás van a pagar más al caer ahí.'} Lo que invierten sigue contando para el puesto.</p>
+    pie = `<div class="ofrece">${o.tipo === 'construir' ? etapa(o.etapa) : ''}<h2>${o.tipo === 'explorar' ? `¿Exploran ${esc(c.nombre)}?` : `¿Construyen ${['', 'una sonda', 'un robot', 'una base'][o.etapa]} en ${esc(c.nombre)}?`}</h2></div><p class="gris">${o.tipo === 'explorar' ? 'Los equipos que caigan ahí les van a pagar energía.' : 'Los demás van a pagar más al caer ahí.'} Lo que invierten sigue contando para el puesto.</p>
       <button class="sol grande" data-si="1">${o.tipo === 'explorar' ? 'Explorar' : 'Construir'} por ${o.costo}</button><button class="vacio" data-si="0">Ahora no</button>`;
   } else if (o?.tipo === 'esperar') {
     pie = `<p style="text-align:center">${esc(D.equipos[o.por].nombre)} respondió más rápido y decide primero si explora ${esc(c.nombre)}.</p>`;
