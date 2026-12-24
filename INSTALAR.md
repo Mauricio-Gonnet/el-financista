@@ -26,17 +26,18 @@ Las fotos de los lotes van en `public/img/` con nombres `lote-NN-vacio.jpg`, `lo
 
 ## Exploradores del Sistema Solar
 
-Juego de aula aparte, en `/exploradores`. Se instala con el mismo botón **Actualizar ahora** y usa la misma base, con su propia tabla (`exp_partidas`).
+Juego de aula aparte, en `/exploradores`. Se instala con el mismo botón **Actualizar ahora** y usa la misma base, con sus propias tablas (`exp_partidas` y `exp_clases`, que se crean solas).
 
 - Teléfonos de los equipos: `/exploradores`
 - Docente: `/exploradores/docente.html` (el mismo usuario y contraseña de administración)
 - Proyector: `/exploradores/proyector.html`
+- Grupos y calificaciones: `/exploradores/clases.html`, o el enlace en `admin.php`. Los nombres y las notas están solo en la base de datos y solo se ven con la sesión de administración.
 
 El video de introducción viene con el juego (`public/exploradores/intro.mp4`). Desde la página del docente se puede subir otro, que las actualizaciones no tocan. Las preguntas están en `data/exploradores/preguntas.json`.
 
 ## Para desarrolladores
 
-- Pruebas de Exploradores: `php tests/ExploradoresTest.php`.
+- Pruebas de Exploradores: `php tests/ExploradoresTest.php` y `php tests/ClaseTest.php`.
 
 - Pruebas del motor: `php tests/EngineTest.php`.
 - Servidor local: `php -S 127.0.0.1:8099 -t public` con un `config.php` que use `'db_dsn' => 'sqlite:' . __DIR__ . '/dev.sqlite'`.

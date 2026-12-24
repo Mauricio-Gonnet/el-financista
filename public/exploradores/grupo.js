@@ -51,9 +51,9 @@ function dibujarIngreso() {
   }
   if (ingreso && document.getElementById('nombres')) return; // no borrar lo que están escribiendo
   if (ingreso && !ocupados(ingreso)) { dibujarNombres(); return; }
-  app.innerHTML = `${barra('Exploradores del Sistema Solar')}<div class="cuerpo"><h1>Elijan su equipo</h1><div class="elegir">${Object.keys(D.equipos).map((id) => {
+  app.innerHTML = `${barra('Exploradores del Sistema Solar')}<div class="cuerpo"><h1>Elijan su equipo</h1><div class="elegir">${Object.keys(P.previstos ?? D.equipos).map((id) => {
     const libre = P.fase === 'espera' ? !ocupados(id) : P.equipos[id]?.liberado;
-    return `<button type="button" data-eq="${id}" ${libre ? '' : 'disabled'}>${nave(id)}<span>${esc(D.equipos[id].nombre)}${libre ? '' : '<small>Ocupado</small>'}</span></button>`;
+    return `<button type="button" data-eq="${id}" ${libre ? '' : 'disabled'}>${nave(id)}<span>${esc(D.equipos[id].nombre)}${libre ? (P.previstos?.[id].tema ? `<small>${esc(P.previstos[id].tema)}</small>` : '') : '<small>Ocupado</small>'}</span></button>`;
   }).join('')}</div>${manual('gris centrado')}</div>`;
   app.querySelectorAll('[data-eq]').forEach((b) => {
     b.onclick = () => {
@@ -65,6 +65,16 @@ function dibujarIngreso() {
 
 function dibujarNombres() {
   const eq = D.equipos[ingreso];
+  if (P.previstos) {
+    const tema = P.previstos[ingreso].tema;
+    app.innerHTML = `<header class="barra" style="background:${eq.color}">${nave(ingreso)}<div class="quien">${esc(eq.nombre)}</div></header>
+      <form class="cuerpo" id="nombres"><h1>¿Son el equipo ${esc(eq.nombre)}?</h1>${tema ? `<p>Su tema: <b>${esc(tema)}</b></p>` : ''}<p class="gris">El docente ya cargó los nombres. Los van a ver al entrar.</p>
+      <div class="abajo"><button class="sol grande">Sí, entrar a la partida</button><button type="button" class="enlace" id="otro">Elegir otro equipo</button></div></form>`;
+    const f = document.getElementById('nombres');
+    document.getElementById('otro').onclick = () => { ingreso = null; f.remove(); dibujarIngreso(); };
+    f.onsubmit = (ev) => { ev.preventDefault(); hacer(f.querySelector('.sol'), unir); };
+    return;
+  }
   app.innerHTML = `<header class="barra" style="background:${eq.color}">${nave(ingreso)}<div class="quien">${esc(eq.nombre)}</div></header>
     <form class="cuerpo" id="nombres"><div><h1>¿Quiénes juegan?</h1><p class="gris">Nombre y apellido de cada integrante. Solo los ve el docente.</p></div>
     <div class="campos">${nombres.map((n, i) => `<label>Integrante ${i + 1}<input type="text" maxlength="60" autocomplete="off" autocapitalize="words" placeholder="Nombre y apellido" value="${esc(n)}"></label>`).join('')}</div>

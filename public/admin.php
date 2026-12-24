@@ -10,6 +10,7 @@ require __DIR__ . '/../src/Updater.php';
 require __DIR__ . '/../src/Engine.php';
 require __DIR__ . '/../src/Store.php';
 require __DIR__ . '/../src/Images.php';
+require __DIR__ . '/../src/Exploradores/Sesion.php';
 
 use Financista\Images;
 
@@ -27,6 +28,8 @@ function h(?string $s): string
 {
     return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
 }
+
+$explorers = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/') . '/exploradores/';
 
 $msg = '';
 $err = '';
@@ -51,6 +54,7 @@ if ($configured && ($_POST['do'] ?? '') === 'login' && $csrfOk) {
 if (($_POST['do'] ?? '') === 'logout' && $csrfOk) {
     $_SESSION = [];
     session_destroy();
+    \Exploradores\Sesion::cerrar($explorers);
     header('Location: admin.php');
     exit;
 }
@@ -58,6 +62,14 @@ if (($_POST['do'] ?? '') === 'logout' && $csrfOk) {
 $logged = !empty($_SESSION['admin']);
 $updater = new Updater($root, (string)($config['github_repo'] ?? 'Mauricio-Gonnet/el-financista'), (string)($config['github_token'] ?? ''));
 $latest = null;
+
+// Las páginas del docente de Exploradores se abren con esta misma sesión, sin volver a pedir la contraseña.
+$go = ['clases' => 'clases.html', 'docente' => 'docente.html'][(string)($_GET['ir'] ?? '')] ?? null;
+if ($logged && $go !== null) {
+    \Exploradores\Sesion::abrir($config, $explorers);
+    header("Location: exploradores/$go");
+    exit;
+}
 
 if ($logged && ($_GET['pdf'] ?? '') === 'preguntas') {
     require $root . '/src/Exploradores/Juego.php';
@@ -204,7 +216,8 @@ $openGroup = (string)($_POST['group'] ?? $_GET['g'] ?? '');
       </section>
       <section class="panel">
         <h3>Exploradores del Sistema Solar</h3>
-        <p><a href="?pdf=preguntas">Descargar las preguntas y respuestas (PDF)</a> · <a href="exploradores/docente.html" target="_blank">Página del docente</a></p>
+        <p><a href="?ir=clases" target="_blank"><b>Grupos y calificaciones</b></a> · <a href="?ir=docente" target="_blank">Crear y dirigir partidas</a> · <a href="?pdf=preguntas">Descargar las preguntas y respuestas (PDF)</a></p>
+        <p class="muted">En Grupos y calificaciones cargás los estudiantes, ponés las notas de las presentaciones y ves el promedio final. Solo se ve con tu usuario y contraseña.</p>
         <p class="muted">El PDF tiene todas las preguntas por categoría, con las opciones y la respuesta correcta. Solo se descarga con la sesión de administración iniciada.</p>
       </section>
       <section class="panel">

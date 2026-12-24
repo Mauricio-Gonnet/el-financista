@@ -109,6 +109,32 @@ dialog { border: 3px solid var(--tinta); border-radius: 14px; padding: 22px; wid
 dialog::backdrop { background: rgba(19, 26, 58, .6); }
 progress { width: 100%; height: 18px; accent-color: var(--tinta); }
 
+/* ------------------------------------------------ grupos y calificaciones */
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+fieldset.panel { border: 0; margin: 0; min-width: 0; }
+textarea { width: 100%; margin-top: 4px; border: 2px solid var(--tinta); border-radius: 10px; padding: 10px 14px; font: inherit; font-weight: 500; color: var(--tinta); resize: vertical; }
+.doc form { display: flex; flex-direction: column; gap: 14px; }
+.fijo { position: sticky; bottom: 0; padding: 12px 0; background: var(--fondo); }
+.anchas { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+.grupos { display: flex; gap: 10px; overflow-x: auto; padding: 4px; margin: -4px; }
+.grupos button { display: flex; align-items: center; gap: 9px; flex: none; text-align: left; line-height: 1.05; padding: 6px 14px 6px 8px; }
+.grupos small { display: block; font-size: 17px; font-weight: 500; }
+.grupos button[aria-pressed=true] { background: var(--tinta); color: #fff; }
+.titulo { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
+.titulo b { font-size: 34px; font-weight: 800; line-height: 1; }
+.criterio > span { display: block; font-weight: 700; color: var(--gris); margin-bottom: 5px; }
+.puntaje { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; }
+.puntaje button { min-height: 50px; padding: 0; border-width: 2px; border-radius: 9px; font-size: 22px; }
+.puntaje button[aria-pressed=true] { background: var(--tinta); color: #fff; }
+@media (max-width: 520px) { .puntaje { grid-template-columns: repeat(5, minmax(0, 1fr)); } .doc .cuerpo { padding: 16px 14px 24px; } }
+.planilla.notas table { min-width: 720px; }
+.planilla.notas td { height: 46px; font-size: 20px; font-weight: 500; }
+.planilla.notas td.e { font-size: 25px; font-weight: 800; }
+.planilla.notas td small { display: block; margin: 3px 0 0 44px; }
+.peso { display: flex; align-items: center; gap: 10px; }
+.peso span:first-child { flex: 1; }
+.peso input { width: 96px; margin: 0; min-height: 50px; border: 2px solid var(--tinta); border-radius: 10px; padding: 0 10px; font-size: 24px; text-align: right; }
+
 /* ------------------------------------------------ proyector: escenario de 1600 x 900 que se ajusta a la pantalla */
 .proy { background: var(--tinta); overflow: hidden; }
 #escena { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: 0 0; background: var(--fondo); overflow: hidden; display: flex; flex-direction: column; }

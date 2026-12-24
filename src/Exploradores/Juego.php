@@ -13,7 +13,7 @@ final class Error extends \RuntimeException
  */
 final class Juego
 {
-    public const VERSION = '1.3';
+    public const VERSION = '1.4';
     /** Pausa entre la tirada y la pregunta, para que se vean avanzar las naves. */
     public const ESPERA_VIAJE = 6000;
     public const TIEMPO_TIRAR = 20000;
@@ -49,7 +49,8 @@ final class Juego
 
     // ------------------------------------------------------------ preparación
 
-    public function nueva(string $codigo, array $cfg): array
+    /** @param array{id:int,nombre:string,grupos:array}|null $clase si viene, solo juegan sus grupos y los nombres salen de ahí */
+    public function nueva(string $codigo, array $cfg, ?array $clase = null): array
     {
         $elegir = static fn (string $k, array $ok, int $def): int => in_array((int)($cfg[$k] ?? $def), $ok, true) ? (int)($cfg[$k] ?? $def) : $def;
         return [
@@ -60,6 +61,8 @@ final class Juego
                 'vueltas' => $elegir('vueltas', [1, 2, 3, 4, 5], 5),
                 'segundos' => $elegir('segundos', [30, 45, 60, 90], 45),
             ],
+            'clase' => $clase === null ? null : ['id' => $clase['id'], 'nombre' => $clase['nombre']],
+            'previstos' => $clase['grupos'] ?? null,
             'ronda' => 0,
             'equipos' => [],
             'claves' => [],
@@ -99,6 +102,9 @@ final class Juego
         }
         if ($e['fase'] !== 'espera') {
             throw new Error('La partida ya empezó.');
+        }
+        if (isset($e['previstos'])) {
+            $nombres = $e['previstos'][$equipo]['integrantes'] ?? throw new Error('Ese equipo no está en esta clase.');
         }
         $e['equipos'][$equipo] = [
             'integrantes' => self::limpiarNombres($nombres),
@@ -610,6 +616,13 @@ final class Juego
             'ranking' => $this->ranking($e),
             'destacada' => $e['destacada'] !== null && !$abierta ? $this->conRespuesta($e['destacada']) : null,
         ];
+        if (isset($e['previstos'])) {
+            // Los teléfonos eligen por equipo y tema; los nombres previstos solo los ve el docente.
+            $out['previstos'] = (object)array_map(static fn ($g) => $rol === 'docente' ? $g : ['tema' => $g['tema']], $e['previstos']);
+            if ($rol === 'docente') {
+                $out['clase'] = $e['clase'];
+            }
+        }
         if ($e['fase'] === 'fin' && ($rol === 'docente' || $rol === 'proyector')) {
             $out['falladas'] = $this->falladas($e);
         }

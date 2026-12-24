@@ -3,14 +3,19 @@ declare(strict_types=1);
 
 // Servidor de Exploradores del Sistema Solar.
 use Exploradores\Almacen;
+use Exploradores\Clase;
 use Exploradores\Cuestionario;
 use Exploradores\Error;
 use Exploradores\Informe;
 use Exploradores\Juego;
+use Exploradores\PlanillaNotas;
+use Exploradores\Sesion;
 
 $raiz = dirname(__DIR__, 2);
 require "$raiz/src/Exploradores/Juego.php";
 require "$raiz/src/Exploradores/Almacen.php";
+require "$raiz/src/Exploradores/Clase.php";
+require "$raiz/src/Exploradores/Sesion.php";
 
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
@@ -49,28 +54,7 @@ function video(): ?string
     return is_file(__DIR__ . '/intro.mp4') ? 'intro.mp4?t=' . filemtime(__DIR__ . '/intro.mp4') : null;
 }
 
-/** La sesión del docente es una cookie firmada con la clave de administración: dura 12 horas y no se guarda nada. */
-function firma(array $config, string $vence): string
-{
-    return hash_hmac('sha256', "exploradores|{$config['admin_user']}|$vence", (string)$config['admin_pass_hash']);
-}
-
-function esDocente(array $config): bool
-{
-    if (empty($config['admin_user']) || empty($config['admin_pass_hash'])) {
-        return false;
-    }
-    [$vence, $f] = explode('.', (string)($_COOKIE['exploradores_docente'] ?? ''), 2) + ['', ''];
-    return ctype_digit($vence) && (int)$vence > time() && hash_equals(firma($config, $vence), $f);
-}
-
-function cookie(string $valor, int $vence): void
-{
-    setcookie('exploradores_docente', $valor, [
-        'expires' => $vence, 'path' => rtrim(dirname($_SERVER['SCRIPT_NAME']), '/') . '/',
-        'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off', 'httponly' => true, 'samesite' => 'Strict',
-    ]);
-}
+$carpeta = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/') . '/';
 
 try {
     $post = $_SERVER['REQUEST_METHOD'] === 'POST';
@@ -84,12 +68,12 @@ try {
     $codigo = strtoupper((string)preg_replace('/[^A-Za-z]/', '', $texto('g')));
     $clave = $texto('t');
 
-    $lecturas = ['datos', 'estado', 'sesion', 'listar', 'informe', 'preguntas'];
+    $lecturas = ['datos', 'estado', 'sesion', 'listar', 'informe', 'preguntas', 'clase', 'clase_pdf', 'clase_csv'];
     if (!$post && !in_array($a, $lecturas, true)) {
         salir(['error' => 'Pedido no válido.'], 405);
     }
     $juego = Juego::cargar($raiz);
-    $docente = esDocente($config);
+    $docente = Sesion::vale($config);
 
     if ($a === 'datos') {
         salir(['version' => Juego::VERSION, 'manual' => is_file(__DIR__ . '/manual.pdf') ? 'manual.pdf?t=' . filemtime(__DIR__ . '/manual.pdf') : null] + $juego->tablero);
@@ -106,8 +90,7 @@ try {
             sleep(2);
             salir(['error' => 'Usuario o contraseña incorrectos.'], 403);
         }
-        $vence = time() + 12 * 3600;
-        cookie("$vence." . firma($config, (string)$vence), $vence);
+        Sesion::abrir($config, $carpeta);
         salir(['ok' => true]);
     }
 
@@ -169,23 +152,31 @@ try {
     }
     switch ($a) {
         case 'salir':
-            cookie('', 1);
+            Sesion::cerrar($carpeta);
             salir(['ok' => true]);
 
         case 'listar':
             $almacen->preparar();
-            salir(['partidas' => $almacen->listar(), 'video' => video()]);
+            salir(['partidas' => $almacen->listar(), 'clases' => $almacen->listarClases(), 'video' => video()]);
 
         case 'crear':
             $almacen->preparar();
-            salir(['codigo' => $almacen->crear(is_array($in['cfg'] ?? null) ? $in['cfg'] : [])]);
+            $clase = null;
+            if ((int)$texto('clase') > 0) {
+                $c = $almacen->leerClase((int)$texto('clase')) ?? throw new Error('Esa clase ya no existe.');
+                if (!$c['grupos']) {
+                    throw new Error('Esa clase todavía no tiene grupos.');
+                }
+                $clase = ['id' => (int)$texto('clase'), 'nombre' => $c['nombre'], 'grupos' => Clase::previstos($c)];
+            }
+            salir(['codigo' => $almacen->crear(is_array($in['cfg'] ?? null) ? $in['cfg'] : [], $clase)]);
 
         case 'borrar':
             $almacen->borrar($codigo);
             salir(['ok' => true]);
 
         case 'control':
-            $almacen->cambiar($codigo, function (array &$e) use ($juego, $texto, $in): void {
+            $almacen->cambiar($codigo, function (array &$e) use ($almacen, $juego, $texto, $in): void {
                 $eq = $texto('equipo');
                 if ($eq !== '' && !isset($e['equipos'][$eq])) {
                     throw new Error('Ese equipo no está en la partida.');
@@ -202,8 +193,60 @@ try {
                     'nombres' => $e['equipos'][$eq]['integrantes'] = Juego::limpiarNombres(is_array($in['nombres'] ?? null) ? $in['nombres'] : []),
                     default => throw new Error('Pedido desconocido.'),
                 };
+                if ($texto('que') === 'terminar' && isset($e['clase'])) {
+                    $energias = array_map(static fn ($q) => Juego::resumen($q)['total'], $e['equipos']);
+                    $almacen->guardarClase($e['clase']['id'], function (array &$c) use ($e, $energias): void {
+                        Clase::recibirJuego($c, $e['codigo'], $energias, date('Y-m-d'));
+                    });
+                }
             });
             salir(['ok' => true]);
+
+        // ------------------------------------------------ clases y calificaciones
+        case 'clase_crear':
+            $almacen->preparar();
+            salir(['id' => $almacen->crearClase(Clase::nueva($texto('nombre')))]);
+
+        case 'clase_borrar':
+            $almacen->borrarClase((int)$texto('id'));
+            salir(['ok' => true]);
+
+        case 'clase_cambiar':
+            $c = $almacen->cambiarClase((int)$texto('id'), function (array &$c) use ($juego, $texto, $in): void {
+                $lista = static fn (string $k): array => is_array($in[$k] ?? null) ? $in[$k] : [];
+                match ($texto('que')) {
+                    'nombre' => $c['nombre'] = Clase::nombre($texto('nombre')),
+                    'grupos' => Clase::armar($c, $lista('grupos'), (int)$texto('armado'), array_keys($juego->tablero['equipos'])),
+                    'pesos' => Clase::pesos($c, $lista('pesos')),
+                    'nota' => Clase::calificar($c, $texto('equipo'), $texto('estudiante'), $texto('criterio'), $in['nota'] ?? null),
+                    'obs' => Clase::observar($c, $texto('equipo'), $texto('texto')),
+                    'corregir' => Clase::corregir($c, $texto('equipo'), $in['nota'] ?? null),
+                    default => throw new Error('Pedido desconocido.'),
+                };
+            });
+            salir(['clase' => Clase::vista($c), 'app' => Juego::VERSION]);
+
+        case 'clase':
+        case 'clase_pdf':
+        case 'clase_csv':
+            $almacen->preparar();
+            $c = $almacen->leerClase((int)$texto('id'));
+            if ($c === null) {
+                salir(['error' => 'Esa clase ya no existe.', 'falta' => true], 404);
+            }
+            if ($a === 'clase') {
+                salir(['clase' => Clase::vista($c), 'criterios' => Clase::CRITERIOS, 'app' => Juego::VERSION]);
+            }
+            require "$raiz/src/Exploradores/PlanillaNotas.php";
+            $archivo = 'notas-' . (trim((string)preg_replace('/[^a-z0-9]+/', '-', strtolower($c['nombre'])), '-') ?: 'clase');
+            if ($a === 'clase_pdf') {
+                (new PlanillaNotas($juego, $c, date('d/m/Y')))->crear()->Output('D', "$archivo.pdf");
+                exit;
+            }
+            header('Content-Type: text/csv; charset=utf-8');
+            header("Content-Disposition: attachment; filename=\"$archivo.csv\"");
+            echo PlanillaNotas::csv($juego, $c);
+            exit;
 
         case 'informe':
             $p = $almacen->leer($codigo);

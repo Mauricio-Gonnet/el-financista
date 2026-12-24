@@ -6,8 +6,8 @@ namespace Exploradores;
 use PDO;
 
 /**
- * Partidas de Exploradores. Usa la misma base que El Financista, pero con su propia
- * tabla (exp_partidas): nunca lee ni escribe las tablas fin_*.
+ * Partidas y clases de Exploradores. Usa la misma base que El Financista, pero con sus propias
+ * tablas (exp_partidas y exp_clases): nunca lee ni escribe las tablas fin_*.
  */
 final class Almacen
 {
@@ -39,6 +39,14 @@ final class Almacen
                 creada DATETIME NOT NULL,
                 cambiada DATETIME NOT NULL
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
+        $this->db->exec($this->sqlite
+            ? 'CREATE TABLE IF NOT EXISTS exp_clases (id INTEGER PRIMARY KEY AUTOINCREMENT, datos TEXT NOT NULL, creada TEXT NOT NULL, cambiada TEXT NOT NULL)'
+            : 'CREATE TABLE IF NOT EXISTS exp_clases (
+                id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                datos MEDIUMTEXT NOT NULL,
+                creada DATETIME NOT NULL,
+                cambiada DATETIME NOT NULL
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
     }
 
     private static function json(array $e): string
@@ -46,7 +54,7 @@ final class Almacen
         return json_encode($e, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
     }
 
-    public function crear(array $cfg): string
+    public function crear(array $cfg, ?array $clase = null): string
     {
         $letras = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
         $hay = $this->db->prepare('SELECT 1 FROM exp_partidas WHERE codigo = ?');
@@ -59,7 +67,7 @@ final class Almacen
         } while ($hay->fetchColumn());
         $ya = date('Y-m-d H:i:s');
         $this->db->prepare('INSERT INTO exp_partidas (codigo, estado, version, creada, cambiada) VALUES (?, ?, 1, ?, ?)')
-            ->execute([$codigo, self::json($this->juego->nueva($codigo, $cfg)), $ya, $ya]);
+            ->execute([$codigo, self::json($this->juego->nueva($codigo, $cfg, $clase)), $ya, $ya]);
         return $codigo;
     }
 
@@ -94,12 +102,7 @@ final class Almacen
      */
     public function cambiar(string $codigo, callable $fn): void
     {
-        if ($this->sqlite) {
-            $this->db->exec('BEGIN IMMEDIATE');
-        } else {
-            $this->db->beginTransaction();
-        }
-        try {
+        $this->enTransaccion(function () use ($codigo, $fn): void {
             $st = $this->db->prepare('SELECT id, estado FROM exp_partidas WHERE codigo = ?' . ($this->sqlite ? '' : ' FOR UPDATE'));
             $st->execute([$codigo]);
             $f = $st->fetch();
@@ -111,6 +114,14 @@ final class Almacen
                 $this->db->prepare('UPDATE exp_partidas SET estado = ?, version = version + 1, vence = ?, cambiada = ? WHERE id = ?')
                     ->execute([self::json($e), $this->juego->vence($e), date('Y-m-d H:i:s'), $f['id']]);
             }
+        });
+    }
+
+    private function enTransaccion(callable $fn): void
+    {
+        $this->db->exec($this->sqlite ? 'BEGIN IMMEDIATE' : 'START TRANSACTION');
+        try {
+            $fn();
             $this->db->exec('COMMIT');
         } catch (\Throwable $x) {
             $this->db->exec('ROLLBACK');
@@ -128,7 +139,65 @@ final class Almacen
         $out = [];
         foreach ($this->db->query('SELECT codigo, estado, creada FROM exp_partidas ORDER BY id DESC LIMIT 100') as $f) {
             $e = json_decode($f['estado'], true);
-            $out[] = ['codigo' => $f['codigo'], 'fase' => $e['fase'], 'ronda' => $e['ronda'], 'equipos' => count($e['equipos']), 'creada' => $f['creada']];
+            $out[] = ['codigo' => $f['codigo'], 'fase' => $e['fase'], 'ronda' => $e['ronda'], 'equipos' => count($e['equipos']), 'clase' => $e['clase']['nombre'] ?? null, 'creada' => $f['creada']];
+        }
+        return $out;
+    }
+
+    // ------------------------------------------------------------------ clases
+
+    public function crearClase(array $c): int
+    {
+        $ya = date('Y-m-d H:i:s');
+        $this->db->prepare('INSERT INTO exp_clases (datos, creada, cambiada) VALUES (?, ?, ?)')->execute([self::json($c), $ya, $ya]);
+        return (int)$this->db->lastInsertId();
+    }
+
+    public function leerClase(int $id): ?array
+    {
+        $st = $this->db->prepare('SELECT datos FROM exp_clases WHERE id = ?');
+        $st->execute([$id]);
+        $f = $st->fetch();
+        return $f ? json_decode($f['datos'], true) : null;
+    }
+
+    /** Cambia una clase con la fila bloqueada y devuelve cómo quedó. */
+    public function cambiarClase(int $id, callable $fn): array
+    {
+        $c = null;
+        $this->enTransaccion(function () use ($id, $fn, &$c): void {
+            $c = $this->guardarClase($id, $fn) ?? throw new Error('Esa clase ya no existe.');
+        });
+        return $c;
+    }
+
+    /** Para usar dentro de cambiar(): la partida y la clase se guardan juntas. Devuelve null si la clase no existe. */
+    public function guardarClase(int $id, callable $fn): ?array
+    {
+        $st = $this->db->prepare('SELECT datos FROM exp_clases WHERE id = ?' . ($this->sqlite ? '' : ' FOR UPDATE'));
+        $st->execute([$id]);
+        $f = $st->fetch();
+        if (!$f) {
+            return null;
+        }
+        $c = json_decode($f['datos'], true);
+        $fn($c);
+        $this->db->prepare('UPDATE exp_clases SET datos = ?, cambiada = ? WHERE id = ?')->execute([self::json($c), date('Y-m-d H:i:s'), $id]);
+        return $c;
+    }
+
+    public function borrarClase(int $id): void
+    {
+        $this->db->prepare('DELETE FROM exp_clases WHERE id = ?')->execute([$id]);
+    }
+
+    public function listarClases(): array
+    {
+        $out = [];
+        foreach ($this->db->query('SELECT id, datos FROM exp_clases ORDER BY id DESC') as $f) {
+            $c = json_decode($f['datos'], true);
+            $out[] = ['id' => (int)$f['id'], 'nombre' => $c['nombre'], 'grupos' => count($c['grupos']),
+                'estudiantes' => array_sum(array_map(static fn ($g) => count($g['estudiantes']), $c['grupos']))];
         }
         return $out;
     }
