@@ -25,7 +25,7 @@ async function inicio() {
     <section class="panel"><h2>Actualizar Exploradores</h2><p id="version" role="status">Buscando si hay una versión nueva…</p><button id="actualizar">Actualizar ahora</button><p class="gris">No borra las clases, las notas, las partidas ni lo que subiste. Mejor no actualizar durante una partida.</p></section></div></div>`;
   document.getElementById('salir').onclick = (ev) => hacer(ev.target, async () => { await api('salir', {}); pedirClave(inicio); });
   const version = document.getElementById('version');
-  api('version').then((v) => { version.innerHTML = v.nueva ? `<b>Hay una versión nueva</b>${v.fecha ? ` del ${v.fecha}` : ''}. Tenés la ${esc(v.app)}.` : `✓ Ya tenés la última versión, la ${esc(v.app)}.`; }).catch((e) => { version.textContent = `No se pudo consultar: ${e.message}`; });
+  api('version').then((v) => { if (v.nueva) version.closest('.panel').style.order = -1; version.innerHTML = v.nueva ? `<b>Hay una versión nueva</b>${v.fecha ? ` del ${v.fecha}` : ''}. Tenés la ${esc(v.app)}.` : `✓ Ya tenés la última versión, la ${esc(v.app)}.`; }).catch((e) => { version.textContent = `No se pudo consultar: ${e.message}`; });
   document.getElementById('actualizar').onclick = (ev) => hacer(ev.target, async () => {
     ev.target.textContent = 'Actualizando…';
     try {
