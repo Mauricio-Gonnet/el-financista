@@ -256,6 +256,7 @@ try {
                     'grupos' => Clase::armar($c, $lista('grupos'), (int)$texto('armado'), array_keys($juego->tablero['equipos'])),
                     'pesos' => Clase::pesos($c, $lista('pesos')),
                     'nota' => Clase::calificar($c, $texto('equipo'), $texto('estudiante'), $texto('criterio'), $in['nota'] ?? null),
+                    'asistencia' => Clase::asistencia($c, $texto('equipo'), $texto('estudiante'), ($in['ausente'] ?? null) === true, ($in['sinPrueba'] ?? null) === true),
                     'obs' => Clase::observar($c, $texto('equipo'), $texto('texto')),
                     'corregir' => Clase::corregir($c, $texto('equipo'), $in['nota'] ?? null),
                     default => throw new Error('Pedido desconocido.'),
@@ -274,7 +275,7 @@ try {
             }
             require "$raiz/src/Exploradores/Rubrica.php";
             if ($a === 'clase') {
-                salir(['clase' => Clase::vista($c), 'criterios' => Clase::CRITERIOS, 'rubrica' => Rubrica::leer($raiz), 'app' => Juego::VERSION]);
+                salir(['clase' => Clase::vista($c), 'criterios' => Clase::CRITERIOS, 'opcionales' => Clase::OPCIONALES, 'rubrica' => Rubrica::leer($raiz), 'app' => Juego::VERSION]);
             }
             if ($a === 'rubrica_pdf') {
                 (new Rubrica(Rubrica::leer($raiz)))->crear(Clase::pesosDe($c))->Output('D', 'rubrica-presentacion-oral.pdf');

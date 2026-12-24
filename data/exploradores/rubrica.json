@@ -7,13 +7,6 @@
     { "notas": [9, 10], "nombre": "Excelente" }
   ],
   "criterios": {
-    "directa": [
-      "No preparó su parte o no participó en la presentación.",
-      "Preparó poco: depende de sus compañeros o de leer para poder seguir.",
-      "Preparó su parte y cumple, pero la conoce solo en partes o se pierde si le cambian el orden.",
-      "Preparó bien su parte y la presenta sin ayuda. Conoce en general las de sus compañeros.",
-      "Domina su parte, conoce también las de sus compañeros y puede explicar cualquier punto del tema."
-    ],
     "dominio": [
       "No explica su parte, o lo que dice no corresponde al tema.",
       "Repite datos sueltos, con errores importantes. No puede decirlo con sus palabras.",

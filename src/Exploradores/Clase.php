@@ -10,14 +10,15 @@ namespace Exploradores;
 final class Clase
 {
     public const CRITERIOS = [
-        'directa' => ['nombre' => 'Nota individual', 'criterios' => ['directa' => 'Nota individual']],
-        'individual' => ['nombre' => 'Exposición individual', 'criterios' => ['dominio' => 'Dominio del tema', 'claridad' => 'Claridad al exponer', 'participacion' => 'Participación equitativa', 'respuestas' => 'Respuesta a preguntas']],
+        'individual' => ['nombre' => 'Nota individual', 'criterios' => ['dominio' => 'Dominio del tema', 'claridad' => 'Claridad al exponer', 'participacion' => 'Participación equitativa', 'respuestas' => 'Respuesta a preguntas']],
         'canva' => ['nombre' => 'Presentación en Canva', 'criterios' => ['contenido' => 'Contenido', 'diseno' => 'Diseño']],
         'grupo' => ['nombre' => 'Trabajo del grupo', 'criterios' => ['orden' => 'Orden y coordinación', 'tiempo' => 'Uso del tiempo']],
         'juego' => ['nombre' => 'Energía en el juego', 'criterios' => []],
         'prueba' => ['nombre' => 'Prueba individual', 'criterios' => []],
     ];
-    public const PESOS = ['directa' => 40, 'individual' => 10, 'canva' => 20, 'grupo' => 15, 'juego' => 15, 'prueba' => 0];
+    public const PESOS = ['individual' => 50, 'canva' => 20, 'grupo' => 15, 'juego' => 15, 'prueba' => 0];
+    /** Criterios que pueden quedar en blanco: se promedian los demás. */
+    public const OPCIONALES = ['respuestas'];
     public const MAX_ESTUDIANTES = 8;
 
     public static function nueva(string $nombre): array
@@ -62,7 +63,8 @@ final class Clase
                     continue;
                 }
                 $id = is_string($s['id'] ?? null) && isset($antes['estudiantes'][$s['id']]) && !isset($est[$s['id']]) ? $s['id'] : 'e' . bin2hex(random_bytes(5));
-                $est[$id] = ['nombre' => $nombre, 'notas' => $antes['estudiantes'][$id]['notas'] ?? [], 'pruebas' => $antes['estudiantes'][$id]['pruebas'] ?? []];
+                $est[$id] = ['nombre' => $nombre, 'notas' => $antes['estudiantes'][$id]['notas'] ?? [], 'pruebas' => $antes['estudiantes'][$id]['pruebas'] ?? [],
+                    'ausente' => $antes['estudiantes'][$id]['ausente'] ?? false, 'sinPrueba' => $antes['estudiantes'][$id]['sinPrueba'] ?? false];
             }
             if (count($est) > self::MAX_ESTUDIANTES) {
                 throw new Error('Pueden ser hasta ' . self::MAX_ESTUDIANTES . ' estudiantes por grupo.');
@@ -83,19 +85,16 @@ final class Clase
     }
 
     /**
-     * Los pesos de una clase. En las creadas antes de que existiera la nota individual directa, lo que
-     * pesaban los criterios se reparte igual que en las nuevas: cuatro quintos para la nota y el resto para ellos.
+     * Los pesos de una clase. Entre las versiones 1.12 y 1.13 hubo una nota individual directa: su peso
+     * vuelve a la nota individual.
      *
      * @return array<string,int>
      */
     public static function pesosDe(array $c): array
     {
         $p = $c['pesos'];
-        if (!isset($p['directa'])) {
-            $p['directa'] = (int)round($p['individual'] * 0.8);
-            $p['individual'] -= $p['directa'];
-        }
-        $p += ['prueba' => 0];
+        $p['individual'] += $p['directa'] ?? 0;
+        unset($p['directa']);
         return array_replace(self::PESOS, $p);
     }
 
@@ -134,7 +133,7 @@ final class Clase
             if (!isset($g['estudiantes'][$estudiante])) {
                 throw new Error('Ese estudiante ya no está en el grupo.');
             }
-            $validos = self::CRITERIOS['directa']['criterios'] + self::CRITERIOS['individual']['criterios'];
+            $validos = self::CRITERIOS['individual']['criterios'];
             $notas = &$g['estudiantes'][$estudiante]['notas'];
         } else {
             $validos = self::CRITERIOS['canva']['criterios'] + self::CRITERIOS['grupo']['criterios'];
@@ -148,6 +147,20 @@ final class Clase
         } else {
             $notas[$criterio] = $nota;
         }
+    }
+
+    /**
+     * Quien no asistió a la presentación toma su nota individual de la prueba escrita. Si tampoco hace
+     * la prueba ($sinPrueba), vale 1. Las notas de los criterios no se borran, por si se marcó por error.
+     */
+    public static function asistencia(array &$c, string $eq, string $estudiante, bool $ausente, bool $sinPrueba): void
+    {
+        self::grupo($c, $eq);
+        if (!isset($c['grupos'][$eq]['estudiantes'][$estudiante])) {
+            throw new Error('Ese estudiante ya no está en el grupo.');
+        }
+        $c['grupos'][$eq]['estudiantes'][$estudiante]['ausente'] = $ausente;
+        $c['grupos'][$eq]['estudiantes'][$estudiante]['sinPrueba'] = $ausente && $sinPrueba;
     }
 
     public static function observar(array &$c, string $eq, string $texto): void
@@ -209,11 +222,12 @@ final class Clase
         return $juego['maximo'] > 0 ? max(1.0, round(10 * $juego['energia'] / $juego['maximo'], 1)) : 1.0;
     }
 
-    /** Promedio de un bloque, o null si falta algún criterio. */
+    /** Promedio de los criterios de un bloque, o null si falta alguno que no sea opcional. */
     private static function promedio(string $bloque, array $notas): ?float
     {
         $n = array_intersect_key($notas, self::CRITERIOS[$bloque]['criterios']);
-        return count($n) === count(self::CRITERIOS[$bloque]['criterios']) ? array_sum($n) / count($n) : null;
+        $faltan = array_diff(array_keys(array_diff_key(self::CRITERIOS[$bloque]['criterios'], $n)), self::OPCIONALES);
+        return $faltan ? null : array_sum($n) / count($n);
     }
 
     private static function redondear(?float $n): ?float
@@ -235,7 +249,11 @@ final class Clase
             $est = [];
             foreach ($g['estudiantes'] as $id => $s) {
                 $pruebas = $s['pruebas'] ?? [];
-                $partes = ['directa' => self::promedio('directa', $s['notas']), 'individual' => self::promedio('individual', $s['notas']), 'prueba' => $pruebas ? array_sum($pruebas) / count($pruebas) : null] + $comun;
+                $prueba = $pruebas ? array_sum($pruebas) / count($pruebas) : null;
+                $ausente = $s['ausente'] ?? false;
+                $sinPrueba = $ausente && $prueba === null && ($s['sinPrueba'] ?? false);
+                $prueba ??= $sinPrueba ? 1.0 : null;
+                $partes = ['individual' => $ausente ? $prueba : self::promedio('individual', $s['notas']), 'prueba' => $prueba] + $comun;
                 $final = 0.0;
                 $falta = [];
                 foreach ($c['pesos'] as $k => $peso) {
@@ -244,7 +262,8 @@ final class Clase
                     }
                     $final += $peso * ($partes[$k] ?? 0) / 100;
                 }
-                $est[] = ['id' => $id, 'nombre' => $s['nombre'], 'notas' => (object)$s['notas'], 'individual' => self::redondear($partes['individual']), 'prueba' => self::redondear($partes['prueba']),
+                $est[] = ['id' => $id, 'nombre' => $s['nombre'], 'notas' => (object)array_intersect_key($s['notas'], self::CRITERIOS['individual']['criterios']),
+                    'ausente' => $ausente, 'sinPrueba' => $sinPrueba, 'individual' => self::redondear($partes['individual']), 'prueba' => self::redondear($partes['prueba']),
                     'final' => $falta ? null : self::redondear($final), 'falta' => $falta];
             }
             $grupos[$eq] = ['tema' => $g['tema'], 'estudiantes' => $est, 'notas' => (object)$g['notas'], 'obs' => $g['obs'], 'juego' => $g['juego'],

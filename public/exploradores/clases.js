@@ -4,10 +4,10 @@
 const donde = new URLSearchParams(location.search);
 let id = Number(donde.get('c')) || null;
 let vista = ['grupos', 'calificar', 'prueba', 'notas'].includes(donde.get('v')) ? donde.get('v') : null;
-let C = null, K = null, R = null; // clase, criterios y rúbrica
+let C = null, K = null, R = null, OPC = []; // clase, criterios, rúbrica y criterios que pueden quedar en blanco
 let elegido = null; // equipo que se está calificando
 let editado = false; // hay cambios sin guardar en la lista de grupos
-const FALTA = { directa: 'la nota individual', individual: 'la exposición', canva: 'el Canva', grupo: 'el trabajo del grupo', juego: 'el juego', prueba: 'la prueba' };
+const FALTA = { individual: 'la nota individual', canva: 'el Canva', grupo: 'el trabajo del grupo', juego: 'el juego', prueba: 'la prueba' };
 
 const num = (n) => (n == null ? '–' : String(n).replace('.', ','));
 const cuantos = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
@@ -56,10 +56,12 @@ function estado() {
   if (el) el.textContent = cola.length ? (enviando ? 'Guardando…' : `Sin conexión: ${cuantos(cola.length, 'cambio', 'cambios')} sin guardar`) : 'Todo guardado';
 }
 
+const ausentes = (c) => Object.values(c.grupos).flatMap((g) => g.estudiantes.filter((s) => s.ausente).map((s) => s.id)).join();
+
 /** Toma la clase que mandó el servidor. Si es de una versión más nueva que esta página, primero hay que recargar. */
 function recibir({ clase, app: version }) {
   if (recargarSiCambio(version)) return;
-  const otra = clase.armado !== C.armado;
+  const otra = clase.armado !== C.armado || ausentes(clase) !== ausentes(C);
   C = clase;
   if (vista === 'calificar' && !otra) refrescar();
   else if (vista !== 'grupos' && vista !== 'prueba') dibujar();
@@ -111,6 +113,7 @@ const abrir = conSesion(async (n, v = null) => {
   C = r.clase;
   K = r.criterios;
   R = r.rubrica;
+  OPC = r.opcionales;
   ir(v ?? (equipos().length ? 'calificar' : 'grupos'));
 });
 
@@ -208,9 +211,10 @@ function conectarGrupos() {
 }
 
 // ---------------------------------------------------------------- calificar
-const puntaje = (criterio, texto, estudiante = '', quien = '') => `<div class="criterio"><div class="cabeza"><span>${esc(texto)}</span><button type="button" class="enlace" data-rubrica aria-label="Ver los niveles de ${esc(quien ? `${texto}, ${quien}` : texto)}">Ver niveles</button></div><div class="puntaje" role="group" aria-label="${esc(quien ? `${texto}, ${quien}` : texto)}" data-criterio="${criterio}" data-estudiante="${estudiante}">${Array.from({ length: 10 }, (_, i) => `<button type="button" data-n="${i + 1}">${i + 1}</button>`).join('')}</div><p class="nivel" aria-live="polite"></p></div>`;
+const puntaje = (criterio, texto, estudiante = '', quien = '') => `<div class="criterio"><div class="cabeza"><span>${esc(texto)}${OPC.includes(criterio) ? ' <small>si no hubo, dejala en blanco</small>' : ''}</span><button type="button" class="enlace" data-rubrica aria-label="Ver los niveles de ${esc(quien ? `${texto}, ${quien}` : texto)}">Ver niveles</button></div><div class="puntaje" role="group" aria-label="${esc(quien ? `${texto}, ${quien}` : texto)}" data-criterio="${criterio}" data-estudiante="${estudiante}">${Array.from({ length: 10 }, (_, i) => `<button type="button" data-n="${i + 1}">${i + 1}</button>`).join('')}</div><p class="nivel" aria-live="polite"></p></div>`;
 const criterios = (bloque, ...a) => Object.entries(K[bloque].criterios).map(([k, t]) => puntaje(k, t, ...a)).join('');
-const cuenta = (bloque) => Object.keys(K[bloque].criterios).length;
+const exigidos = (bloque) => Object.keys(K[bloque].criterios).filter((k) => !OPC.includes(k));
+const puestas = (bloque, notas) => exigidos(bloque).filter((k) => notas[k]).length;
 const nivelDe = (n) => Math.ceil(n / 2) - 1;
 const nombreCorto = (eq) => esc(D.equipos[eq].nombre);
 
@@ -219,8 +223,9 @@ function calificar() {
   const g = C.grupos[elegido];
   return `<div class="grupos" role="group" aria-label="Grupos">${equipos().map((eq) => `<button data-grupo="${eq}" aria-pressed="${eq === elegido}">${nave(eq)}<span>${nombreCorto(eq)}<small data-avance="${eq}"></small></span></button>`).join('')}</div>
     <h2>${nombreCorto(elegido)}${g.tema ? `: ${esc(g.tema)}` : ''}</h2><p class="gris">Tocá una nota para ponerla. Tocala otra vez para borrarla.</p>
-    <h2>Notas de cada estudiante</h2><p>La nota individual vale el ${C.pesos.directa}&nbsp;% de la nota final, y el promedio de los ${cuenta('individual')} criterios de la exposición, el ${C.pesos.individual}&nbsp;%.</p>
-    <div class="columnas anchas">${g.estudiantes.map((s) => `<section class="panel"><h2>${esc(s.nombre)}</h2><div class="individual">${criterios('directa', s.id, s.nombre)}</div><div class="titulo"><h3>Exposición<small data-faltan="${s.id}"></small></h3><b data-parte="${s.id}"></b></div>${criterios('individual', s.id, s.nombre)}<p class="gris" data-final="${s.id}"></p></section>`).join('')}</div>
+    <h2>Nota individual de cada estudiante</h2><p>Es el promedio de sus criterios y vale el ${C.pesos.individual}&nbsp;% de la nota final.</p>
+    <div class="columnas anchas">${g.estudiantes.map((s) => `<section class="panel"><div class="titulo"><h2>${esc(s.nombre)}</h2><button type="button" class="vacio" data-ausente="${s.id}" aria-pressed="${s.ausente}" aria-label="No asistió, ${esc(s.nombre)}">No asistió</button></div>
+      <div class="individual"><span>Nota individual<small data-faltan="${s.id}"></small></span><b data-parte="${s.id}"></b></div>${s.ausente ? `<button type="button" data-sinprueba="${s.id}">Tampoco hizo la prueba: vale 1</button>` : criterios('individual', s.id, s.nombre)}<p class="gris" data-final="${s.id}"></p></section>`).join('')}</div>
     <h2>Notas de todo el grupo</h2>
     <div class="columnas anchas">${['canva', 'grupo'].map((b) => `<section class="panel"><div class="titulo"><h2>${K[b].nombre}</h2><b data-parte="${b}"></b></div>${criterios(b)}</section>`).join('')}
       <section class="panel"><div class="titulo"><h2>${K.juego.nombre}</h2><b data-parte="juego"></b></div><p id="energia"></p><label>Corregir la nota a mano<input type="text" inputmode="decimal" id="corregir" autocomplete="off" placeholder="Del 1 al 10"></label><p class="gris">Dejala vacía para usar la que sale de la energía.</p></section>
@@ -257,8 +262,9 @@ function refrescar() {
   const g = C.grupos[elegido];
   const poner = (s, t) => { const el = app.querySelector(s); if (el) el.textContent = t; };
   for (const eq of equipos()) {
-    const x = C.grupos[eq], total = cuenta('canva') + cuenta('grupo') + x.estudiantes.length * (cuenta('directa') + cuenta('individual'));
-    const n = Object.keys(x.notas).length + x.estudiantes.reduce((a, s) => a + Object.keys(s.notas).length, 0);
+    const x = C.grupos[eq], presentes = x.estudiantes.filter((s) => !s.ausente);
+    const total = exigidos('canva').length + exigidos('grupo').length + presentes.length * exigidos('individual').length;
+    const n = puestas('canva', x.notas) + puestas('grupo', x.notas) + presentes.reduce((a, s) => a + puestas('individual', s.notas), 0);
     poner(`[data-avance="${eq}"]`, n === total ? 'Completo' : `${n} de ${total} notas`);
   }
   app.querySelectorAll('.puntaje').forEach((p) => {
@@ -268,9 +274,12 @@ function refrescar() {
     p.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', n === Number(b.dataset.n)));
   });
   for (const s of g.estudiantes) {
-    const faltan = Object.keys(K.individual.criterios).filter((k) => !s.notas[k]).length;
+    const faltan = s.ausente ? 0 : exigidos('individual').length - puestas('individual', s.notas);
+    const usados = Object.keys(K.individual.criterios).filter((k) => s.notas[k]).length;
     poner(`[data-parte="${s.id}"]`, faltan ? '–' : num(s.individual));
-    poner(`[data-faltan="${s.id}"]`, faltan ? `${faltan === 1 ? 'Falta' : 'Faltan'} ${cuantos(faltan, 'criterio', 'criterios')} para calcularla` : `Promedio de los ${cuenta('individual')} criterios`);
+    poner(`[data-faltan="${s.id}"]`, faltan ? `${faltan === 1 ? 'Falta' : 'Faltan'} ${cuantos(faltan, 'criterio', 'criterios')} para calcularla` : s.ausente ? (s.sinPrueba ? 'No asistió ni hizo la prueba' : s.prueba == null ? 'No asistió: sale de la prueba escrita, que falta' : 'No asistió: es la de la prueba escrita') : `Promedio de ${usados} criterios`);
+    const sin = app.querySelector(`[data-sinprueba="${s.id}"]`);
+    if (sin) { sin.hidden = s.prueba != null && !s.sinPrueba; sin.setAttribute('aria-pressed', s.sinPrueba); }
     poner(`[data-final="${s.id}"]`, s.final == null ? `Para la nota final falta ${lista(s.falta.map((k) => FALTA[k]))}.` : `Nota final: ${num(s.final)}`);
   }
   for (const k of ['canva', 'grupo', 'juego']) poner(`[data-parte="${k}"]`, num(g.partes[k]));
@@ -287,6 +296,19 @@ function conectarCalificar() {
     b.onclick = () => ponerNota(b.parentElement, Number(b.dataset.n));
   });
   app.querySelectorAll('[data-rubrica]').forEach((b) => { b.onclick = () => verNiveles(b.closest('.criterio').querySelector('.puntaje')); });
+  const asistencia = (sid, cambio) => {
+    const s = C.grupos[elegido].estudiantes.find((x) => x.id === sid);
+    Object.assign(s, cambio(s));
+    guardar({ que: 'asistencia', equipo: elegido, estudiante: sid, ausente: s.ausente, sinPrueba: s.sinPrueba });
+  };
+  app.querySelectorAll('[data-ausente]').forEach((b) => {
+    b.onclick = () => {
+      asistencia(b.dataset.ausente, (s) => ({ ausente: !s.ausente, sinPrueba: false, individual: null, final: null, falta: ['individual'] }));
+      dibujar();
+      app.querySelector(`[data-ausente="${b.dataset.ausente}"]`).focus({ preventScroll: true });
+    };
+  });
+  app.querySelectorAll('[data-sinprueba]').forEach((b) => { b.onclick = () => asistencia(b.dataset.sinprueba, (s) => ({ sinPrueba: !s.sinPrueba })); });
   const eq = elegido, c = document.getElementById('corregir'), o = document.getElementById('obs');
   c.onchange = () => {
     const t = c.value.trim().replace(',', '.'), nota = t === '' ? null : Number(t);
@@ -299,10 +321,10 @@ function conectarCalificar() {
 
 // ---------------------------------------------------------------- notas
 function notas() {
-  const cab = ['Equipo', 'Estudiante', 'Individual', 'Exposición', 'Canva', 'Grupo', 'Juego', 'Prueba', 'Final'];
+  const cab = ['Equipo', 'Estudiante', 'Individual', 'Canva', 'Grupo', 'Juego', 'Prueba', 'Final'];
   return `<div class="planilla notas" tabindex="0"><table><thead><tr>${cab.map((c, i) => `<th class="${i > 1 ? 'n' : ''}">${c}</th>`).join('')}</tr></thead><tbody>${equipos().map((eq) => {
     const g = C.grupos[eq];
-    return g.estudiantes.map((s, i) => `<tr>${i ? '' : `<td rowspan="${g.estudiantes.length}">${equipo(eq)}<small class="gris">${esc(g.tema)}</small></td>`}<td>${esc(s.nombre)}</td><td class="n">${num(s.notas.directa)}</td><td class="n">${num(s.individual)}</td><td class="n">${num(g.partes.canva)}</td><td class="n">${num(g.partes.grupo)}</td><td class="n">${num(g.partes.juego)}</td><td class="n">${num(s.prueba)}</td><td class="n e">${num(s.final)}</td></tr>`).join('');
+    return g.estudiantes.map((s, i) => `<tr>${i ? '' : `<td rowspan="${g.estudiantes.length}">${equipo(eq)}<small class="gris">${esc(g.tema)}</small></td>`}<td>${esc(s.nombre)}${s.ausente ? ' <span class="gris">(no asistió)</span>' : ''}</td><td class="n">${num(s.individual)}</td><td class="n">${num(g.partes.canva)}</td><td class="n">${num(g.partes.grupo)}</td><td class="n">${num(g.partes.juego)}</td><td class="n">${num(s.prueba)}</td><td class="n e">${num(s.final)}</td></tr>`).join('');
   }).join('')}</tbody></table></div><p class="gris">La nota final aparece cuando están todas las partes que tienen peso.${C.pesos.prueba ? '' : ' La prueba se muestra aparte: para que cuente, dale un peso acá abajo.'}</p>
     <div class="columnas"><div class="panel"><h2>Jugar con esta clase</h2><p>Los equipos entran con sus nombres ya cargados y la energía pasa sola a la nota.</p><button class="sol grande" id="jugar">Crear la partida</button></div>
     <div class="panel"><h2>Guardar las notas</h2><button id="pdf">Descargar en PDF</button><button id="csv">Descargar para Excel</button></div>
