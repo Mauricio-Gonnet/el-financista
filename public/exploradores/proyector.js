@@ -105,7 +105,20 @@ setInterval(() => {
 // ---------------------------------------------------------------- pantallas
 function portada() {
   const ids = Object.keys(P.equipos);
-  if (vista !== 'portada') {
+  if (info.video) {
+    if (vista !== `portada${info.video}`) {
+      vista = `portada${info.video}`;
+      escena(`<div class="oscura inicio"><h1>Exploradores del Sistema Solar</h1><div class="dos">
+        <div class="cine"><video src="${esc(info.video)}" ${info.video.startsWith('intro.mp4') ? 'poster="intro.jpg"' : ''} playsinline controls preload="metadata"></video><button class="sol" type="button">▶ Ver el video</button></div>
+        <div class="entrada"><p>Escaneen el código o entren a <b>${esc(corta()).replace('/', '<wbr>/')}</b></p><div class="qr">${qr(direccion(codigo))}</div><p>y escriban<span class="codigo">${codigo}</span></p></div></div>
+        <div class="presentes" id="presentes"></div></div>`);
+      const v = app.querySelector('.cine video'), b = app.querySelector('.cine button');
+      b.onclick = () => v.play();
+      v.onplay = () => { b.hidden = true; };
+      v.onpause = () => { b.hidden = false; };
+      v.onended = () => v.load(); // vuelve a la imagen inicial
+    }
+  } else if (vista !== 'portada') {
     vista = 'portada';
     escena(`<div class="oscura">${sistema()}<div class="portada-texto"><h1>Exploradores del Sistema Solar</h1>
       <div class="entrada"><div class="qr">${qr(direccion(codigo))}</div><div>Escaneen el código o entren a<br><b>${esc(corta())}</b><br>y escriban<div class="codigo">${codigo}</div></div></div>

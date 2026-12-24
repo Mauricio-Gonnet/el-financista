@@ -37,6 +37,7 @@ function ahora(): int
     return (int)(microtime(true) * 1000);
 }
 
+/** Video de introducción: el que subió el docente o, si no hay, el que viene con el juego. */
 function video(): ?string
 {
     foreach (['mp4', 'webm'] as $x) {
@@ -44,7 +45,7 @@ function video(): ?string
             return "subidas/intro.$x?t=" . filemtime(SUBIDAS . "/intro.$x");
         }
     }
-    return null;
+    return is_file(__DIR__ . '/intro.mp4') ? 'intro.mp4?t=' . filemtime(__DIR__ . '/intro.mp4') : null;
 }
 
 /** La sesión del docente es una cookie firmada con la clave de administración: dura 12 horas y no se guarda nada. */
@@ -90,7 +91,7 @@ try {
     $docente = esDocente($config);
 
     if ($a === 'datos') {
-        salir(['version' => Juego::VERSION] + $juego->tablero);
+        salir(['version' => Juego::VERSION, 'manual' => is_file(__DIR__ . '/manual.pdf') ? 'manual.pdf?t=' . filemtime(__DIR__ . '/manual.pdf') : null] + $juego->tablero);
     }
     if ($a === 'sesion') {
         salir(['docente' => $docente, 'video' => video()]);

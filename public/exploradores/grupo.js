@@ -19,7 +19,7 @@ const barra = (t) => `<header class="barra"><div class="quien">${t}</div></heade
 function pedirCodigo(mensaje = '') {
   app.innerHTML = `${barra('Exploradores del Sistema Solar')}<form class="cuerpo"><h1>Entrar a la partida</h1>${mensaje ? `<p>${esc(mensaje)}</p>` : ''}
     <label>Código que muestra el proyector<input type="text" name="g" maxlength="4" autocomplete="off" autocapitalize="characters" required style="text-transform:uppercase;letter-spacing:.15em;font-weight:700"></label>
-    <div class="abajo"><button class="sol grande">Seguir</button><a class="gris" href="docente.html" style="text-align:center;padding:10px">Soy docente</a></div></form>`;
+    <div class="abajo"><button class="sol grande">Seguir</button>${D ? manual('gris centrado') : ''}<a class="gris centrado" href="docente.html">Soy docente</a></div></form>`;
   app.querySelector('form').onsubmit = (ev) => {
     ev.preventDefault();
     codigo = ev.target.g.value.toUpperCase().replace(/[^A-Z]/g, '');
@@ -54,7 +54,7 @@ function dibujarIngreso() {
   app.innerHTML = `${barra('Exploradores del Sistema Solar')}<div class="cuerpo"><h1>Elijan su equipo</h1><div class="elegir">${Object.keys(D.equipos).map((id) => {
     const libre = P.fase === 'espera' ? !ocupados(id) : P.equipos[id]?.liberado;
     return `<button type="button" data-eq="${id}" ${libre ? '' : 'disabled'}>${nave(id)}<span>${esc(D.equipos[id].nombre)}${libre ? '' : '<small>Ocupado</small>'}</span></button>`;
-  }).join('')}</div></div>`;
+  }).join('')}</div>${manual('gris centrado')}</div>`;
   app.querySelectorAll('[data-eq]').forEach((b) => {
     b.onclick = () => {
       ingreso = b.dataset.eq;

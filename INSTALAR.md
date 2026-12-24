@@ -32,7 +32,7 @@ Juego de aula aparte, en `/exploradores`. Se instala con el mismo botón **Actua
 - Docente: `/exploradores/docente.html` (el mismo usuario y contraseña de administración)
 - Proyector: `/exploradores/proyector.html`
 
-El video de introducción se sube desde la página del docente y las actualizaciones no lo tocan. Las preguntas están en `data/exploradores/preguntas.json`.
+El video de introducción viene con el juego (`public/exploradores/intro.mp4`). Desde la página del docente se puede subir otro, que las actualizaciones no tocan. Las preguntas están en `data/exploradores/preguntas.json`.
 
 ## Para desarrolladores
 
