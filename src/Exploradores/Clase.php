@@ -10,13 +10,14 @@ namespace Exploradores;
 final class Clase
 {
     public const CRITERIOS = [
+        'directa' => ['nombre' => 'Nota individual', 'criterios' => ['directa' => 'Nota individual']],
         'individual' => ['nombre' => 'Exposición individual', 'criterios' => ['dominio' => 'Dominio del tema', 'claridad' => 'Claridad al exponer', 'participacion' => 'Participación equitativa', 'respuestas' => 'Respuesta a preguntas']],
         'canva' => ['nombre' => 'Presentación en Canva', 'criterios' => ['contenido' => 'Contenido', 'diseno' => 'Diseño']],
         'grupo' => ['nombre' => 'Trabajo del grupo', 'criterios' => ['orden' => 'Orden y coordinación', 'tiempo' => 'Uso del tiempo']],
         'juego' => ['nombre' => 'Energía en el juego', 'criterios' => []],
         'prueba' => ['nombre' => 'Prueba individual', 'criterios' => []],
     ];
-    public const PESOS = ['individual' => 50, 'canva' => 20, 'grupo' => 15, 'juego' => 15, 'prueba' => 0];
+    public const PESOS = ['directa' => 40, 'individual' => 10, 'canva' => 20, 'grupo' => 15, 'juego' => 15, 'prueba' => 0];
     public const MAX_ESTUDIANTES = 8;
 
     public static function nueva(string $nombre): array
@@ -81,6 +82,23 @@ final class Clase
         $c['armado']++;
     }
 
+    /**
+     * Los pesos de una clase. En las creadas antes de que existiera la nota individual directa, lo que
+     * pesaban los criterios se reparte igual que en las nuevas: cuatro quintos para la nota y el resto para ellos.
+     *
+     * @return array<string,int>
+     */
+    public static function pesosDe(array $c): array
+    {
+        $p = $c['pesos'];
+        if (!isset($p['directa'])) {
+            $p['directa'] = (int)round($p['individual'] * 0.8);
+            $p['individual'] -= $p['directa'];
+        }
+        $p += ['prueba' => 0];
+        return array_replace(self::PESOS, $p);
+    }
+
     public static function pesos(array &$c, array $pesos): void
     {
         $p = [];
@@ -116,7 +134,7 @@ final class Clase
             if (!isset($g['estudiantes'][$estudiante])) {
                 throw new Error('Ese estudiante ya no está en el grupo.');
             }
-            $validos = self::CRITERIOS['individual']['criterios'];
+            $validos = self::CRITERIOS['directa']['criterios'] + self::CRITERIOS['individual']['criterios'];
             $notas = &$g['estudiantes'][$estudiante]['notas'];
         } else {
             $validos = self::CRITERIOS['canva']['criterios'] + self::CRITERIOS['grupo']['criterios'];
@@ -207,7 +225,7 @@ final class Clase
     public static function vista(array $c): array
     {
         $grupos = [];
-        $c['pesos'] += self::PESOS; // clases creadas antes de que existiera la prueba individual
+        $c['pesos'] = self::pesosDe($c);
         foreach ($c['grupos'] as $eq => $g) {
             $comun = [
                 'canva' => self::promedio('canva', $g['notas']),
@@ -217,7 +235,7 @@ final class Clase
             $est = [];
             foreach ($g['estudiantes'] as $id => $s) {
                 $pruebas = $s['pruebas'] ?? [];
-                $partes = ['individual' => self::promedio('individual', $s['notas']), 'prueba' => $pruebas ? array_sum($pruebas) / count($pruebas) : null] + $comun;
+                $partes = ['directa' => self::promedio('directa', $s['notas']), 'individual' => self::promedio('individual', $s['notas']), 'prueba' => $pruebas ? array_sum($pruebas) / count($pruebas) : null] + $comun;
                 $final = 0.0;
                 $falta = [];
                 foreach ($c['pesos'] as $k => $peso) {

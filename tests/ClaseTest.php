@@ -49,7 +49,7 @@ falla(fn () => Clase::armar($c, ['Ca' => ['estudiantes' => $lista(...array_fill(
 
 // Notas: el ejemplo que se le mostró al docente, 9 en lo grupal y 2 en lo individual da 5,5
 $poner = function (string $est, int $nota) use (&$c): void {
-    foreach (['dominio', 'claridad', 'participacion', 'respuestas'] as $k) {
+    foreach (['directa', 'dominio', 'claridad', 'participacion', 'respuestas'] as $k) {
         Clase::calificar($c, 'Ca', $est, $k, $nota);
     }
 };
@@ -78,9 +78,23 @@ ok($g['estudiantes'][$beto]['notas']['dominio'] === 9 && $g['notas']['orden'] ==
 ok(end($g['estudiantes'])['notas'] === [], 'un estudiante nuevo empieza sin notas');
 
 // Pesos
-falla(function () use (&$c) { Clase::pesos($c, ['individual' => 60, 'canva' => 20, 'grupo' => 15, 'juego' => 15]); }, 'suman 100');
-falla(function () use (&$c) { Clase::pesos($c, ['individual' => 120, 'canva' => -20, 'grupo' => 0, 'juego' => 0]); }, 'sin negativos');
-Clase::pesos($c, ['individual' => 60, 'canva' => 20, 'grupo' => 20, 'juego' => 0]);
+falla(function () use (&$c) { Clase::pesos($c, ['directa' => 0, 'individual' => 60, 'canva' => 20, 'grupo' => 15, 'juego' => 15]); }, 'suman 100');
+falla(function () use (&$c) { Clase::pesos($c, ['directa' => 0, 'individual' => 120, 'canva' => -20, 'grupo' => 0, 'juego' => 0]); }, 'sin negativos');
+// Clases de antes de la nota individual directa: no pierden notas y el total individual no cambia
+foreach ([[50, 40, 10], [60, 48, 12], [0, 0, 0]] as [$antes, $directa, $criterios]) {
+    $vieja = $c;
+    $vieja['pesos'] = ['individual' => $antes, 'canva' => 70 - $antes, 'grupo' => 15, 'juego' => 15];
+    $p = Clase::pesosDe($vieja);
+    ok($p['directa'] === $directa && $p['individual'] === $criterios && array_sum($p) === 100, "reparte los $antes de una clase vieja");
+}
+$vieja['pesos'] = ['individual' => 50, 'canva' => 20, 'grupo' => 15, 'juego' => 15];
+unset($vieja['grupos']['Ca']['estudiantes'][$beto]['notas']['directa']);
+$s = Clase::vista($vieja)['grupos']->Ca['estudiantes'][0];
+ok($s['individual'] === 9.0 && $s['final'] === null && $s['falta'] === ['directa'], 'pide la nota directa y conserva los criterios');
+$mezcla = $c;
+Clase::calificar($mezcla, 'Ca', $beto, 'directa', 4);
+ok(Clase::vista($mezcla)['grupos']->Ca['estudiantes'][0]['final'] === 7.0, '40 % la nota directa y 10 % los criterios');
+Clase::pesos($c, ['directa' => 0, 'individual' => 60, 'canva' => 20, 'grupo' => 20, 'juego' => 0]);
 Clase::corregir($c, 'Ca', null);
 ok(Clase::vista($c)['grupos']->Ca['estudiantes'][1]['final'] === 4.8, 'un bloque con peso 0 no hace falta');
 

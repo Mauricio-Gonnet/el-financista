@@ -112,7 +112,7 @@ $g2[$eq]['estudiantes'] = [['id' => $est, 'nombre' => 'Otro nombre'], ['id' => '
 Clase::armar($c2, $g2, 1, $equipos);
 ok($c2['grupos'][$eq]['estudiantes'][$est]['pruebas'][$id] == 10, 'editar los grupos conserva la nota');
 ok(Clase::recibirPrueba($c2, $id, 'nadie', 5.0) === false, 'un estudiante que ya no está');
-Clase::pesos($c2, ['individual' => 40, 'canva' => 20, 'grupo' => 15, 'juego' => 15, 'prueba' => 10]);
+Clase::pesos($c2, ['directa' => 30, 'individual' => 10, 'canva' => 20, 'grupo' => 15, 'juego' => 15, 'prueba' => 10]);
 ok($c2['pesos']['prueba'] === 10, 'se le puede dar peso');
 unset($c2['pesos']['prueba']);
 ok(Clase::vista($c2)['pesos']['prueba'] === 0, 'una clase vieja no tiene peso para la prueba');

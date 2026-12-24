@@ -277,7 +277,7 @@ try {
                 salir(['clase' => Clase::vista($c), 'criterios' => Clase::CRITERIOS, 'rubrica' => Rubrica::leer($raiz), 'app' => Juego::VERSION]);
             }
             if ($a === 'rubrica_pdf') {
-                (new Rubrica(Rubrica::leer($raiz)))->crear($c['pesos'])->Output('D', 'rubrica-presentacion-oral.pdf');
+                (new Rubrica(Rubrica::leer($raiz)))->crear(Clase::pesosDe($c))->Output('D', 'rubrica-presentacion-oral.pdf');
                 exit;
             }
             require "$raiz/src/Exploradores/PlanillaNotas.php";

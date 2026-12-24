@@ -33,7 +33,8 @@ final class Rubrica extends Hoja
         $this->AddPage();
         $this->titulo('Rúbrica de la presentación oral');
         $this->nota('Cada nivel abarca dos notas: la más alta si cumple todo lo que dice, la más baja si cumple solo una parte. Las notas de un mismo bloque se promedian.');
-        $this->bloque('individual', $pesos, 'una nota por estudiante');
+        $this->bloque('directa', $pesos, 'una sola nota por estudiante');
+        $this->bloque('individual', $pesos, 'promedio de los cuatro criterios de cada estudiante');
         $this->AddPage();
         $this->bloque('canva', $pesos, 'nota del grupo');
         $this->bloque('grupo', $pesos, 'nota del grupo');
@@ -52,7 +53,7 @@ final class Rubrica extends Hoja
             $encabezado[] = "{$n['notas'][0]} a $hasta: {$n['nombre']}";
         }
         $this->renglon($encabezado, true);
-        foreach ($b['criterios'] ?: ['juego' => 'Energía al terminar'] as $k => $nombre) {
+        foreach (['directa' => ['directa' => 'Preparación y desempeño'], 'juego' => ['juego' => 'Energía al terminar']][$bloque] ?? $b['criterios'] as $k => $nombre) {
             $this->renglon([$nombre, ...$this->rubrica['criterios'][$k]], false);
         }
     }
