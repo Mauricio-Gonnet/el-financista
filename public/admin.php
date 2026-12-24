@@ -59,6 +59,13 @@ $logged = !empty($_SESSION['admin']);
 $updater = new Updater($root, (string)($config['github_repo'] ?? 'Mauricio-Gonnet/el-financista'), (string)($config['github_token'] ?? ''));
 $latest = null;
 
+if ($logged && ($_GET['pdf'] ?? '') === 'preguntas') {
+    require $root . '/src/Exploradores/Juego.php';
+    require $root . '/src/Exploradores/Cuestionario.php';
+    \Exploradores\Cuestionario::crear(\Exploradores\Juego::cargar($root))->Output('D', \Exploradores\Cuestionario::ARCHIVO);
+    exit;
+}
+
 if ($logged && $csrfOk && ($_POST['do'] ?? '') === 'update') {
     try {
         @set_time_limit(180);
@@ -194,6 +201,11 @@ $openGroup = (string)($_POST['group'] ?? $_GET['g'] ?? '');
           <button class="primary big">Actualizar ahora</button>
         </form>
         <p class="muted">Baja la última versión desde GitHub. No toca <code>config.php</code>, la base de datos, las partidas ni las imágenes que subas acá.</p>
+      </section>
+      <section class="panel">
+        <h3>Exploradores del Sistema Solar</h3>
+        <p><a href="?pdf=preguntas">Descargar las preguntas y respuestas (PDF)</a> · <a href="exploradores/docente.html" target="_blank">Página del docente</a></p>
+        <p class="muted">El PDF tiene todas las preguntas por categoría, con las opciones y la respuesta correcta. Solo se descarga con la sesión de administración iniciada.</p>
       </section>
       <section class="panel">
         <h3>Accesos</h3>

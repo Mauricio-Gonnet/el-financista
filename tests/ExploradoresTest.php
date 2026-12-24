@@ -159,6 +159,17 @@ for ($g = 0; $g < 200; $g++) {
     $primero += $pos < 3 ? 1 : 0;
 }
 ok(count($j->vista($e, 'docente')['falladas']) === 6, 'repaso');
+
+// PDF de preguntas: están todas y la correcta sigue siendo la misma al mezclar las opciones.
+require __DIR__ . '/../src/Exploradores/Cuestionario.php';
+$pdf = \Exploradores\Cuestionario::crear($j);
+$pdf->SetCompression(false);
+$pdf = $pdf->Output('S');
+ok(str_starts_with($pdf, '%PDF') && str_contains($pdf, '(' . count($j->preguntas()) . '.)'), 'el PDF tiene todas las preguntas');
+foreach ($j->preguntas() as $p) {
+    $op = \Exploradores\Cuestionario::opciones($p);
+    ok(count($op) === count($p['op']) && $op[$p['ok']] === $p['op'][$p['ok']], 'opciones del PDF');
+}
 sort($rondas);
 printf("%d comprobaciones bien. Rondas: %d a %d (mediana %d). Repetidas por partida: %.1f. El que más sabe queda en el podio: %d%%. Tamaño: %d KB\n",
     $n, $rondas[0], end($rondas), $rondas[100], $rep / 200, $primero / 2, strlen(json_encode($e)) / 1024);

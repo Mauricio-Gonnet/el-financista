@@ -13,7 +13,7 @@ final class Error extends \RuntimeException
  */
 final class Juego
 {
-    public const VERSION = '1.2';
+    public const VERSION = '1.3';
     /** Pausa entre la tirada y la pregunta, para que se vean avanzar las naves. */
     public const ESPERA_VIAJE = 6000;
     public const TIEMPO_TIRAR = 20000;
@@ -34,6 +34,12 @@ final class Juego
     {
         $leer = static fn (string $f): array => json_decode((string)file_get_contents("$raiz/data/exploradores/$f"), true, 32, JSON_THROW_ON_ERROR);
         return new self($leer('tablero.json'), $leer('preguntas.json'));
+    }
+
+    /** @return array<string,array> */
+    public function preguntas(): array
+    {
+        return $this->preguntas;
     }
 
     public function pregunta(string $id): ?array

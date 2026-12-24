@@ -36,6 +36,7 @@ const inicio = conSesion(async () => {
       <p class="gris" id="estima"></p><button class="sol grande">Crear partida</button></form>
     <div class="panel"><h2>Video de introducción</h2>${video ? `<video src="${esc(video)}" controls preload="metadata" style="width:100%;border-radius:8px;background:#000"></video>` : '<p>Todavía no hay un video. Mientras tanto, el proyector muestra la portada con el código para entrar.</p>'}
       <input type="file" id="archivo" accept="video/mp4,video/webm,.mp4,.webm" hidden><progress id="avance" max="1" value="0" hidden></progress><div class="fila"><button id="subir">${video ? 'Cambiar el video' : 'Subir un video'}</button>${propio ? '<button class="vacio" id="quitar">Quitar</button>' : ''}</div><p class="gris">${propio ? 'Si lo quitás, vuelve el video que trae el juego. ' : 'Este video viene con el juego. '}MP4 o WebM, hasta 500 MB.</p></div>
+    <div class="panel"><h2>Preguntas y respuestas</h2><p>Todas las preguntas del juego, por categoría, con las opciones y la respuesta correcta.</p><button id="preguntas">Descargar el PDF</button><p class="gris">Los estudiantes no lo ven: solo se descarga con tu usuario y contraseña.</p></div>
     <div class="panel"><h2>Partidas</h2>${partidas.length ? `<ul class="partidas">${partidas.map((p) => `<li><span><b>${p.codigo}</b> ${FASES[p.fase]}<br><small class="gris">${p.equipos} ${p.equipos === 1 ? 'equipo' : 'equipos'}, ${p.ronda} rondas, ${p.creada.slice(8, 10)}/${p.creada.slice(5, 7)} ${p.creada.slice(11, 16)}</small></span><button data-abrir="${p.codigo}">Abrir</button><button class="vacio" data-borrar="${p.codigo}">Borrar</button></li>`).join('')}</ul>` : '<p class="gris">Todavía no hay partidas.</p>'}<p class="gris">Al borrar una partida se borran también los nombres de los estudiantes.</p></div></div></div>`;
   const f = document.getElementById('crear');
   const estimar = () => {
@@ -51,6 +52,7 @@ const inicio = conSesion(async () => {
       abrir(r.codigo);
     });
   };
+  document.getElementById('preguntas').onclick = () => { location.href = 'api.php?a=preguntas'; };
   document.getElementById('salir').onclick = () => hacer(null, async () => { await api('salir', {}); entrar(); });
   app.querySelectorAll('[data-abrir]').forEach((b) => { b.onclick = () => abrir(b.dataset.abrir); });
   app.querySelectorAll('[data-borrar]').forEach((b) => { b.onclick = () => borrar(b, b.dataset.borrar); });

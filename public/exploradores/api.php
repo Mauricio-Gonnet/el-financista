@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 // Servidor de Exploradores del Sistema Solar.
 use Exploradores\Almacen;
+use Exploradores\Cuestionario;
 use Exploradores\Error;
 use Exploradores\Informe;
 use Exploradores\Juego;
@@ -83,7 +84,7 @@ try {
     $codigo = strtoupper((string)preg_replace('/[^A-Za-z]/', '', $texto('g')));
     $clave = $texto('t');
 
-    $lecturas = ['datos', 'estado', 'sesion', 'listar', 'informe'];
+    $lecturas = ['datos', 'estado', 'sesion', 'listar', 'informe', 'preguntas'];
     if (!$post && !in_array($a, $lecturas, true)) {
         salir(['error' => 'Pedido no válido.'], 405);
     }
@@ -227,6 +228,11 @@ try {
                 $archivo = 'exploradores-todos';
             }
             $pdf->Output('D', "$archivo-$codigo.pdf");
+            exit;
+
+        case 'preguntas':
+            require "$raiz/src/Exploradores/Cuestionario.php";
+            Cuestionario::crear($juego)->Output('D', Cuestionario::ARCHIVO);
             exit;
 
         case 'video_parte':
