@@ -9,6 +9,7 @@ use Exploradores\Error;
 use Exploradores\Informe;
 use Exploradores\Juego;
 use Exploradores\PlanillaNotas;
+use Exploradores\Rubrica;
 use Exploradores\Sesion;
 
 $raiz = dirname(__DIR__, 2);
@@ -68,7 +69,7 @@ try {
     $codigo = strtoupper((string)preg_replace('/[^A-Za-z]/', '', $texto('g')));
     $clave = $texto('t');
 
-    $lecturas = ['datos', 'estado', 'sesion', 'listar', 'informe', 'preguntas', 'clase', 'clase_pdf', 'clase_csv'];
+    $lecturas = ['datos', 'estado', 'sesion', 'listar', 'informe', 'preguntas', 'clase', 'clase_pdf', 'clase_csv', 'rubrica_pdf'];
     if (!$post && !in_array($a, $lecturas, true)) {
         salir(['error' => 'Pedido no válido.'], 405);
     }
@@ -228,14 +229,20 @@ try {
 
         case 'clase':
         case 'clase_pdf':
+        case 'rubrica_pdf':
         case 'clase_csv':
             $almacen->preparar();
             $c = $almacen->leerClase((int)$texto('id'));
             if ($c === null) {
                 salir(['error' => 'Esa clase ya no existe.', 'falta' => true], 404);
             }
+            require "$raiz/src/Exploradores/Rubrica.php";
             if ($a === 'clase') {
-                salir(['clase' => Clase::vista($c), 'criterios' => Clase::CRITERIOS, 'app' => Juego::VERSION]);
+                salir(['clase' => Clase::vista($c), 'criterios' => Clase::CRITERIOS, 'rubrica' => Rubrica::leer($raiz), 'app' => Juego::VERSION]);
+            }
+            if ($a === 'rubrica_pdf') {
+                (new Rubrica(Rubrica::leer($raiz)))->crear($c['pesos'])->Output('D', 'rubrica-presentacion-oral.pdf');
+                exit;
             }
             require "$raiz/src/Exploradores/PlanillaNotas.php";
             $archivo = 'notas-' . (trim((string)preg_replace('/[^a-z0-9]+/', '-', strtolower($c['nombre'])), '-') ?: 'clase');

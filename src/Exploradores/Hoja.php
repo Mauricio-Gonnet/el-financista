@@ -12,9 +12,9 @@ abstract class Hoja extends \FPDF
     protected const GRIS = [75, 85, 120];
     protected const LINEA = [184, 194, 216];
 
-    public function __construct(string $titulo)
+    public function __construct(string $titulo, string $orientacion = 'P')
     {
-        parent::__construct('P', 'mm', 'A4');
+        parent::__construct($orientacion, 'mm', 'A4');
         $this->SetMargins(15, 14, 15);
         $this->SetAutoPageBreak(true, 16);
         $this->SetTitle($titulo, true);

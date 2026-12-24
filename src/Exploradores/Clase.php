@@ -10,7 +10,7 @@ namespace Exploradores;
 final class Clase
 {
     public const CRITERIOS = [
-        'individual' => ['nombre' => 'Exposición oral', 'criterios' => ['dominio' => 'Dominio del tema', 'claridad' => 'Claridad al exponer', 'respuestas' => 'Respuesta a preguntas']],
+        'individual' => ['nombre' => 'Exposición oral', 'criterios' => ['dominio' => 'Dominio del tema', 'claridad' => 'Claridad al exponer', 'participacion' => 'Participación equitativa', 'respuestas' => 'Respuesta a preguntas']],
         'canva' => ['nombre' => 'Presentación en Canva', 'criterios' => ['contenido' => 'Contenido', 'diseno' => 'Diseño']],
         'grupo' => ['nombre' => 'Trabajo del grupo', 'criterios' => ['orden' => 'Orden y coordinación', 'tiempo' => 'Uso del tiempo']],
         'juego' => ['nombre' => 'Energía en el juego', 'criterios' => []],

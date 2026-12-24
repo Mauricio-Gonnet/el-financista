@@ -4,7 +4,7 @@
 const donde = new URLSearchParams(location.search);
 let id = Number(donde.get('c')) || null;
 let vista = ['grupos', 'calificar', 'notas'].includes(donde.get('v')) ? donde.get('v') : null;
-let C = null, K = null; // clase y criterios
+let C = null, K = null, R = null; // clase, criterios y rúbrica
 let elegido = null; // equipo que se está calificando
 let editado = false; // hay cambios sin guardar en la lista de grupos
 const FALTA = { individual: 'la exposición', canva: 'el Canva', grupo: 'el trabajo del grupo', juego: 'el juego' };
@@ -108,6 +108,7 @@ const abrir = conSesion(async (n, v = null) => {
   }
   C = r.clase;
   K = r.criterios;
+  R = r.rubrica;
   ir(v ?? (equipos().length ? 'calificar' : 'grupos'));
 });
 
@@ -135,7 +136,7 @@ function dibujar() {
 const campo = (n, s = {}) => `<label>Estudiante ${n}<input type="text" data-id="${s.id ?? ''}" maxlength="60" autocomplete="off" autocapitalize="words" value="${esc(s.nombre)}"></label>`;
 
 function grupos() {
-  return `<p>Cada grupo es un equipo del juego. Los que dejes sin nombres no se crean. Podés pegar una lista: cada renglón va a un estudiante.</p>
+  return `<p>Cada grupo es un equipo del juego, de 2 a 4 estudiantes. Los que dejes sin nombres no se crean. Podés pegar una lista: cada renglón va a un estudiante.</p>
     <form id="grupos"><div class="columnas">${Object.keys(D.equipos).map((eq, i) => {
     const g = C.grupos[eq], est = g?.estudiantes ?? [];
     return `<fieldset class="panel" data-eq="${eq}"><legend class="oculto">${esc(D.equipos[eq].nombre)}</legend>${equipo(eq)}<label>Tema<input type="text" name="tema" list="temas" maxlength="60" autocomplete="off" value="${esc(g ? g.tema : D.planetas[i]?.nombre)}"></label>
@@ -194,8 +195,10 @@ function conectarGrupos() {
 }
 
 // ---------------------------------------------------------------- calificar
-const puntaje = (criterio, texto, estudiante = '', quien = '') => `<div class="criterio"><span>${esc(texto)}</span><div class="puntaje" role="group" aria-label="${esc(quien ? `${texto}, ${quien}` : texto)}" data-criterio="${criterio}" data-estudiante="${estudiante}">${Array.from({ length: 10 }, (_, i) => `<button type="button" data-n="${i + 1}">${i + 1}</button>`).join('')}</div></div>`;
+const puntaje = (criterio, texto, estudiante = '', quien = '') => `<div class="criterio"><div class="cabeza"><span>${esc(texto)}</span><button type="button" class="enlace" data-rubrica aria-label="Ver los niveles de ${esc(quien ? `${texto}, ${quien}` : texto)}">Ver niveles</button></div><div class="puntaje" role="group" aria-label="${esc(quien ? `${texto}, ${quien}` : texto)}" data-criterio="${criterio}" data-estudiante="${estudiante}">${Array.from({ length: 10 }, (_, i) => `<button type="button" data-n="${i + 1}">${i + 1}</button>`).join('')}</div><p class="nivel" aria-live="polite"></p></div>`;
 const criterios = (bloque, ...a) => Object.entries(K[bloque].criterios).map(([k, t]) => puntaje(k, t, ...a)).join('');
+const cuenta = (bloque) => Object.keys(K[bloque].criterios).length;
+const nivelDe = (n) => Math.ceil(n / 2) - 1;
 const nombreCorto = (eq) => esc(D.equipos[eq].nombre);
 
 function calificar() {
@@ -210,18 +213,45 @@ function calificar() {
       <section class="panel"><label>Observaciones<textarea id="obs" rows="4" maxlength="1000"></textarea></label></section></div>`;
 }
 
+const notasDe = (p) => (p.dataset.estudiante ? C.grupos[elegido].estudiantes.find((s) => s.id === p.dataset.estudiante) : C.grupos[elegido]).notas;
+
+/** Pone una nota; si ya era esa, la borra. */
+function ponerNota(p, n) {
+  const { criterio, estudiante } = p.dataset, notas = notasDe(p);
+  const nota = notas[criterio] === n ? null : n;
+  if (nota === null) delete notas[criterio]; else notas[criterio] = nota;
+  refrescar();
+  guardar({ que: 'nota', equipo: elegido, estudiante, criterio, nota });
+}
+
+/** Los cinco niveles de un criterio. Se puede poner la nota desde acá. */
+function verNiveles(p) {
+  const { criterio } = p.dataset, puesta = notasDe(p)[criterio];
+  const d = document.createElement('dialog');
+  d.className = 'niveles';
+  d.innerHTML = `<h2>${esc(p.getAttribute('aria-label'))}</h2><ol>${R.niveles.map((v, i) => `<li><div><b>${v.nombre}</b><p>${esc(R.criterios[criterio][i])}</p></div>${v.notas.map((n) => `<button type="button" data-n="${n}" aria-pressed="${n === puesta}">${n}</button>`).join('')}</li>`).reverse().join('')}</ol><button type="button" class="vacio" id="cerrar">Cerrar</button>`;
+  document.body.append(d);
+  d.onclose = () => d.remove();
+  d.onclick = (ev) => { if (ev.target === d) d.close(); };
+  d.querySelector('#cerrar').onclick = () => d.close();
+  d.querySelectorAll('[data-n]').forEach((b) => { b.onclick = () => { if (Number(b.dataset.n) !== puesta) ponerNota(p, Number(b.dataset.n)); d.close(); }; });
+  d.showModal();
+}
+
 /** Actualiza notas y promedios sin volver a dibujar, para no mover la pantalla mientras se califica. */
 function refrescar() {
   const g = C.grupos[elegido];
   const poner = (s, t) => { const el = app.querySelector(s); if (el) el.textContent = t; };
   for (const eq of equipos()) {
-    const x = C.grupos[eq], total = 4 + x.estudiantes.length * 3;
+    const x = C.grupos[eq], total = cuenta('canva') + cuenta('grupo') + x.estudiantes.length * cuenta('individual');
     const n = Object.keys(x.notas).length + x.estudiantes.reduce((a, s) => a + Object.keys(s.notas).length, 0);
     poner(`[data-avance="${eq}"]`, n === total ? 'Completo' : `${n} de ${total} notas`);
   }
   app.querySelectorAll('.puntaje').forEach((p) => {
-    const notas = p.dataset.estudiante ? g.estudiantes.find((s) => s.id === p.dataset.estudiante).notas : g.notas;
-    p.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', notas[p.dataset.criterio] === Number(b.dataset.n)));
+    const notas = notasDe(p), n = notas[p.dataset.criterio];
+    const texto = p.nextElementSibling;
+    texto.innerHTML = n ? `<b>${R.niveles[nivelDe(n)].nombre}.</b> ${esc(R.criterios[p.dataset.criterio][nivelDe(n)])}` : '';
+    p.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', n === Number(b.dataset.n)));
   });
   for (const s of g.estudiantes) {
     poner(`[data-parte="${s.id}"]`, num(s.individual));
@@ -238,15 +268,9 @@ function conectarCalificar() {
   refrescar();
   app.querySelectorAll('[data-grupo]').forEach((b) => { b.onclick = () => { elegido = b.dataset.grupo; dibujar(); app.querySelector(`[data-grupo="${elegido}"]`).focus({ preventScroll: true }); }; });
   app.querySelectorAll('.puntaje button').forEach((b) => {
-    b.onclick = () => {
-      const { criterio, estudiante } = b.parentElement.dataset, g = C.grupos[elegido];
-      const notas = estudiante ? g.estudiantes.find((s) => s.id === estudiante).notas : g.notas;
-      const nota = notas[criterio] === Number(b.dataset.n) ? null : Number(b.dataset.n);
-      if (nota === null) delete notas[criterio]; else notas[criterio] = nota;
-      refrescar();
-      guardar({ que: 'nota', equipo: elegido, estudiante, criterio, nota });
-    };
+    b.onclick = () => ponerNota(b.parentElement, Number(b.dataset.n));
   });
+  app.querySelectorAll('[data-rubrica]').forEach((b) => { b.onclick = () => verNiveles(b.closest('.criterio').querySelector('.puntaje')); });
   const eq = elegido, c = document.getElementById('corregir'), o = document.getElementById('obs');
   c.onchange = () => {
     const t = c.value.trim().replace(',', '.'), nota = t === '' ? null : Number(t);
@@ -266,6 +290,7 @@ function notas() {
   }).join('')}</tbody></table></div><p class="gris">La nota final aparece cuando están todas las partes.</p>
     <div class="columnas"><div class="panel"><h2>Jugar con esta clase</h2><p>Los equipos entran con sus nombres ya cargados y la energía pasa sola a la nota.</p><button class="sol grande" id="jugar">Crear la partida</button></div>
     <div class="panel"><h2>Guardar las notas</h2><button id="pdf">Descargar en PDF</button><button id="csv">Descargar para Excel</button></div>
+    <div class="panel"><h2>Rúbrica para corregir</h2><p>Los cinco niveles de cada criterio, en dos hojas.</p><button id="rubrica">Descargar la rúbrica en PDF</button></div>
     <form class="panel" id="pesos"><h2>Cuánto pesa cada parte</h2>${Object.entries(C.pesos).map(([k, p]) => `<label class="peso"><span>${K[k].nombre}</span><input type="number" name="${k}" min="0" max="100" step="1" inputmode="numeric" value="${p}" required><span>%</span></label>`).join('')}<p id="suma" role="status"></p><button>Guardar los pesos</button></form></div>`;
 }
 
@@ -273,6 +298,7 @@ function conectarNotas() {
   document.getElementById('jugar').onclick = () => { if (!cola.length) location.href = `docente.html?clase=${id}`; };
   document.getElementById('pdf').onclick = () => { location.href = `api.php?a=clase_pdf&id=${id}`; };
   document.getElementById('csv').onclick = () => { location.href = `api.php?a=clase_csv&id=${id}`; };
+  document.getElementById('rubrica').onclick = () => { location.href = `api.php?a=rubrica_pdf&id=${id}`; };
   const f = document.getElementById('pesos'), boton = f.querySelector('button');
   const leer = () => Object.fromEntries(Object.keys(C.pesos).map((k) => [k, Math.round(Number(f[k].value))]));
   f.oninput = () => {

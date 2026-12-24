@@ -122,7 +122,17 @@ textarea { width: 100%; margin-top: 4px; border: 2px solid var(--tinta); border-
 .grupos button[aria-pressed=true] { background: var(--tinta); color: #fff; }
 .titulo { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
 .titulo b { font-size: 34px; font-weight: 800; line-height: 1; }
-.criterio > span { display: block; font-weight: 700; color: var(--gris); margin-bottom: 5px; }
+.cabeza { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.cabeza span { font-weight: 700; color: var(--gris); }
+.cabeza button.enlace { font-size: 18px; flex: none; }
+.nivel { min-height: 48px; padding-top: 5px; font-size: 19px; color: var(--gris); }
+.nivel b { color: var(--tinta); }
+dialog.niveles { width: min(94vw, 640px); }
+.niveles ol { list-style: none; margin: 12px 0; padding: 0; }
+.niveles li { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--linea); }
+.niveles li div { flex: 1; }
+.niveles li button { flex: none; width: 52px; min-height: 52px; padding: 0; border-width: 2px; font-size: 22px; }
+.niveles li button[aria-pressed=true] { background: var(--tinta); color: #fff; }
 .puntaje { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; }
 .puntaje button { min-height: 50px; padding: 0; border-width: 2px; border-radius: 9px; font-size: 22px; }
 .puntaje button[aria-pressed=true] { background: var(--tinta); color: #fff; }

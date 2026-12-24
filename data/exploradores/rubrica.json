@@ -1,0 +1,74 @@
+{
+  "niveles": [
+    { "notas": [1, 2], "nombre": "Insuficiente" },
+    { "notas": [3, 4], "nombre": "Básico" },
+    { "notas": [5, 6], "nombre": "Aceptable" },
+    { "notas": [7, 8], "nombre": "Muy bueno" },
+    { "notas": [9, 10], "nombre": "Excelente" }
+  ],
+  "criterios": {
+    "dominio": [
+      "No explica su parte, o lo que dice no corresponde al tema.",
+      "Repite datos sueltos, con errores importantes. No puede decirlo con sus palabras.",
+      "Explica las ideas principales, pero de forma superficial o con algún error.",
+      "Explica con sus palabras y da datos concretos, sin errores importantes.",
+      "Explica con seguridad y sin errores. Dice por qué ocurren las cosas y compara con la Tierra o con otros planetas."
+    ],
+    "claridad": [
+      "No se le entiende, o lee todo de la pantalla o del papel.",
+      "Lee gran parte. Habla muy bajo o muy rápido y casi no mira a la clase.",
+      "Se le entiende casi todo, pero lee por momentos, baja la voz o se apura.",
+      "Habla con voz firme y a buen ritmo. Mira a la clase y consulta poco la ficha.",
+      "Se le escucha desde el fondo, sin apuro. Mira a la clase, no lee y señala en la pantalla lo que explica."
+    ],
+    "participacion": [
+      "No habla, o dice solo una frase.",
+      "Habla mucho menos que los demás, o un compañero tiene que completar su parte.",
+      "Tiene una parte propia, pero claramente más corta que la de los demás, o les quita tiempo.",
+      "Habla un tiempo parecido al de los demás. Su parte tiene algo menos de contenido.",
+      "Habla un tiempo parecido al de los demás y su parte es tan importante como las otras."
+    ],
+    "respuestas": [
+      "No responde, o la respuesta no tiene relación con la pregunta.",
+      "Responde con errores importantes, o solo dice sí o no.",
+      "Responde lo básico, incompleto o con ayuda del docente.",
+      "Responde bien y con sus palabras. Le falta algún detalle.",
+      "Responde bien y completo, y explica por qué con datos o ejemplos."
+    ],
+    "contenido": [
+      "Falta casi todo lo que pide la guía, o la información no es del tema.",
+      "Está menos de la mitad de la guía, o hay errores importantes. Parte es copiada.",
+      "Está más de la mitad de la guía. Es correcto en general, pero poco desarrollado o sin fuentes.",
+      "Están todos los puntos de la guía, sin errores importantes. Cita algunas fuentes.",
+      "Están todos los puntos, correctos y con datos concretos, en palabras propias. Cita todas las fuentes."
+    ],
+    "diseno": [
+      "No hay presentación, o no se puede leer.",
+      "Diapositivas llenas de texto o letra muy chica. Imágenes sin relación o de mala calidad.",
+      "Se puede leer, pero varias diapositivas tienen mucho texto o un estilo distinto.",
+      "Está en 16:9, con poco texto, letra grande e imágenes relacionadas. Hay algún detalle para mejorar.",
+      "Está en 16:9, se lee desde el fondo y tiene un mismo estilo. Las imágenes y los esquemas ayudan a explicar."
+    ],
+    "orden": [
+      "No hay un orden, o el grupo no sabe quién sigue.",
+      "Hay partes repetidas o que faltan, y varias interrupciones para ponerse de acuerdo.",
+      "Tiene un orden, pero las partes no se conectan o dudan al darse la palabra.",
+      "Tiene inicio, desarrollo y cierre. Se dan la palabra casi sin dudas.",
+      "Cada parte se conecta con la siguiente. Se dan la palabra con naturalidad y se ayudan si hace falta."
+    ],
+    "tiempo": [
+      "Menos de 4 minutos.",
+      "De 4 a 6 minutos, o más de 12.",
+      "Más de 6 y hasta 7 minutos, o más de 11 y hasta 12.",
+      "Más de 7 y menos de 8 minutos, o más de 10 y hasta 11. También si están en tiempo, pero cierran con apuro.",
+      "Entre 8 y 10 minutos, con un cierre sin apuro."
+    ],
+    "juego": [
+      "Menos del 30 % de la energía del equipo que más juntó.",
+      "Del 30 al 49 % de la energía del equipo que más juntó.",
+      "Del 50 al 69 % de la energía del equipo que más juntó.",
+      "Del 70 al 89 % de la energía del equipo que más juntó.",
+      "El 90 % o más de la energía del equipo que más juntó."
+    ]
+  }
+}

@@ -8,7 +8,7 @@ use Exploradores\Clase;
 use Exploradores\Error;
 use Exploradores\Juego;
 
-foreach (['Juego', 'Almacen', 'Clase', 'PlanillaNotas'] as $f) {
+foreach (['Juego', 'Almacen', 'Clase', 'PlanillaNotas', 'Rubrica'] as $f) {
     require __DIR__ . "/../src/Exploradores/$f.php";
 }
 $n = 0;
@@ -49,7 +49,7 @@ falla(fn () => Clase::armar($c, ['Ca' => ['estudiantes' => $lista(...array_fill(
 
 // Notas: el ejemplo que se le mostró al docente, 9 en lo grupal y 2 en lo individual da 5,5
 $poner = function (string $est, int $nota) use (&$c): void {
-    foreach (['dominio', 'claridad', 'respuestas'] as $k) {
+    foreach (['dominio', 'claridad', 'participacion', 'respuestas'] as $k) {
         Clase::calificar($c, 'Ca', $est, $k, $nota);
     }
 };
@@ -97,6 +97,17 @@ ok($v['partes']['juego'] === 7.3 && $v['energiaNota'] === 8.3, 'la corrección a
 $csv = \Exploradores\PlanillaNotas::csv($juego, $c);
 ok(str_contains($csv, "'=Caro") && str_contains($csv, "'=1+1") && str_contains($csv, '7,3'), 'CSV sin fórmulas y con coma decimal');
 ok(str_starts_with((new \Exploradores\PlanillaNotas($juego, $c, '24/12/2026'))->crear()->Output('S'), '%PDF'), 'PDF de notas');
+
+// Rúbrica: cinco niveles que cubren del 1 al 10 y un texto distinto en cada criterio
+$r = \Exploradores\Rubrica::leer(dirname(__DIR__));
+ok(array_merge(...array_column($r['niveles'], 'notas')) === range(1, 10), 'los niveles cubren todas las notas');
+$claves = array_merge(...array_map('array_keys', array_column(Clase::CRITERIOS, 'criterios')));
+ok(array_keys($r['criterios']) === [...$claves, 'juego'], 'la rúbrica tiene todos los criterios');
+foreach ($r['criterios'] as $k => $textos) {
+    ok(count(array_unique($textos)) === 5, "cinco niveles en $k");
+}
+$pdf = (new \Exploradores\Rubrica($r))->crear(Clase::PESOS);
+ok($pdf->PageNo() === 2, 'la rúbrica entra en dos hojas');
 
 // Partida con los grupos de una clase
 $e = $juego->nueva('ABCD', [], ['id' => 1, 'nombre' => '1º 3', 'grupos' => Clase::previstos($c)]);
